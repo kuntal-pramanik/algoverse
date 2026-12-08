@@ -1,0 +1,41 @@
+<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+  <segmented-control
+    toolbar
+    label="B-tree order"
+    [options]="orders"
+    [value]="orderId()"
+    (valueChange)="setOrder($event)"
+  />
+
+  <div class="flex flex-wrap gap-2">
+    <span class="chip">order m = {{ store.order() }}</span>
+    <span class="chip">at most {{ store.order() - 1 }} keys per node</span>
+    <span class="chip">{{ store.count() }} keys</span>
+  </div>
+  <btree-view [state]="store.view()" [minHeight]="260" />
+
+  <div controls class="flex flex-col gap-5">
+    <tree-ops
+      heading="Insert or search"
+      [fields]="keyFields"
+      [actions]="keyOps"
+      [error]="store.error()"
+      (act)="onKey($event)"
+    />
+    <tree-ops
+      heading="Build your own"
+      [fields]="buildField"
+      [actions]="buildOps"
+      (act)="onBuild($event)"
+    />
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Why databases use B-trees</h3>
+    <p class="text-xs text-muted">
+      A node is a whole disk page holding many keys, so the tree stays very short: with order 100, a
+      million keys fit in 3 levels. Inserts never make one branch deeper – a full node splits and
+      pushes its median up, so every leaf stays at the same depth.
+    </p>
+  </div>
+</visualizer-template>

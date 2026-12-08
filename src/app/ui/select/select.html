@@ -1,0 +1,70 @@
+<button
+  type="button"
+  class="trigger"
+  role="combobox"
+  aria-haspopup="listbox"
+  [attr.aria-label]="label()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="listId"
+  [attr.aria-activedescendant]="open() ? optionId(active()) : null"
+  [disabled]="disabled()"
+  (click)="toggle()"
+  (keydown)="onKey($event)"
+>
+  <span class="value" [class.placeholder]="!selected()">{{
+    selected()?.label ?? placeholder()
+  }}</span>
+  <svg
+    class="chev"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    aria-hidden="true"
+  >
+    <path d="m7 10 5 5 5-5" />
+  </svg>
+</button>
+
+@if (open()) {
+  <ul
+    class="list"
+    role="listbox"
+    [id]="listId"
+    [attr.aria-label]="label()"
+    [class.up]="dropUp()"
+    [class.end]="alignEnd()"
+  >
+    @for (o of options(); track o.value; let i = $index) {
+      <!-- options are driven from the trigger via aria-activedescendant (WAI-ARIA combobox pattern),
+           so they are deliberately not focusable; the click handler is a pointer shortcut -->
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+      <li
+        class="opt"
+        role="option"
+        [id]="optionId(i)"
+        [class.active]="i === active()"
+        [class.selected]="o.value === value()"
+        [attr.aria-selected]="o.value === value()"
+        (mouseenter)="active.set(i)"
+        (mousedown)="$event.preventDefault()"
+        (click)="choose(o)"
+      >
+        <span class="truncate">{{ o.label }}</span>
+        @if (o.hint) {
+          <span class="hint">{{ o.hint }}</span>
+        }
+        <svg
+          class="check"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          aria-hidden="true"
+        >
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+      </li>
+    }
+  </ul>
+}

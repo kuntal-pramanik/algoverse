@@ -1,0 +1,37 @@
+@if (heading()) {
+  <h3 class="panel-title mb-2">{{ heading() }}</h3>
+}
+<form class="flex flex-wrap items-end gap-3" (submit)="submit($event)">
+  @for (f of fields(); track f.key) {
+    <label class="flex flex-col gap-1.5" [class.wide]="f.wide" [class.narrow]="!f.wide">
+      <span class="text-xs text-dim">{{ f.label }}</span>
+      <input
+        class="field"
+        [class.font-mono]="f.mono"
+        [attr.aria-label]="f.label"
+        [placeholder]="f.placeholder ?? ''"
+        [value]="values()[f.key]"
+        (input)="set(f.key, $event)"
+      />
+    </label>
+  }
+  <div class="flex flex-wrap gap-2">
+    @for (a of actions(); track a.id) {
+      <button
+        [type]="a.primary ? 'submit' : 'button'"
+        class="btn"
+        [class.btn-primary]="a.primary"
+        [disabled]="!enabled(a)"
+        [title]="a.title ?? a.label"
+        (click)="a.primary ? null : run(a)"
+      >
+        {{ a.label }}
+      </button>
+    }
+  </div>
+</form>
+@if (error()) {
+  <p class="mt-2 text-xs text-danger" role="alert">{{ error() }}</p>
+} @else if (hint()) {
+  <p class="mt-2 text-xs text-dim">{{ hint() }}</p>
+}

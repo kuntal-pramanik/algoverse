@@ -1,0 +1,111 @@
+@let preset = store.preset();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.info().pseudocode"
+  [legend]="legend"
+  [canvasMinHeight]="380"
+>
+  <segmented-control
+    toolbar
+    label="Graph algorithm"
+    [options]="options"
+    [value]="store.algorithm()"
+    (valueChange)="choose($event)"
+  />
+
+  <div class="flex flex-wrap items-center gap-2 text-xs">
+    <span class="chip">{{ preset.name }}</span>
+    <span class="chip">{{ preset.nodes.length }} vertices · {{ preset.edges.length }} edges</span>
+    <span class="chip"
+      >{{ preset.directed ? 'directed' : 'undirected' }} ·
+      {{ preset.weighted ? 'weighted' : 'unweighted' }}</span
+    >
+    @if (store.needsStart()) {
+      <span class="text-dim">Tip: click a vertex to set the {{ store.clickMode() }}.</span>
+    }
+  </div>
+
+  @if (store.view().reversed) {
+    <p class="text-xs text-muted">Arrows are drawn reversed for the second pass.</p>
+  }
+  <graph-canvas
+    [nodes]="nodes()"
+    [edges]="edges()"
+    [interactive]="store.needsStart()"
+    [minHeight]="320"
+    (nodeClick)="onNode($event)"
+  />
+
+  @if (store.view().matrix; as m) {
+    <div class="matrix">
+      <h3 class="panel-title mb-2">{{ m.label }}</h3>
+      <matrix-grid
+        [rows]="m.rows"
+        [rowHeaders]="m.headers"
+        [colHeaders]="m.headers"
+        [cellSize]="40"
+      />
+    </div>
+  }
+
+  <div controls class="flex flex-col gap-5">
+    <div class="flex flex-wrap items-end gap-4">
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Graph</span>
+        <dropdown
+          label="Graph preset"
+          [options]="presetOptions()"
+          [value]="preset.id"
+          (valueChange)="onPreset($event)"
+        />
+      </label>
+      @if (store.needsStart()) {
+        <label class="flex flex-col gap-1.5">
+          <span class="panel-title">{{ startLabel() === 'source' ? 'Source' : 'Start' }}</span>
+          <dropdown
+            label="Start vertex"
+            [options]="nodeOptions()"
+            [value]="'' + store.start()"
+            (valueChange)="onStart($event)"
+          />
+        </label>
+      }
+      @if (store.supportsTarget()) {
+        <label class="flex flex-col gap-1.5">
+          <span class="panel-title"
+            >{{ targetLabel() }}{{ store.algorithm() === 'max-flow' ? '' : ' (optional)' }}</span
+          >
+          <dropdown
+            label="Target vertex"
+            [options]="targetOptions()"
+            [value]="store.target() ? '' + store.target() : ''"
+            (valueChange)="onTarget($event)"
+          />
+        </label>
+        <div class="flex flex-col gap-1.5">
+          <span class="panel-title">Canvas click sets</span>
+          <segmented-control
+            label="Canvas click sets"
+            [options]="clickModes"
+            [value]="store.clickMode()"
+            (valueChange)="store.setClickMode($event)"
+          />
+        </div>
+      }
+      <button type="button" class="btn btn-primary" (click)="store.run()">
+        <svg viewBox="0 0 24 24" class="size-4" fill="currentColor">
+          <path d="M7 4.5v15L20 12z" />
+        </svg>
+        Replay
+      </button>
+    </div>
+    <p class="text-xs text-muted">{{ preset.description }}</p>
+    <graph-editor
+      [initial]="store.edgeText()"
+      [error]="store.error()"
+      (apply)="store.applyCustom($event)"
+    />
+  </div>
+
+  <graph-aside aside [view]="store.view()" />
+</visualizer-template>

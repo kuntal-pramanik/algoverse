@@ -1,0 +1,48 @@
+<div class="stack" aria-live="polite" aria-atomic="false">
+  @for (s of snackbar.snacks(); track s.id) {
+    <div class="snack glass" [class]="'t-' + s.tone" role="status">
+      <span class="icon" aria-hidden="true">
+        @switch (s.tone) {
+          @case ('success') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+          }
+          @case ('error') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 8v5M12 16.5v.5" />
+              <circle cx="12" cy="12" r="9" />
+            </svg>
+          }
+          @case ('warning') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path
+                d="M12 9v4M12 16.5v.5M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"
+              />
+            </svg>
+          }
+          @default {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5M12 7.5v.5" />
+            </svg>
+          }
+        }
+      </span>
+      <span class="msg">{{ s.message }}</span>
+      @if (s.action; as a) {
+        <button type="button" class="act" (click)="runAction(s)">{{ a.label }}</button>
+      }
+      <button
+        type="button"
+        class="close"
+        aria-label="Dismiss notification"
+        (click)="snackbar.dismiss(s.id)"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  }
+</div>

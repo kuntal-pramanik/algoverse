@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 0.25rem;
+  background: var(--vs-fill);
+  border: 1.5px solid var(--vs-stroke);
+}

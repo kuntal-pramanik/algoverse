@@ -1,0 +1,38 @@
+<svg
+  class="board"
+  [attr.viewBox]="'0 0 ' + width + ' ' + height()"
+  role="img"
+  aria-label="Tower of Hanoi pegs"
+>
+  <rect class="base" x="20" [attr.y]="baseY()" [attr.width]="width - 40" height="12" rx="6" />
+  @for (x of pegX; track $index) {
+    <rect
+      class="peg"
+      [attr.x]="x - 4"
+      [attr.y]="baseY() - (disks() + 1) * diskH"
+      width="8"
+      [attr.height]="(disks() + 1) * diskH"
+      rx="4"
+    />
+    <text class="name" [attr.x]="x" [attr.y]="baseY() + 28" text-anchor="middle">
+      {{ names[$index] }}
+    </text>
+  }
+  @for (d of placed(); track d.size) {
+    <g
+      class="disk"
+      [class.moving]="d.moving"
+      [style.transform]="'translate(' + d.x + 'px,' + d.y + 'px)'"
+    >
+      <rect [attr.width]="d.w" [attr.height]="diskH - 3" rx="9" [attr.fill]="d.fill" />
+      <text
+        [attr.x]="d.w / 2"
+        [attr.y]="(diskH - 3) / 2"
+        text-anchor="middle"
+        dominant-baseline="central"
+      >
+        {{ d.size }}
+      </text>
+    </g>
+  }
+</svg>

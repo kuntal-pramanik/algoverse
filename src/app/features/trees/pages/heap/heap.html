@@ -1,0 +1,47 @@
+<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+  <segmented-control
+    toolbar
+    label="Heap type"
+    [options]="kinds"
+    [value]="store.kind()"
+    (valueChange)="store.setKind($event)"
+  />
+
+  <tree-stage
+    [state]="store.view()"
+    [cellSize]="42"
+    emptyText="The heap is empty – insert a value or build one below."
+  />
+
+  <div controls class="flex flex-col gap-5">
+    <tree-ops
+      heading="Operations"
+      [fields]="valueField"
+      [actions]="valueOps()"
+      [error]="store.error()"
+      hint="The tree and the array are the same data: node [i] has children [2i+1] and [2i+2]."
+      (act)="onOp($event)"
+    />
+    <tree-ops
+      heading="Build your own"
+      [fields]="buildField"
+      [actions]="buildOps"
+      (act)="onBuild($event)"
+    />
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Index maths</h3>
+    <ul class="space-y-1 font-mono text-xs">
+      <li>parent(i) = ⌊(i − 1) / 2⌋</li>
+      <li>left(i) = 2i + 1</li>
+      <li>right(i) = 2i + 2</li>
+    </ul>
+    <dl class="mt-3 grid grid-cols-2 gap-2">
+      <dt class="text-dim">Size</dt>
+      <dd class="font-mono">{{ store.size() }}</dd>
+      <dt class="text-dim">Peek ({{ store.kind() }})</dt>
+      <dd class="font-mono">{{ top() ?? '—' }}</dd>
+    </dl>
+  </div>
+</visualizer-template>

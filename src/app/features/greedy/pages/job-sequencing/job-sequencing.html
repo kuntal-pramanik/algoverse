@@ -1,0 +1,53 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="320"
+>
+  <div>
+    <h3 class="panel-title mb-2">Jobs (sorted by profit once the run starts)</h3>
+    <ul class="jobs">
+      @for (j of view.jobs; track j.id) {
+        <li class="job" [class]="'vs-' + j.state">
+          <b>{{ j.id }}</b>
+          <span
+            >profit <b class="font-mono">{{ j.profit }}</b></span
+          >
+          <span
+            >deadline <b class="font-mono">{{ j.deadline }}</b></span
+          >
+          @if (j.slot !== null) {
+            <span class="tag">→ t{{ j.slot }}</span>
+          } @else if (j.state === 'removed') {
+            <span class="tag">rejected</span>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div>
+    <h3 class="panel-title mb-1">Time slots</h3>
+    <array-cells [cells]="view.slots" [pointers]="view.pointers" [size]="62" [gap]="10" />
+  </div>
+
+  <div class="flex justify-end">
+    <span class="chip"
+      >total profit <b class="font-mono text-base">{{ view.profit }}</b></span
+    >
+  </div>
+
+  <input-panel
+    controls
+    label="Jobs (name deadline profit)"
+    placeholder="J1 2 100, J2 1 19, J3 2 27"
+    hint="Each job takes one unit of time. Deadlines 1–10, up to 12 jobs; names are optional."
+    runLabel="Schedule"
+    [multiline]="true"
+    [text]="store.text()"
+    [presets]="presets"
+    [error]="store.error()"
+    (run)="store.apply($event.text)"
+  />
+</visualizer-template>

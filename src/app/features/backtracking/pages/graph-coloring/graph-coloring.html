@@ -1,0 +1,64 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend()"
+  [canvasMinHeight]="380"
+>
+  <segmented-control
+    toolbar
+    label="Graph preset"
+    [options]="presets"
+    [value]="presetValue()"
+    (valueChange)="error.set(''); store.setPreset($event)"
+  />
+
+  @if (store.view(); as v) {
+    <div class="flex flex-wrap justify-center gap-2">
+      <span class="chip"
+        >colours m = <b class="font-mono">{{ store.m() }}</b></span
+      >
+      <span class="chip"
+        >tries <b class="font-mono">{{ v.tries }}</b></span
+      >
+      <span class="chip"
+        >backtracks <b class="font-mono">{{ v.backtracks }}</b></span
+      >
+      @if (store.preset() === 'custom') {
+        <span class="chip">custom graph</span>
+      }
+    </div>
+    <graph-canvas [nodes]="v.nodes" [edges]="v.edges" [radius]="22" [minHeight]="300" />
+  }
+
+  <div controls class="flex flex-col gap-4">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); applyColors()">
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Colours m (1–4)</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Colours"
+          [value]="mText()"
+          (input)="mText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn btn-primary">Colour graph</button>
+    </form>
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); applyCustom()">
+      <label class="flex min-w-64 flex-1 flex-col gap-1.5">
+        <span class="panel-title">Your own graph (edges, up to 10 vertices)</span>
+        <input
+          class="field font-mono"
+          aria-label="Edges"
+          placeholder="A-B, B-C, C-A"
+          [value]="edgesText()"
+          (input)="edgesText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn">Use my graph</button>
+    </form>
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </div>
+</visualizer-template>

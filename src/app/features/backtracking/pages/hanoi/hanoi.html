@@ -1,0 +1,39 @@
+<visualizer-template [player]="store.player" [code]="code" [canvasMinHeight]="320">
+  @if (store.view(); as v) {
+    <div class="flex flex-wrap justify-center gap-2">
+      <span class="chip">disks {{ store.disks() }}</span>
+      <span class="chip"
+        >moves <b class="font-mono">{{ v.moves }}</b> / {{ total() }}</span
+      >
+    </div>
+    <hanoi-board [state]="v" [disks]="store.disks()" />
+  }
+
+  <form controls class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); solve()">
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Disks (1–{{ max }})</span>
+      <input
+        class="field w-28 font-mono"
+        inputmode="numeric"
+        aria-label="Disks"
+        [value]="text()"
+        (input)="text.set($any($event.target).value)"
+      />
+    </label>
+    <button type="submit" class="btn btn-primary">Solve</button>
+    @if (error()) {
+      <p class="w-full text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </form>
+
+  <div aside class="panel p-4">
+    <h3 class="panel-title mb-2">Call stack</h3>
+    <ol class="stack font-mono text-xs">
+      @for (call of store.view()?.stack ?? []; track $index; let last = $last) {
+        <li [class.top]="last" [style.margin-left.rem]="$index * 0.5">{{ call }}</li>
+      } @empty {
+        <li class="text-dim">empty – no calls running</li>
+      }
+    </ol>
+  </div>
+</visualizer-template>

@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.answer {
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  text-align: center;
+  background: var(--surface-hover);
+  border: 1px solid var(--border-strong);
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}

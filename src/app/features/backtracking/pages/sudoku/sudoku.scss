@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+textarea {
+  max-width: 16rem;
+  resize: vertical;
+}
+
+/* thicker separators between the 3×3 boxes */
+.sudoku ::ng-deep .grid-wrap {
+  .cell:nth-child(9n + 4),
+  .cell:nth-child(9n + 7) {
+    margin-left: 6px;
+  }
+
+  .cell:nth-child(n + 28):nth-child(-n + 36),
+  .cell:nth-child(n + 55):nth-child(-n + 63) {
+    margin-top: 6px;
+  }
+}

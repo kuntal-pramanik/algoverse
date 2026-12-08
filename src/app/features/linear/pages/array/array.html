@@ -1,0 +1,82 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="260"
+>
+  <div class="flex flex-wrap gap-2">
+    <span class="chip">size {{ store.size() }} / {{ capacity }}</span>
+    <span class="chip">base address 0x1000 · 4 bytes per element</span>
+  </div>
+  <array-cells [cells]="store.view().cells" [pointers]="store.view().pointers" />
+
+  <div controls class="flex flex-col gap-4">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); run('insert')">
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Index i</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Index"
+          [value]="indexText()"
+          (input)="indexText.set($any($event.target).value)"
+        />
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Value</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Value"
+          [value]="valueText()"
+          (input)="valueText.set($any($event.target).value)"
+        />
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="store.full()"
+          [title]="store.full() ? 'Array is full' : 'Insert value at index i'"
+        >
+          Insert
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="run('access')">
+          Access a[i]
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="run('update')">
+          Update
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="run('delete')">
+          Delete a[i]
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="run('search')">
+          Search value
+        </button>
+        <button type="button" class="btn" [disabled]="store.size() < 2" (click)="run('reverse')">
+          Reverse
+        </button>
+      </div>
+    </form>
+    <form class="flex flex-wrap items-end gap-2" (submit)="$event.preventDefault(); load()">
+      <label class="flex min-w-60 flex-1 flex-col gap-1.5">
+        <span class="panel-title">Your own array (up to {{ capacity }} numbers)</span>
+        <input
+          class="field font-mono"
+          placeholder="5, 12, 8, 3, 21"
+          aria-label="Custom array"
+          [value]="listText()"
+          (input)="listText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn">Load</button>
+    </form>
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <div aside class="panel p-4">
+    <op-log [entries]="store.log()" />
+  </div>
+</visualizer-template>

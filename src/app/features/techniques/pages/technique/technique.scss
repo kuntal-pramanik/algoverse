@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.row + .row {
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border);
+}
+
+.chip b {
+  color: var(--text);
+}
+
+.msg {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+
+  &.err {
+    color: var(--vs-stroke);
+  }
+}

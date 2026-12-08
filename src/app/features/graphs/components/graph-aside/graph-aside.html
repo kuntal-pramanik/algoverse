@@ -1,0 +1,48 @@
+@let v = view();
+<div class="panel p-4">
+  <h3 class="panel-title mb-2">{{ v.structure.label || 'Data structure' }}</h3>
+  @if (cells().length) {
+    <array-cells [cells]="cells()" [size]="40" [gap]="6" />
+  } @else {
+    <p class="text-xs text-dim">Empty</p>
+  }
+
+  @if (v.chips; as chips) {
+    <h3 class="panel-title mt-4 mb-2">{{ chips.label }}</h3>
+    <div class="flex flex-wrap gap-1.5">
+      @for (c of chips.chips; track $index) {
+        <span class="chip font-mono">{{ c }}</span>
+      } @empty {
+        <span class="text-xs text-dim">–</span>
+      }
+    </div>
+  }
+
+  @if (v.result) {
+    <p class="result mt-4">{{ v.result }}</p>
+  }
+</div>
+
+@if (v.table.length) {
+  <div class="panel p-4">
+    <h3 class="panel-title mb-2">Table</h3>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-xs text-dim">
+          @for (c of v.columns; track c) {
+            <th class="pb-1 font-medium">{{ c }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody class="font-mono">
+        @for (r of v.table; track r.node) {
+          <tr [class]="'row vs-' + (r.state ?? 'default')">
+            <td><span class="dot"></span>{{ r.node }}</td>
+            <td>{{ r.value }}</td>
+            <td>{{ r.parent }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

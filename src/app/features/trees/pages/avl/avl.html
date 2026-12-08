@@ -1,0 +1,39 @@
+<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+  <tree-stage
+    [state]="store.view()"
+    [minHeight]="300"
+    emptyText="The tree is empty – insert a key or build your own below."
+  />
+
+  <div controls class="flex flex-col gap-5">
+    <tree-ops
+      heading="Operations"
+      [fields]="keyField"
+      [actions]="keyOps"
+      [error]="store.error()"
+      hint="Under each node: h = height, bf = balance factor (left height − right height). Try inserting 27 to trigger a rotation."
+      (act)="onOp($event)"
+    />
+    <tree-ops
+      heading="Build your own"
+      [fields]="buildField"
+      [actions]="buildOps"
+      (act)="onBuild($event)"
+    />
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Balance check</h3>
+    <dl class="grid grid-cols-2 gap-2">
+      <dt class="text-dim">Nodes</dt>
+      <dd class="font-mono">{{ stats().size }}</dd>
+      <dt class="text-dim">Height</dt>
+      <dd class="font-mono">{{ stats().height }}</dd>
+      <dt class="text-dim">Best possible</dt>
+      <dd class="font-mono">⌈log₂(n+1)⌉ = {{ stats().ideal }}</dd>
+    </dl>
+    <p class="mt-3 text-xs text-dim">
+      An AVL tree is never taller than ≈ 1.44·log₂ n, so operations stay fast.
+    </p>
+  </div>
+</visualizer-template>

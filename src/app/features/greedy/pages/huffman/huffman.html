@@ -1,0 +1,72 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="420"
+>
+  <div>
+    <h3 class="panel-title mb-1">Min-priority-queue (smallest frequency first)</h3>
+    <array-cells [cells]="view.queue" [size]="54" [gap]="8" />
+  </div>
+
+  <graph-canvas [nodes]="view.nodes" [edges]="view.edges" [radius]="20" [minHeight]="240" />
+
+  @if (view.bits; as b) {
+    <div class="bits animate-fade-in">
+      <div class="bit">
+        <span class="text-xs text-dim">Huffman</span
+        ><b class="gradient-text">{{ b.huffman }} bits</b>
+        <span class="meter"><span [style.width.%]="(b.huffman / b.ascii) * 100"></span></span>
+      </div>
+      <div class="bit">
+        <span class="text-xs text-dim">Fixed-length</span><b>{{ b.fixed }} bits</b>
+        <span class="meter"><span [style.width.%]="(b.fixed / b.ascii) * 100"></span></span>
+      </div>
+      <div class="bit">
+        <span class="text-xs text-dim">8-bit ASCII</span><b>{{ b.ascii }} bits</b>
+        <span class="meter"><span style="width: 100%"></span></span>
+      </div>
+    </div>
+  }
+
+  <input-panel
+    controls
+    label="Text to compress"
+    placeholder="abracadabra"
+    hint="Up to 60 characters and 14 distinct symbols (spaces count – shown as ␣)."
+    runLabel="Build tree"
+    [text]="store.text()"
+    [presets]="presets"
+    [error]="store.error()"
+    (run)="store.apply($event.text)"
+  />
+
+  <div aside class="panel p-4">
+    <h3 class="panel-title mb-2">Code table</h3>
+    @if (view.codes.length) {
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-dim">
+            <th class="py-1 font-medium">Char</th>
+            <th class="py-1 font-medium">Freq</th>
+            <th class="py-1 font-medium">Code</th>
+            <th class="py-1 text-right font-medium">Bits</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of view.codes; track c.char) {
+            <tr class="border-t border-(--border) animate-fade-in">
+              <td class="py-1 font-mono">{{ c.char === ' ' ? '␣' : c.char }}</td>
+              <td class="py-1 font-mono">{{ c.freq }}</td>
+              <td class="py-1 font-mono text-(--color-accent-400)">{{ c.code }}</td>
+              <td class="py-1 text-right font-mono">{{ c.freq * c.code.length }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="text-xs text-dim">Codes appear once the tree is complete.</p>
+    }
+  </div>
+</visualizer-template>

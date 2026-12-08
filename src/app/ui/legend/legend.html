@@ -1,0 +1,7 @@
+<ul class="flex flex-wrap gap-x-4 gap-y-1.5">
+  @for (item of items(); track item.state + item.label) {
+    <li class="flex items-center gap-1.5 text-xs text-muted" [class]="'vs-' + item.state">
+      <span class="dot"></span>{{ item.label }}
+    </li>
+  }
+</ul>

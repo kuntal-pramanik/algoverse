@@ -1,0 +1,17 @@
+@if (title()) {
+  <h3 class="panel-title mb-2">{{ title() }} · {{ total() }} coin{{ total() === 1 ? '' : 's' }}</h3>
+}
+<div class="pile" [class.brand]="tone() === 'brand'">
+  @for (s of stacks(); track s.coin) {
+    <div class="stack">
+      <div class="coins">
+        @for (i of s.drawn; track i) {
+          <span class="coin" [style.animation-delay]="i * 60 + 'ms'">{{ s.coin }}</span>
+        }
+      </div>
+      <span class="count">×{{ s.count }}</span>
+    </div>
+  } @empty {
+    <p class="text-xs text-dim">No coins yet.</p>
+  }
+</div>

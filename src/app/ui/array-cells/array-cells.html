@@ -1,0 +1,40 @@
+<div class="scroller">
+  <div
+    class="stage"
+    [style.width.px]="width()"
+    [style.--pt]="(hasAbove() ? 44 : 4) + 'px'"
+    [style.padding-top.px]="hasAbove() ? 44 : 4"
+    [style.padding-bottom.px]="(showIndex() ? 22 : 4) + belowLevels() * 26"
+  >
+    @for (p of placed(); track p.cell.id) {
+      <div
+        class="cell"
+        [class]="p.cls"
+        [class.empty]="p.cell.empty"
+        [style.transform]="'translateX(' + p.pos * step() + 'px)'"
+      >
+        <span class="v">{{ p.cell.value }}</span>
+        @if (showIndex()) {
+          <span class="idx">{{ p.cell.caption ?? p.pos }}</span>
+        }
+      </div>
+    }
+    @for (ptr of placedPointers(); track ptr.label) {
+      <div
+        class="ptr"
+        [class]="ptr.cls"
+        [class.above]="ptr.above"
+        [style.transform]="
+          'translate(' +
+          ptr.index * step() +
+          'px,' +
+          (ptr.above ? -ptr.level * 22 : ptr.level * 26) +
+          'px)'
+        "
+      >
+        <span class="arrow"></span>
+        <span class="lbl">{{ ptr.label }}</span>
+      </div>
+    }
+  </div>
+</div>

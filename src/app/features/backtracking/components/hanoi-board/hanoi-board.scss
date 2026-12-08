@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.board {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  height: auto;
+}
+
+.base {
+  fill: var(--border-strong);
+}
+
+.peg {
+  fill: var(--text-dim);
+  opacity: 0.6;
+}
+
+.name {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.disk {
+  transition: transform var(--vz-dur, 500ms) cubic-bezier(0.65, 0, 0.35, 1);
+
+  rect {
+    stroke: rgb(255 255 255 / 0.35);
+    stroke-width: 1.5;
+    transition: filter 0.25s;
+  }
+
+  text {
+    fill: #0b0d12;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &.moving rect {
+    stroke: #fff;
+    stroke-width: 2.5;
+    filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.6));
+  }
+}

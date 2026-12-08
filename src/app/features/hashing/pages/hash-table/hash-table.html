@@ -1,0 +1,89 @@
+@let v = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="360"
+>
+  <segmented-control
+    toolbar
+    label="Collision strategy"
+    [options]="modes"
+    [value]="store.mode()"
+    (valueChange)="store.setMode($event)"
+  />
+
+  <div class="flex flex-wrap justify-center gap-2">
+    <span class="chip">m = {{ v.m }} slots</span>
+    <span class="chip">n = {{ v.count }} keys</span>
+    <span class="chip"
+      >load α = <b class="font-mono">{{ v.loadFactor.toFixed(2) }}</b></span
+    >
+    <span class="chip"
+      >collisions <b class="font-mono">{{ v.collisions }}</b></span
+    >
+  </div>
+  <hash-table-view [state]="v" />
+
+  <div controls class="flex flex-col gap-4">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); run('insert')">
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Key (0–999)</span>
+        <input
+          class="field w-32 font-mono"
+          inputmode="numeric"
+          aria-label="Key"
+          placeholder="42"
+          [value]="key()"
+          (input)="key.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn btn-primary">Insert</button>
+      <button type="button" class="btn" (click)="run('search')">Search</button>
+      <button type="button" class="btn" (click)="run('remove')">Delete</button>
+      <button type="button" class="btn btn-ghost" (click)="random()">+ Random key</button>
+    </form>
+
+    <div class="flex flex-wrap items-end gap-3">
+      <form class="flex items-end gap-2" (submit)="$event.preventDefault(); resize(size())">
+        <label class="flex flex-col gap-1.5">
+          <span class="panel-title">Table size m ({{ minM }}–{{ maxM }})</span>
+          <input
+            class="field w-24 font-mono"
+            inputmode="numeric"
+            aria-label="Table size"
+            [value]="size()"
+            (input)="size.set($any($event.target).value)"
+          />
+        </label>
+        <button type="submit" class="btn">Resize</button>
+      </form>
+      <div class="flex flex-wrap gap-1.5" aria-label="Prime sizes">
+        @for (p of primes; track p) {
+          <button
+            type="button"
+            class="chip cursor-pointer"
+            [class.on]="p === store.m()"
+            (click)="resize(p)"
+          >
+            {{ p }}
+          </button>
+        }
+      </div>
+      <div class="ml-auto flex gap-2">
+        <button type="button" class="btn btn-ghost" (click)="error.set(''); store.reset()">
+          Defaults
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="error.set(''); store.clear()">
+          Empty table
+        </button>
+      </div>
+    </div>
+
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    } @else if (store.notice()) {
+      <p class="text-xs text-warning" role="status">{{ store.notice() }}</p>
+    }
+  </div>
+</visualizer-template>

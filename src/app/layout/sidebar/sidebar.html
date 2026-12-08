@@ -1,0 +1,196 @@
+<nav class="side glass-side" [class.open]="open()" [class.rail]="rail()" aria-label="Topics">
+  <a
+    routerLink="/"
+    class="brand"
+    (click)="onNavigate()"
+    [tooltip]="rail() ? 'AlgoVerse – Overview' : null"
+    tooltipPlacement="right"
+  >
+    <logo [wordmark]="!rail()" />
+  </a>
+
+  @if (rail()) {
+    <!-- ── Rail: icons + flyouts ─────────────────────────────────── -->
+    <div class="scroll rail-list">
+      <a
+        routerLink="/"
+        class="rail-btn home"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        tooltip="Overview"
+        tooltipPlacement="right"
+        aria-label="Overview"
+        (click)="onNavigate()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 11.5 12 4l9 7.5M5 10v10h14V10" />
+        </svg>
+      </a>
+      <span class="sep"></span>
+      @for (g of groups(); track g.category.id) {
+        <button
+          type="button"
+          class="rail-btn cat-glyph"
+          [style.--acc]="g.category.accent"
+          [class.active]="activeCategory() === g.category.id"
+          [class.open]="flyout() === g.category.id"
+          [attr.aria-label]="g.category.title"
+          [attr.aria-expanded]="flyout() === g.category.id"
+          aria-haspopup="menu"
+          [tooltip]="flyout() === g.category.id ? null : g.category.title"
+          [tooltipHint]="g.topics.length + ''"
+          tooltipPlacement="right"
+          (click)="openFlyout(g.category.id, $event)"
+        >
+          {{ g.category.glyph }}
+        </button>
+      }
+    </div>
+  } @else {
+    <!-- ── Full sidebar ──────────────────────────────────────────── -->
+    <div class="filter">
+      <svg
+        viewBox="0 0 24 24"
+        class="size-3.5 text-dim"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        type="search"
+        placeholder="Filter topics"
+        aria-label="Filter topics"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+    </div>
+
+    <div class="scroll">
+      <a
+        routerLink="/"
+        class="link mb-2"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="onNavigate()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="M3 11.5 12 4l9 7.5M5 10v10h14V10" />
+        </svg>
+        Overview
+      </a>
+
+      @for (g of groups(); track g.category.id) {
+        <section class="mb-0.5">
+          <button
+            type="button"
+            class="group"
+            [class.current]="activeCategory() === g.category.id"
+            [attr.aria-expanded]="!isCollapsed(g.category.id)"
+            (click)="toggle(g.category.id)"
+          >
+            <span class="cat-glyph glyph" [style.--acc]="g.category.accent">{{
+              g.category.glyph
+            }}</span>
+            <span class="flex-1 truncate text-left">{{ g.category.title }}</span>
+            <span class="count">{{ g.topics.length }}</span>
+            <svg
+              viewBox="0 0 24 24"
+              class="chev"
+              [class.rot]="isCollapsed(g.category.id)"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          @if (!isCollapsed(g.category.id)) {
+            <ul class="topics">
+              @for (t of g.topics; track t.id) {
+                <li>
+                  <a
+                    [routerLink]="'/' + t.route"
+                    routerLinkActive="active"
+                    class="link sub"
+                    (click)="onNavigate()"
+                  >
+                    <span class="truncate">{{ t.title }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      } @empty {
+        <p class="px-3 py-6 text-center text-xs text-dim">No topics match “{{ query() }}”.</p>
+      }
+    </div>
+  }
+
+  <div class="foot">
+    <button
+      type="button"
+      class="collapse-btn"
+      [attr.aria-label]="rail() ? 'Expand sidebar' : 'Collapse sidebar'"
+      [tooltip]="rail() ? 'Expand sidebar' : 'Collapse sidebar'"
+      [tooltipPlacement]="rail() ? 'right' : 'top'"
+      (click)="prefs.toggleSidebar()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        [class.flip]="rail()"
+      >
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+        <path d="M9 4.5v15M15.5 10l-2 2 2 2" />
+      </svg>
+      @if (!rail()) {
+        <span>Collapse</span>
+      }
+    </button>
+  </div>
+</nav>
+
+<!-- flyout lives outside <nav> so its backdrop blur and fixed position use the viewport -->
+@if (flyoutGroup(); as g) {
+  <div
+    class="flyout glass"
+    role="menu"
+    [attr.aria-label]="g.category.title"
+    [style.top.px]="flyoutTop()"
+  >
+    <div class="fly-head">
+      <span class="cat-glyph glyph" [style.--acc]="g.category.accent">{{ g.category.glyph }}</span>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-sm font-semibold">{{ g.category.title }}</span>
+        <span class="block text-[0.7rem] text-dim">{{ g.topics.length }} topics</span>
+      </span>
+    </div>
+    <ul class="fly-list">
+      @for (t of g.topics; track t.id) {
+        <li>
+          <a
+            [routerLink]="'/' + t.route"
+            routerLinkActive="active"
+            class="link sub"
+            role="menuitem"
+            (click)="onNavigate()"
+          >
+            <span class="truncate">{{ t.title }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+}

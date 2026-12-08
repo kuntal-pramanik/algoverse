@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.result {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 35%, transparent);
+  animation: fade-in 0.3s ease-out;
+}

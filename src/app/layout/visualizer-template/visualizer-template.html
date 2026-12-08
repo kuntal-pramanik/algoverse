@@ -1,0 +1,125 @@
+<header class="mb-5 animate-fade-in">
+  <nav class="mb-2 flex items-center gap-2 text-xs text-dim" aria-label="Breadcrumb">
+    <a routerLink="/" class="hover:text-(--text)">Home</a>
+    @if (category(); as c) {
+      <span>/</span>
+      <span>{{ c.title }}</span>
+    }
+  </nav>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
+        <span class="gradient-text">{{ heading() ?? topic()?.title ?? 'Visualizer' }}</span>
+      </h1>
+      @if (topic(); as t) {
+        <p class="mt-1 max-w-2xl text-sm text-muted">{{ t.summary }}</p>
+      }
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      @if (topic(); as t) {
+        <complexity-badges [items]="t.complexity" />
+      }
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon"
+        aria-label="Copy link"
+        tooltip="Copy link to this visualizer"
+        tooltipPlacement="bottom"
+        (click)="copyLink()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path
+            d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="mt-4">
+    <ng-content select="[toolbar]" />
+  </div>
+</header>
+
+@if (lesson(); as l) {
+  <lesson-card class="mb-4 block" [lesson]="l" [(open)]="lessonOpen" />
+}
+
+<div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+  <section class="flex min-w-0 flex-col gap-4">
+    <div class="panel overflow-hidden">
+      <div class="narration">
+        <span class="step">{{ stepLabel() }}</span>
+        <p #note class="note" aria-live="polite">
+          {{ frame()?.note ?? 'Configure the input below and press play.' }}
+        </p>
+        <span class="progress" aria-hidden="true"
+          ><span [style.width.%]="progressPct()"></span
+        ></span>
+      </div>
+      <div class="canvas grid-bg" [style.min-height.px]="canvasMinHeight()">
+        <ng-content />
+      </div>
+      @if (legend().length) {
+        <div class="border-t border-(--border) px-4 py-3">
+          <color-legend [items]="legend()" />
+        </div>
+      }
+    </div>
+
+    <div class="panel px-4 py-3">
+      <player-controls [player]="player()" />
+    </div>
+
+    <div class="panel p-4 empty:hidden">
+      <ng-content select="[controls]" />
+    </div>
+  </section>
+
+  <aside class="flex min-w-0 flex-col gap-4">
+    @if (code().length) {
+      <div class="panel p-4">
+        <code-panel [lines]="code()" [active]="frame()?.line" (copyCode)="copyCode($event)" />
+      </div>
+    }
+    <div class="panel p-4">
+      <vars-panel [vars]="frame()?.vars" />
+    </div>
+    <ng-content select="[aside]" />
+    <div class="panel hidden p-4 text-xs text-dim sm:block">
+      <h3 class="panel-title mb-2">Shortcuts</h3>
+      <ul class="grid grid-cols-2 gap-1.5">
+        <li><kbd>Space</kbd> play / pause</li>
+        <li><kbd>← →</kbd> step</li>
+        <li><kbd>Home</kbd> first step</li>
+        <li><kbd>End</kbd> last step</li>
+        <li><kbd>Ctrl</kbd> + <kbd>K</kbd> search</li>
+        <li><kbd>Ctrl</kbd> + <kbd>B</kbd> sidebar</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+@if (neighbours().prev || neighbours().next) {
+  <nav class="pager" aria-label="More topics">
+    @if (neighbours().prev; as p) {
+      <a class="pg panel" [routerLink]="'/' + p.route">
+        <span class="text-xs text-dim">← Previous topic</span>
+        <span class="font-medium">{{ p.title }}</span>
+      </a>
+    } @else {
+      <span></span>
+    }
+    @if (neighbours().next; as n) {
+      <a class="pg panel text-right" [routerLink]="'/' + n.route">
+        <span class="text-xs text-dim">Next topic →</span>
+        <span class="font-medium">{{ n.title }}</span>
+      </a>
+    }
+  </nav>
+}

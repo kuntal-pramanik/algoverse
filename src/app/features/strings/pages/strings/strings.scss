@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.chip b {
+  color: var(--text);
+}
+
+.chip.good {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: var(--primary-soft);
+}
+
+.chip.bad b {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-dim);
+}
+
+.aux {
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+}

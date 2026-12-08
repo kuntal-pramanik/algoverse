@@ -1,0 +1,98 @@
+@let v = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="320"
+>
+  <div class="flex flex-wrap gap-2">
+    <span class="chip">size {{ store.size() }} / {{ store.capacity() }}</span>
+    <span class="chip"
+      >hits <b class="font-mono">{{ v.hits }}</b></span
+    >
+    <span class="chip"
+      >misses <b class="font-mono">{{ v.misses }}</b></span
+    >
+    <span class="chip"
+      >hit rate <b class="font-mono">{{ store.hitRate() }}%</b></span
+    >
+  </div>
+
+  <div>
+    <h3 class="panel-title mb-1">
+      Doubly linked list – recency order (solid = next, dashed = prev)
+    </h3>
+    <graph-canvas [nodes]="v.nodes" [edges]="v.edges" [radius]="24" [minHeight]="150" />
+  </div>
+  <div>
+    <h3 class="panel-title mb-1">Hash map – key → node address</h3>
+    @if (v.map.length) {
+      <array-cells [cells]="v.map" [size]="86" [gap]="8" />
+    } @else {
+      <p class="text-xs text-dim">(empty)</p>
+    }
+  </div>
+
+  <div controls class="flex flex-col gap-3">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); put()">
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Key (0–99)</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Key"
+          [value]="keyText()"
+          (input)="keyText.set($any($event.target).value)"
+        />
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Value</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Value"
+          [value]="valueText()"
+          (input)="valueText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="button" class="btn" [disabled]="!keyText().trim()" (click)="get()">
+        get(key)
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="!keyText().trim() || !valueText().trim()"
+      >
+        put(key, value)
+      </button>
+    </form>
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); capacity()">
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Capacity (1–{{ maxCapacity }})</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Capacity"
+          [value]="capacityText()"
+          (input)="capacityText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn">New empty cache</button>
+    </form>
+    @if (store.error()) {
+      <p class="text-xs text-danger" role="alert">{{ store.error() }}</p>
+    } @else if (store.message()) {
+      <p class="text-xs text-dim">Last: {{ store.message() }}</p>
+    }
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Why two structures?</h3>
+    <p class="text-xs text-muted">
+      A hash map alone finds keys in O(1) but cannot tell which entry is oldest. A linked list alone
+      keeps the order but needs O(n) to find a key. Together, the map points straight at the list
+      node, so both lookup and "move to front / evict from the back" are O(1). Browsers, CDNs and
+      databases use this exact design.
+    </p>
+  </div>
+</visualizer-template>

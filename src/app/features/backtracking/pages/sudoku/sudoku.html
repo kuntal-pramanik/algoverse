@@ -1,0 +1,51 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="440"
+>
+  <segmented-control
+    toolbar
+    label="Puzzle"
+    [options]="presets"
+    [value]="store.preset()"
+    (valueChange)="choose($event)"
+  />
+
+  @if (store.view(); as v) {
+    <div class="flex flex-wrap justify-center gap-2">
+      <span class="chip"
+        >digit checks <b class="font-mono">{{ v.tries }}</b></span
+      >
+      <span class="chip"
+        >backtracks <b class="font-mono">{{ v.backtracks }}</b></span
+      >
+      @if (v.solved) {
+        <span class="chip text-success">✓ solved</span>
+      }
+    </div>
+    <div class="sudoku">
+      <matrix-grid [rows]="v.grid" [cellSize]="40" [gap]="2" />
+    </div>
+  }
+
+  <form controls class="flex flex-col gap-2" (submit)="$event.preventDefault(); solve()">
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Your puzzle – 9 rows of 9 digits, 0 or . for blanks</span>
+      <textarea
+        class="field h-auto! py-2 font-mono leading-snug"
+        rows="9"
+        spellcheck="false"
+        aria-label="Sudoku puzzle"
+        [value]="text()"
+        (input)="text.set($any($event.target).value)"
+      ></textarea>
+    </label>
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-primary">Solve this puzzle</button>
+    </div>
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </form>
+</visualizer-template>

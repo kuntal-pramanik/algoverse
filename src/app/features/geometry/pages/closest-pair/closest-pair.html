@@ -1,0 +1,38 @@
+@let v = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.info().pseudocode"
+  [legend]="legend"
+  [canvasMinHeight]="380"
+>
+  <point-plane [points]="store.points()" [state]="v" (add)="store.addPoint($event.x, $event.y)" />
+
+  <point-input
+    controls
+    [presets]="store.presets"
+    [presetId]="store.presetId()"
+    [initial]="store.pointsText()"
+    [error]="store.error()"
+    [note]="store.note()"
+    [count]="store.points().length"
+    (preset)="store.usePreset($event)"
+    (apply)="store.applyText($event)"
+    (random)="store.random()"
+    (clear)="store.clear()"
+    (run)="store.run()"
+  />
+
+  <div aside class="panel p-4">
+    <h3 class="panel-title mb-2">{{ v.list.label || 'Points' }}</h3>
+    <div class="flex flex-wrap gap-1.5">
+      @for (id of v.list.items; track $index) {
+        <span class="chip font-mono">{{ id }}</span>
+      } @empty {
+        <span class="text-xs text-dim">–</span>
+      }
+    </div>
+    @if (v.result) {
+      <p class="mt-3 text-sm">{{ v.result }}</p>
+    }
+  </div>
+</visualizer-template>

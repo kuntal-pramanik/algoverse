@@ -1,0 +1,14 @@
+<ul class="flex flex-wrap gap-2">
+  @for (c of items(); track c.label) {
+    <li
+      class="badge"
+      [class]="'t-' + tone(c.value)"
+      [tooltip]="describe(c)"
+      tooltipPlacement="bottom"
+      tabindex="0"
+    >
+      <span class="lbl">{{ c.label }}</span>
+      <span class="val">{{ c.value }}</span>
+    </li>
+  }
+</ul>

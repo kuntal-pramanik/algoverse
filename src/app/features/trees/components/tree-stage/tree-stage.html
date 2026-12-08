@@ -1,0 +1,25 @@
+@if (state().nodes.length) {
+  <graph-canvas
+    [nodes]="state().nodes"
+    [edges]="state().edges"
+    [radius]="radius()"
+    [minHeight]="minHeight()"
+  />
+} @else {
+  <p class="empty">{{ emptyText() }}</p>
+}
+@for (row of state().rows ?? []; track row.label) {
+  <div class="row">
+    <h3 class="panel-title mb-1">{{ row.label }}</h3>
+    @if (row.cells.length) {
+      <array-cells
+        [cells]="row.cells"
+        [pointers]="row.pointers ?? []"
+        [size]="cellSize()"
+        [gap]="8"
+      />
+    } @else {
+      <p class="text-xs text-dim">(empty)</p>
+    }
+  </div>
+}

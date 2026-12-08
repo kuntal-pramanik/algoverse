@@ -1,0 +1,13 @@
+<h3 class="panel-title mb-2">Operation history</h3>
+@if (entries().length) {
+  <ol class="log">
+    @for (e of entries(); track e.id; let first = $first) {
+      <li [class.latest]="first">
+        <span class="n">#{{ e.id }}</span
+        >{{ e.label }}
+      </li>
+    }
+  </ol>
+} @else {
+  <p class="text-xs text-dim">No operations yet.</p>
+}

@@ -1,0 +1,45 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="320"
+>
+  <div class="mb-1 flex flex-wrap gap-2">
+    <span class="chip"
+      >activities <b class="font-mono">{{ view.activities.length }}</b></span
+    >
+    <span class="chip"
+      >selected <b class="font-mono">{{ view.selected.length }}</b></span
+    >
+    @if (view.selected.length) {
+      <span class="chip"
+        >order <b class="font-mono">{{ view.selected.join(' → ') }}</b></span
+      >
+    }
+  </div>
+
+  <activity-timeline [state]="view" />
+
+  <input-panel
+    controls
+    label="Activities (name start-end)"
+    placeholder="A 1-4, B 3-5, C 0-6"
+    hint="Separate activities with commas or new lines. Names are optional – they default to A, B, C… Times 0–48."
+    runLabel="Select"
+    [multiline]="true"
+    [text]="store.text()"
+    [presets]="presets"
+    [error]="store.error()"
+    (run)="store.apply($event.text)"
+  />
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Why earliest finish?</h3>
+    <p class="text-muted">
+      Whatever the best schedule picks first, swapping it for the activity that ends earliest never
+      causes a new clash – it frees the room sooner. Repeating that argument shows the greedy answer
+      is optimal.
+    </p>
+  </div>
+</visualizer-template>

@@ -1,0 +1,88 @@
+@let s = store.stats();
+<visualizer-template
+  class="pf"
+  [player]="store.player"
+  [code]="store.info().pseudocode"
+  [legend]="legend"
+  [canvasMinHeight]="420"
+>
+  <segmented-control
+    toolbar
+    label="Search algorithm"
+    [options]="algorithms"
+    [value]="store.algorithm()"
+    (valueChange)="store.selectAlgorithm($event)"
+  />
+
+  <div class="flex flex-wrap gap-2 text-xs">
+    <span class="chip"
+      >explored <b class="font-mono">{{ s?.visited ?? 0 }}</b></span
+    >
+    <span class="chip"
+      >frontier <b class="font-mono">{{ s?.frontier ?? 0 }}</b></span
+    >
+    <span class="chip"
+      >path steps <b class="font-mono">{{ s?.pathLength || '–' }}</b></span
+    >
+    <span class="chip"
+      >path cost <b class="font-mono">{{ s?.cost || '–' }}</b></span
+    >
+    @if (s?.found === false) {
+      <span class="chip text-danger!">no path</span>
+    }
+  </div>
+
+  <matrix-grid
+    [rows]="store.rows()"
+    [cellSize]="22"
+    [gap]="2"
+    [interactive]="true"
+    (cellPaint)="onPaint($event)"
+  />
+
+  <div controls class="flex flex-col gap-4">
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="flex flex-col gap-1.5">
+        <span class="panel-title">Draw on the grid (click or drag)</span>
+        <segmented-control
+          label="Drawing tool"
+          [options]="tools"
+          [value]="store.tool()"
+          (valueChange)="store.setTool($event)"
+        />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn" (click)="store.maze()">Generate maze</button>
+        <button type="button" class="btn" (click)="store.scatter()">Random walls</button>
+        <button type="button" class="btn" (click)="store.clearWalls()">Clear walls</button>
+        <button type="button" class="btn" (click)="store.reset()">Reset</button>
+        <button type="button" class="btn btn-primary" (click)="store.run()">
+          <svg viewBox="0 0 24 24" class="size-4" fill="currentColor">
+            <path d="M7 4.5v15L20 12z" />
+          </svg>
+          Find path
+        </button>
+      </div>
+    </div>
+    <p class="text-xs text-muted">
+      Weighted cells cost 5 to step on (normal cells cost 1). BFS and DFS ignore weights; Dijkstra
+      and A* route around them when that is cheaper. Editing the grid clears the current run – press
+      <b>Find path</b> to search again.
+    </p>
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Compare the searches</h3>
+    <ul class="flex flex-col gap-2 text-xs text-muted">
+      <li><b class="text-(--text)">BFS</b> – ripples outward, fewest steps, ignores weights.</li>
+      <li><b class="text-(--text)">DFS</b> – dives deep; finds a path, rarely a short one.</li>
+      <li><b class="text-(--text)">Dijkstra</b> – cheapest path, explores in cost order.</li>
+      <li>
+        <b class="text-(--text)">Greedy</b> – chases the goal using h only; fast but not optimal.
+      </li>
+      <li>
+        <b class="text-(--text)">A*</b> – f = g + h: optimal like Dijkstra, focused like Greedy.
+      </li>
+    </ul>
+  </div>
+</visualizer-template>

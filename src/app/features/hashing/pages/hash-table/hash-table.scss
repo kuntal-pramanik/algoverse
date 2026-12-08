@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.chip.on {
+  color: var(--text);
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+}

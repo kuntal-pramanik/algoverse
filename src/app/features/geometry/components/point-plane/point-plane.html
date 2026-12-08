@@ -1,0 +1,70 @@
+@let s = state();
+<!-- clicking adds a point; keyboard users add points through the typed "x,y" list next to the plane -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
+<svg
+  #svg
+  class="plane"
+  [class.interactive]="interactive()"
+  [attr.viewBox]="'0 0 ' + W + ' ' + H"
+  role="img"
+  aria-label="Point plane – click to add a point"
+  (click)="onClick($event)"
+>
+  <g class="grid">
+    @for (t of ticks; track t) {
+      <line [attr.x1]="sx(t)" [attr.x2]="sx(t)" [attr.y1]="sy(0)" [attr.y2]="sy(100)" />
+      <line [attr.x1]="sx(0)" [attr.x2]="sx(100)" [attr.y1]="sy(t)" [attr.y2]="sy(t)" />
+      <text class="tick" [attr.x]="sx(t)" [attr.y]="sy(0) + 16" text-anchor="middle">{{ t }}</text>
+      @if (t > 0) {
+        <text class="tick" [attr.x]="sx(0) - 8" [attr.y]="sy(t) + 4" text-anchor="end">
+          {{ t }}
+        </text>
+      }
+    }
+  </g>
+
+  @if (s.strip; as st) {
+    <rect
+      class="strip vs-frontier"
+      [attr.x]="sx(st.x1)"
+      [attr.y]="sy(100)"
+      [attr.width]="sx(st.x2) - sx(st.x1)"
+      [attr.height]="sy(0) - sy(100)"
+    />
+  }
+  @if (s.divideX !== undefined) {
+    <line
+      class="divide"
+      [attr.x1]="sx(s.divideX)"
+      [attr.x2]="sx(s.divideX)"
+      [attr.y1]="sy(100)"
+      [attr.y2]="sy(0)"
+    />
+  }
+
+  @if (hull(); as poly) {
+    <polygon class="hull vs-found" [attr.points]="poly" />
+  }
+
+  @for (l of lines(); track l.id) {
+    <line
+      class="seg"
+      [class]="l.cls"
+      [class.dashed]="l.dashed"
+      [attr.x1]="l.x1"
+      [attr.y1]="l.y1"
+      [attr.x2]="l.x2"
+      [attr.y2]="l.y2"
+    />
+  }
+
+  @for (d of placed(); track d.p.id) {
+    <g class="pt" [class]="d.cls" [attr.transform]="'translate(' + d.cx + ',' + d.cy + ')'">
+      <circle r="6.5" />
+      <title>{{ d.p.id }} ({{ d.p.x }}, {{ d.p.y }})</title>
+      @if (d.label) {
+        <text class="lbl" x="9" y="-8">{{ d.label }}</text>
+      }
+    </g>
+  }
+</svg>

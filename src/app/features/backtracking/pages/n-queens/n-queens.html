@@ -1,0 +1,41 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="380"
+>
+  @if (store.view(); as v) {
+    <div class="flex flex-wrap justify-center gap-2">
+      <span class="chip">N = {{ v.board.length }}</span>
+      <span class="chip"
+        >tries <b class="font-mono">{{ v.tries }}</b></span
+      >
+      <span class="chip"
+        >backtracks <b class="font-mono">{{ v.backtracks }}</b></span
+      >
+    </div>
+    <matrix-grid
+      [rows]="v.board"
+      [checker]="true"
+      [gap]="0"
+      [cellSize]="v.board.length > 6 ? 46 : 54"
+    />
+  }
+
+  <form controls class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); solve()">
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Board size N ({{ min }}–{{ max }})</span>
+      <input
+        class="field w-28 font-mono"
+        inputmode="numeric"
+        aria-label="Board size"
+        [value]="nText()"
+        (input)="nText.set($any($event.target).value)"
+      />
+    </label>
+    <button type="submit" class="btn btn-primary">Solve</button>
+    @if (error()) {
+      <p class="w-full text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </form>
+</visualizer-template>

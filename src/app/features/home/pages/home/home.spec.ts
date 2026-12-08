@@ -1,0 +1,58 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { CatalogService } from '../../../../core/services/catalog';
+import { HomePage } from './home';
+
+describe('HomePage', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+
+  it('lists every topic as a card, with no progress tracking', async () => {
+    const fixture = TestBed.createComponent(HomePage);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const catalog = TestBed.inject(CatalogService);
+    expect(el.querySelectorAll('a.card').length).toBe(catalog.topics().length);
+    expect(el.textContent).not.toContain('✓');
+    expect(el.textContent).not.toContain('progress');
+  });
+
+  it('"Explore all topics" scrolls to the explorer and focuses its search', async () => {
+    const fixture = TestBed.createComponent(HomePage);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el); // getElementById needs the element in the document
+    const section = el.querySelector('#topics') as HTMLElement;
+    const scroll = vi.fn();
+    section.scrollIntoView = scroll;
+    const explore = [...el.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Explore all topics'),
+    )!;
+    explore.click();
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(document.activeElement).toBe(section.querySelector('input[type="search"]'));
+    el.remove();
+  });
+
+  it('filters by category and search', async () => {
+    const fixture = TestBed.createComponent(HomePage);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const catalog = TestBed.inject(CatalogService);
+    const chips = el.querySelectorAll<HTMLButtonElement>('.fchip');
+    chips[1].click(); // first category
+    await fixture.whenStable();
+    expect(el.querySelectorAll('a.card').length).toBe(catalog.groups()[0].topics.length);
+
+    chips[0].click();
+    const input = el.querySelector('input[type="search"]') as HTMLInputElement;
+    input.value = 'bellman';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(el.querySelectorAll('a.card').length).toBe(1);
+
+    input.value = 'zzzz';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(el.textContent).toContain('No topics match');
+  });
+});

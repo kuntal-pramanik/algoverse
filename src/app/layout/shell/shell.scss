@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  /* clip (not hidden): keeps the sticky top bar working, prevents sideways page scroll */
+  overflow-x: clip;
+  transition: padding-left 0.22s cubic-bezier(0.65, 0, 0.35, 1);
+
+  @media (min-width: 1024px) {
+    padding-left: 17rem;
+
+    &.rail {
+      padding-left: 4.25rem;
+    }
+  }
+
+  main {
+    flex: 1;
+  }
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgb(3 4 10 / 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-brand-500);
+  color: #fff;
+
+  &:focus {
+    left: 0.5rem;
+  }
+}

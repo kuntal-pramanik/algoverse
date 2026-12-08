@@ -1,0 +1,217 @@
+<form class="flex flex-wrap items-end gap-4" (submit)="$event.preventDefault(); submit()">
+  @switch (algorithm()) {
+    @case ('fibonacci') {
+      <label class="fld w-32">
+        <span class="panel-title">n ({{ L.fibN[0] }}–{{ L.fibN[1] }})</span>
+        <input
+          class="field font-mono"
+          inputmode="numeric"
+          aria-label="n"
+          [value]="n()"
+          (input)="n.set(text($event))"
+        />
+      </label>
+    }
+    @case ('knapsack') {
+      <label class="fld min-w-44 flex-1">
+        <span class="panel-title">Weights</span>
+        <input
+          class="field font-mono"
+          aria-label="Weights"
+          placeholder="1, 3, 4, 5"
+          [value]="weights()"
+          (input)="weights.set(text($event))"
+        />
+      </label>
+      <label class="fld min-w-44 flex-1">
+        <span class="panel-title">Values</span>
+        <input
+          class="field font-mono"
+          aria-label="Values"
+          placeholder="1, 4, 5, 7"
+          [value]="values()"
+          (input)="values.set(text($event))"
+        />
+      </label>
+      <label class="fld w-28">
+        <span class="panel-title">Capacity W</span>
+        <input
+          class="field font-mono"
+          inputmode="numeric"
+          aria-label="Capacity"
+          [value]="capacity()"
+          (input)="capacity.set(text($event))"
+        />
+      </label>
+    }
+    @case ('coin-change') {
+      <label class="fld min-w-44 flex-1">
+        <span class="panel-title">Coins</span>
+        <input
+          class="field font-mono"
+          aria-label="Coins"
+          placeholder="1, 3, 4"
+          [value]="coins()"
+          (input)="coins.set(text($event))"
+        />
+      </label>
+      <label class="fld w-28">
+        <span class="panel-title">Amount</span>
+        <input
+          class="field font-mono"
+          inputmode="numeric"
+          aria-label="Amount"
+          [value]="amount()"
+          (input)="amount.set(text($event))"
+        />
+      </label>
+    }
+    @case ('lis') {
+      <label class="fld min-w-60 flex-1">
+        <span class="panel-title">Sequence</span>
+        <input
+          class="field font-mono"
+          aria-label="Sequence"
+          placeholder="10, 9, 2, 5, 3, 7"
+          [value]="seq()"
+          (input)="seq.set(text($event))"
+        />
+      </label>
+    }
+    @case ('matrix-chain') {
+      <label class="fld min-w-60 flex-1">
+        <span class="panel-title">Dimensions p₀ … pₙ (matrix i is pᵢ₋₁ × pᵢ)</span>
+        <input
+          class="field font-mono"
+          aria-label="Dimensions"
+          placeholder="10, 30, 5, 60, 10"
+          [value]="dims()"
+          (input)="dims.set(text($event))"
+        />
+      </label>
+    }
+    @case ('rod-cutting') {
+      <label class="fld min-w-60 flex-1">
+        <span class="panel-title">Price for length 1, 2, 3, … (rod length = count)</span>
+        <input
+          class="field font-mono"
+          aria-label="Prices"
+          placeholder="1, 5, 8, 9, 10, 17, 17, 20"
+          [value]="prices()"
+          (input)="prices.set(text($event))"
+        />
+      </label>
+    }
+    @case ('subset-sum') {
+      <label class="fld min-w-48 flex-1">
+        <span class="panel-title">Numbers</span>
+        <input
+          class="field font-mono"
+          aria-label="Numbers"
+          placeholder="3, 34, 4, 12, 5, 2"
+          [value]="set()"
+          (input)="set.set(text($event))"
+        />
+      </label>
+      <label class="fld w-28">
+        <span class="panel-title">Target</span>
+        <input
+          class="field font-mono"
+          inputmode="numeric"
+          aria-label="Target"
+          [disabled]="partition()"
+          [value]="target()"
+          (input)="target.set(text($event))"
+        />
+      </label>
+      <label class="flex h-9 items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          aria-label="Equal partition"
+          [checked]="partition()"
+          (change)="partition.set(checked($event))"
+        />
+        Equal partition (target = total ÷ 2)
+      </label>
+    }
+    @case ('min-path-sum') {
+      <label class="fld min-w-60 flex-1">
+        <span class="panel-title">Cost grid (rows separated by ";")</span>
+        <input
+          class="field font-mono"
+          aria-label="Cost grid"
+          placeholder="1 3 1; 1 5 1; 4 2 1"
+          [value]="grid()"
+          (input)="grid.set(text($event))"
+        />
+      </label>
+    }
+    @case ('lps') {
+      <label class="fld min-w-48 flex-1">
+        <span class="panel-title">Word</span>
+        <input
+          class="field font-mono uppercase"
+          aria-label="Word"
+          [value]="a()"
+          (input)="a.set(text($event))"
+        />
+      </label>
+    }
+    @case ('word-break') {
+      <label class="fld min-w-48 flex-1">
+        <span class="panel-title">Text (no spaces)</span>
+        <input
+          class="field font-mono"
+          aria-label="Text"
+          placeholder="applepenapple"
+          [value]="textIn()"
+          (input)="textIn.set(text($event))"
+        />
+      </label>
+      <label class="fld min-w-48 flex-1">
+        <span class="panel-title">Dictionary</span>
+        <input
+          class="field font-mono"
+          aria-label="Dictionary"
+          placeholder="apple, pen"
+          [value]="dict()"
+          (input)="dict.set(text($event))"
+        />
+      </label>
+    }
+    @default {
+      <label class="fld min-w-40 flex-1">
+        <span class="panel-title">First word</span>
+        <input
+          class="field font-mono uppercase"
+          aria-label="First word"
+          [value]="a()"
+          (input)="a.set(text($event))"
+        />
+      </label>
+      <label class="fld min-w-40 flex-1">
+        <span class="panel-title">Second word</span>
+        <input
+          class="field font-mono uppercase"
+          aria-label="Second word"
+          [value]="b()"
+          (input)="b.set(text($event))"
+        />
+      </label>
+    }
+  }
+  <div class="flex gap-2">
+    <button type="button" class="btn" (click)="error.set(''); restoreDefaults.emit()">
+      Defaults
+    </button>
+    <button type="submit" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" class="size-4" fill="currentColor">
+        <path d="M7 4.5v15L20 12z" />
+      </svg>
+      Fill table
+    </button>
+  </div>
+</form>
+@if (error()) {
+  <p class="mt-2 text-xs text-danger" role="alert">{{ error() }}</p>
+}

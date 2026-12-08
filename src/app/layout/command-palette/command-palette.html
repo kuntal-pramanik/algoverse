@@ -1,0 +1,48 @@
+@if (open()) {
+  <div class="backdrop" (click)="open.set(false)" aria-hidden="true"></div>
+  <div class="dialog glass" role="dialog" aria-modal="true" aria-label="Search topics">
+    <div class="flex items-center gap-3 border-b border-(--border) px-4">
+      <svg
+        viewBox="0 0 24 24"
+        class="size-5 text-dim"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        #search
+        class="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-(--text-dim)"
+        placeholder="Search algorithms & data structures…"
+        aria-label="Search"
+        [value]="query()"
+        (input)="onInput($event)"
+        (keydown)="onKey($event)"
+      />
+      <kbd class="chip">Esc</kbd>
+    </div>
+    <ul class="max-h-[50vh] overflow-y-auto p-2" role="listbox">
+      @for (t of results(); track t.id; let i = $index) {
+        <li role="option" [attr.aria-selected]="i === cursor()">
+          <button
+            type="button"
+            class="item"
+            [class.on]="i === cursor()"
+            (mouseenter)="cursor.set(i)"
+            (click)="go(t)"
+          >
+            <span class="min-w-0 flex-1 text-left">
+              <span class="block truncate font-medium">{{ t.title }}</span>
+              <span class="block truncate text-xs text-dim">{{ t.summary }}</span>
+            </span>
+            <span class="chip shrink-0">{{ categoryTitle(t) }}</span>
+          </button>
+        </li>
+      } @empty {
+        <li class="px-4 py-8 text-center text-sm text-dim">No topics match “{{ query() }}”.</li>
+      }
+    </ul>
+  </div>
+}

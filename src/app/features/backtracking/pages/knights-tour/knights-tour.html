@@ -1,0 +1,54 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="400"
+>
+  <segmented-control
+    toolbar
+    label="Strategy"
+    [options]="strategies"
+    [value]="store.strategy()"
+    (valueChange)="setStrategy($event)"
+  />
+
+  @if (store.view(); as v) {
+    <div class="flex flex-wrap justify-center gap-2">
+      <span class="chip"
+        >board <b class="font-mono">{{ v.grid.length }}×{{ v.grid.length }}</b></span
+      >
+      <span class="chip"
+        >move <b class="font-mono">{{ v.depth }}</b> / {{ v.grid.length * v.grid.length }}</span
+      >
+      <span class="chip"
+        >jumps tried <b class="font-mono">{{ v.tries }}</b></span
+      >
+      <span class="chip"
+        >backtracks <b class="font-mono">{{ v.backtracks }}</b></span
+      >
+    </div>
+    <matrix-grid
+      [rows]="v.grid"
+      [checker]="true"
+      [gap]="0"
+      [cellSize]="v.grid.length > 6 ? 44 : 52"
+    />
+  }
+
+  <form controls class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); apply()">
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Board size ({{ min }}–{{ max }}; plain ≤ {{ plainMax }})</span>
+      <input
+        class="field w-28 font-mono"
+        inputmode="numeric"
+        aria-label="Board size"
+        [value]="nText()"
+        (input)="nText.set($any($event.target).value)"
+      />
+    </label>
+    <button type="submit" class="btn btn-primary">Start tour</button>
+    @if (error()) {
+      <p class="w-full text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </form>
+</visualizer-template>

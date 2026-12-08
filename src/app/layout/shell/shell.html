@@ -1,0 +1,18 @@
+<a href="#main" class="skip">Skip to content</a>
+<!-- the sidebar depends on a browser-only preference (rail mode): render it client-side -->
+<sidebar ngSkipHydration [open]="navOpen()" (navigate)="navOpen.set(false)" />
+@if (navOpen()) {
+  <div class="scrim lg:hidden" (click)="navOpen.set(false)" aria-hidden="true"></div>
+}
+<div class="main" [class.rail]="prefs.sidebarCollapsed()">
+  <topbar (menu)="navOpen.set(true)" (openSearch)="paletteOpen.set(true)" />
+  <main id="main" class="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <router-outlet />
+  </main>
+  <footer class="px-6 pb-8 text-center text-xs text-dim">
+    Kuntal Pramanik · AlgoVerse · built with Angular signals - all data is generated in your
+    browser.
+  </footer>
+</div>
+<command-palette [(open)]="paletteOpen" />
+<snackbar-host />

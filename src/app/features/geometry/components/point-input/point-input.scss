@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.btn.on {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  box-shadow: inset 0 -2px 0 var(--color-brand-500);
+}

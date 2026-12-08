@@ -1,0 +1,94 @@
+@let l = lesson();
+<section class="card panel">
+  <button type="button" class="head" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+    <span class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path
+          d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+        />
+      </svg>
+    </span>
+    <span class="flex-1 text-left">
+      <span class="block text-sm font-semibold">{{ title() }}</span>
+      @if (!open()) {
+        <span class="block truncate text-xs text-dim">{{ l.concept }}</span>
+      }
+    </span>
+    <svg
+      viewBox="0 0 24 24"
+      class="chev"
+      [class.rot]="!open()"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  @if (open()) {
+    <div class="body animate-fade-in">
+      <div class="tabs" role="tablist">
+        @for (t of tabs; track t.id) {
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.on]="tab() === t.id"
+            [attr.aria-selected]="tab() === t.id"
+            (click)="tab.set(t.id)"
+          >
+            {{ t.label }}
+          </button>
+        }
+      </div>
+
+      @switch (tab()) {
+        @case ('concept') {
+          <div class="grid gap-4 md:grid-cols-[3fr_2fr]">
+            <p class="text-sm leading-relaxed">{{ l.concept }}</p>
+            <blockquote class="analogy">
+              <span class="panel-title mb-1 block">Think of it like…</span>
+              {{ l.analogy }}
+            </blockquote>
+          </div>
+        }
+        @case ('steps') {
+          <div class="grid gap-4 md:grid-cols-[3fr_2fr]">
+            <ol class="steps">
+              @for (s of l.steps; track $index) {
+                <li>
+                  <span class="n">{{ $index + 1 }}</span><span>{{ s }}</span>
+                </li>
+              }
+            </ol>
+            <div class="example">
+              <span class="panel-title mb-1 block">Tiny example</span>
+              <code>{{ l.example }}</code>
+            </div>
+          </div>
+        }
+        @case ('usage') {
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <h4 class="panel-title mb-2">Use it when</h4>
+              <ul class="bullets good">
+                @for (w of l.whenToUse; track $index) {
+                  <li>{{ w }}</li>
+                }
+              </ul>
+            </div>
+            <div>
+              <h4 class="panel-title mb-2">Watch out for</h4>
+              <ul class="bullets bad">
+                @for (p of l.pitfalls; track $index) {
+                  <li>{{ p }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  }
+</section>

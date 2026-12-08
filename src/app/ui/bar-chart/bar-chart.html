@@ -1,0 +1,19 @@
+<div class="track" role="img" [attr.aria-label]="'Bars: ' + bars().length">
+  @for (p of placed(); track p.bar.id) {
+    <div
+      class="slot"
+      [class]="p.cls"
+      [style.width.%]="100 / count()"
+      [style.transform]="'translateX(' + p.pos * 100 + '%)'"
+    >
+      <div class="bar" [style.height.%]="p.pct">
+        @if (showValues() && count() <= 40) {
+          <span class="val">{{ p.bar.value }}</span>
+        }
+      </div>
+      @if (showIndex() && count() <= 40) {
+        <span class="cap">{{ p.bar.caption ?? p.pos }}</span>
+      }
+    </div>
+  }
+</div>

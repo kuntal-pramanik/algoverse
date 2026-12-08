@@ -1,0 +1,87 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="240"
+>
+  <div class="flex flex-wrap gap-2">
+    <span class="chip">size {{ store.size() }} / {{ capacity }}</span>
+    <span class="chip">⇠ both ends are O(1) ⇢</span>
+  </div>
+  <array-cells
+    [cells]="store.view().cells"
+    [pointers]="store.view().pointers"
+    [showIndex]="false"
+  />
+
+  <div controls class="flex flex-col gap-4">
+    <form
+      class="flex flex-wrap items-end gap-3"
+      (submit)="$event.preventDefault(); push('pushBack')"
+    >
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Value</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Value"
+          [value]="valueText()"
+          (input)="valueText.set($any($event.target).value)"
+        />
+      </label>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <button type="button" class="btn" [disabled]="store.full()" (click)="push('pushFront')">
+          ⇤ Push front
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [disabled]="store.empty()"
+          (click)="store.run('popFront')"
+        >
+          Pop front
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [disabled]="store.empty()"
+          (click)="store.run('peekFront')"
+        >
+          Peek front
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="store.full()">Push back ⇥</button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.run('popBack')">
+          Pop back
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [disabled]="store.empty()"
+          (click)="store.run('peekBack')"
+        >
+          Peek back
+        </button>
+      </div>
+    </form>
+    <form class="flex flex-wrap items-end gap-2" (submit)="$event.preventDefault(); load()">
+      <label class="flex min-w-60 flex-1 flex-col gap-1.5">
+        <span class="panel-title">Your own deque (front → back, up to {{ capacity }})</span>
+        <input
+          class="field font-mono"
+          placeholder="9, 4, 16"
+          aria-label="Custom deque"
+          [value]="listText()"
+          (input)="listText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn">Load</button>
+    </form>
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <div aside class="panel p-4">
+    <op-log [entries]="store.log()" />
+  </div>
+</visualizer-template>

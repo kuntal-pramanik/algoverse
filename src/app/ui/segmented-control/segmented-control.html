@@ -1,0 +1,15 @@
+<div class="seg" role="radiogroup" [attr.aria-label]="label()">
+  @for (o of options(); track o.id) {
+    <button
+      type="button"
+      role="radio"
+      class="opt"
+      [class.on]="o.id === value()"
+      [attr.aria-checked]="o.id === value()"
+      [disabled]="disabled()"
+      (click)="value.set(o.id)"
+    >
+      {{ o.label }}
+    </button>
+  }
+</div>

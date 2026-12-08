@@ -1,0 +1,64 @@
+<form class="flex flex-col gap-3" (submit)="$event.preventDefault(); send()">
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="flex min-w-60 flex-[3] flex-col gap-1.5">
+      <label class="panel-title" [for]="fieldId">{{ label() }}</label>
+      @if (multiline()) {
+        <textarea
+          [id]="fieldId"
+          class="field area font-mono"
+          rows="2"
+          [attr.aria-label]="label()"
+          [placeholder]="placeholder()"
+          [value]="draft()"
+          (input)="draft.set($any($event.target).value)"
+          (keydown)="onKey($event)"
+        ></textarea>
+      } @else {
+        <input
+          [id]="fieldId"
+          class="field font-mono"
+          [attr.aria-label]="label()"
+          [placeholder]="placeholder()"
+          [value]="draft()"
+          (input)="draft.set($any($event.target).value)"
+          (keydown)="onKey($event)"
+        />
+      }
+    </div>
+    @if (numberLabel(); as nl) {
+      <label class="flex w-32 flex-col gap-1.5">
+        <span class="panel-title">{{ nl }}</span>
+        <input
+          type="number"
+          class="field font-mono"
+          min="1"
+          [max]="numberMax()"
+          [attr.aria-label]="nl"
+          [value]="draftNumber()"
+          (input)="draftNumber.set($any($event.target).valueAsNumber)"
+        />
+      </label>
+    }
+    <button type="submit" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" class="size-4" fill="currentColor">
+        <path d="M7 4.5v15L20 12z" />
+      </svg>
+      {{ runLabel() }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="err" role="alert">⚠ {{ error() }}</p>
+  } @else if (hint()) {
+    <p class="text-xs text-dim">{{ hint() }}</p>
+  }
+
+  @if (presets().length) {
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs text-dim">Try:</span>
+      @for (p of presets(); track p.label) {
+        <button type="button" class="preset" (click)="pick(p)">{{ p.label }}</button>
+      }
+    </div>
+  }
+</form>

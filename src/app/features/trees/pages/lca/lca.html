@@ -1,0 +1,37 @@
+<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+  <segmented-control
+    toolbar
+    label="LCA method"
+    [options]="methods"
+    [value]="store.method()"
+    (valueChange)="store.setMethod($event)"
+  />
+
+  <tree-stage [state]="store.view()" [radius]="19" [minHeight]="300" [cellSize]="36" />
+
+  <div controls class="flex flex-col gap-5">
+    <tree-ops
+      heading="Query"
+      [fields]="queryFields"
+      [actions]="queryOps"
+      [error]="store.error()"
+      (act)="onQuery($event)"
+    />
+    <tree-ops
+      heading="Build your own"
+      [fields]="buildField"
+      [actions]="buildOps"
+      (act)="onBuild($event)"
+    />
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Two ways to answer</h3>
+    <p class="text-xs text-muted">
+      <b>Recursive</b> explores the tree once per query (O(n)) – ideal for a single question.
+      <b>Binary lifting</b> pays O(n log n) once to store every 2^k-th ancestor, then answers each
+      query in O(log n) – ideal for many queries. The LCA works on any binary tree; the BST shape is
+      only used to build it.
+    </p>
+  </div>
+</visualizer-template>

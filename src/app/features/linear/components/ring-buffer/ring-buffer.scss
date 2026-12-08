@@ -1,0 +1,98 @@
+:host {
+  display: block;
+}
+
+$ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+.ring {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.track {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+
+.center {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.center-sub,
+.idx {
+  fill: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.slot {
+  circle {
+    fill: var(--vs-fill);
+    stroke: var(--vs-stroke);
+    stroke-width: 2;
+    filter: drop-shadow(0 0 6px var(--vs-glow));
+    transition:
+      fill 0.3s,
+      stroke 0.3s;
+  }
+
+  text {
+    fill: var(--vs-text);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  &.empty circle {
+    fill: transparent;
+    stroke-dasharray: 4 4;
+  }
+
+  &.empty.vs-default circle {
+    stroke: var(--border-strong);
+  }
+}
+
+.marker {
+  transition: transform var(--vz-dur, 500ms) $ease;
+
+  rect {
+    stroke-width: 1.5;
+  }
+
+  text {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  &.front {
+    rect {
+      fill: color-mix(in srgb, var(--color-accent-500) 16%, transparent);
+      stroke: var(--color-accent-500);
+    }
+
+    text {
+      fill: var(--color-accent-500);
+    }
+  }
+
+  &.rear {
+    rect {
+      fill: var(--primary-soft);
+      stroke: var(--primary);
+    }
+
+    text {
+      fill: var(--primary);
+    }
+  }
+}

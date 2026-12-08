@@ -1,0 +1,34 @@
+@if (scan(); as s) {
+  <div class="scan" aria-label="Expression being scanned">
+    @for (ch of chars(); track $index) {
+      <span class="ch" [class.cur]="$index === s.index" [class.past]="$index < s.index">{{
+        ch
+      }}</span>
+    }
+    @if (s.verdict) {
+      <span class="verdict" [class.bad]="s.verdict === 'bad'">{{
+        s.verdict === 'ok' ? 'Balanced ✓' : 'Not balanced ✗'
+      }}</span>
+    }
+  </div>
+}
+
+<div class="wrap">
+  <div class="stack" [style.height.px]="height()">
+    @for (i of slots(); track i) {
+      <span class="slot" [style.bottom.px]="i * row"
+        ><span class="idx">{{ i }}</span></span
+      >
+    }
+    @for (p of placed(); track p.item.id) {
+      <div class="plate" [class]="p.cls" [style.transform]="'translateY(' + -p.pos * row + 'px)'">
+        {{ p.item.value }}
+      </div>
+    }
+    <div class="top" [style.transform]="'translateY(' + -top() * row + 'px)'">
+      <span>top = {{ top() }}</span>
+      <i></i>
+    </div>
+  </div>
+  <p class="cap">{{ items().length }} / {{ capacity() }} used</p>
+</div>

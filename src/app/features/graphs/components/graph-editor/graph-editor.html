@@ -1,0 +1,28 @@
+<form class="flex flex-col gap-2" (submit)="$event.preventDefault(); submit()">
+  <label class="panel-title" for="edge-list">Build your own graph</label>
+  <p class="text-xs text-muted">
+    One edge per entry, separated by commas: <code>A-B 4</code> is a two-way road of weight 4,
+    <code>A&gt;B 4</code> is one-way. The weight is optional (default 1). Vertex names: up to 4
+    letters/digits.
+  </p>
+  <textarea
+    id="edge-list"
+    class="field h-20! py-2 font-mono"
+    spellcheck="false"
+    [value]="text()"
+    (input)="text.set($any($event.target).value)"
+    aria-describedby="edge-error"
+  ></textarea>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="submit" class="btn btn-primary">Build &amp; run</button>
+    <span class="text-xs text-dim">Examples:</span>
+    @for (ex of examples; track ex.label) {
+      <button type="button" class="btn h-8! text-xs!" (click)="useExample(ex.text)">
+        {{ ex.label }}
+      </button>
+    }
+  </div>
+  @if (error()) {
+    <p id="edge-error" class="text-xs text-danger" role="alert">{{ error() }}</p>
+  }
+</form>

@@ -1,0 +1,71 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  overflow: visible;
+}
+
+$ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+.edge {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  transition:
+    d var(--vz-dur, 500ms) $ease,
+    stroke 0.25s;
+
+  &.on {
+    stroke: var(--primary);
+    stroke-width: 3;
+  }
+}
+
+.node {
+  transition: transform var(--vz-dur, 500ms) $ease;
+
+  .box {
+    fill: var(--vs-fill);
+    stroke: var(--vs-stroke);
+    stroke-width: 2;
+    transition:
+      fill 0.3s,
+      stroke 0.3s;
+    animation: node-in 0.35s ease-out both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .hot {
+    fill: color-mix(in srgb, var(--vs-stroke) 22%, transparent);
+    stroke: var(--vs-stroke);
+  }
+
+  .sep {
+    stroke: var(--vs-stroke);
+    opacity: 0.45;
+  }
+
+  .key {
+    fill: var(--vs-text);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+
+    &.dim {
+      fill: var(--text-dim);
+    }
+  }
+}
+
+@keyframes node-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}

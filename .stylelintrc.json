@@ -1,0 +1,62 @@
+{
+  "extends": ["stylelint-config-standard-scss"],
+  "ignoreFiles": ["dist/**", ".angular/**", "coverage/**", "node_modules/**"],
+  "rules": {
+    "at-rule-no-unknown": null,
+    "scss/at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": [
+          "theme",
+          "custom-variant",
+          "utility",
+          "variant",
+          "source",
+          "plugin",
+          "reference",
+          "apply",
+          "layer"
+        ]
+      }
+    ],
+    "selector-pseudo-class-no-unknown": [
+      true,
+      {
+        "ignorePseudoClasses": ["host", "host-context", "ng-deep"]
+      }
+    ],
+    "selector-type-no-unknown": [
+      true,
+      {
+        "ignore": ["custom-elements"]
+      }
+    ],
+    "import-notation": "string",
+    "no-descending-specificity": null,
+    "alpha-value-notation": "number",
+    "media-feature-range-notation": "prefix",
+    "color-function-alias-notation": null,
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "keyframes-name-pattern": null,
+    "scss/dollar-variable-pattern": null,
+    "value-keyword-case": [
+      "lower",
+      {
+        "ignoreProperties": ["/^--font/", "font-family"]
+      }
+    ],
+    "selector-pseudo-element-no-unknown": [
+      true,
+      {
+        "ignorePseudoElements": ["ng-deep"]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/styles.css"],
+      "customSyntax": "postcss-scss"
+    }
+  ]
+}

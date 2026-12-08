@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.area {
+  height: auto;
+  min-height: 2.25rem;
+  padding-block: 0.5rem;
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.err {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.preset {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    color: var(--text);
+    border-color: var(--color-brand-400);
+  }
+}

@@ -1,0 +1,57 @@
+<div class="flex flex-wrap items-end gap-4">
+  <label class="flex flex-col gap-1.5">
+    <span class="panel-title">Dataset</span>
+    <dropdown
+      label="Dataset preset"
+      [options]="presets"
+      [value]="preset()"
+      (valueChange)="onPreset($event)"
+    />
+  </label>
+
+  <label class="flex min-w-40 flex-1 flex-col gap-1.5">
+    <span class="panel-title"
+      >Size · <span class="font-mono text-(--text)">{{ size() }}</span></span
+    >
+    <input
+      type="range"
+      [min]="min()"
+      [max]="max()"
+      [value]="size()"
+      (change)="onSize($event)"
+      aria-label="Array size"
+    />
+  </label>
+
+  <form class="flex min-w-60 flex-[2] flex-col gap-1.5" (submit)="$event.preventDefault(); apply()">
+    <span class="panel-title">Custom values</span>
+    <div class="flex gap-2">
+      <input
+        class="field flex-1 font-mono"
+        placeholder="34, 7, 23, 32, 5, 62"
+        aria-label="Custom values"
+        [value]="text()"
+        (input)="text.set($any($event.target).value)"
+      />
+      <button type="submit" class="btn">Apply</button>
+    </div>
+  </form>
+
+  <div class="flex gap-2">
+    <button type="button" class="btn" (click)="shuffle.emit()">
+      <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+      </svg>
+      Shuffle
+    </button>
+    <button type="button" class="btn btn-primary" (click)="run.emit()">
+      <svg viewBox="0 0 24 24" class="size-4" fill="currentColor">
+        <path d="M7 4.5v15L20 12z" />
+      </svg>
+      Sort
+    </button>
+  </div>
+</div>
+@if (error()) {
+  <p class="mt-2 text-xs text-danger">{{ error() }}</p>
+}

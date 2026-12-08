@@ -1,0 +1,36 @@
+<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+  <tree-stage
+    [state]="store.view()"
+    emptyText="The tree is empty – insert a key or build your own below."
+  />
+
+  <div controls class="flex flex-col gap-5">
+    <tree-ops
+      heading="Operations"
+      [fields]="keyField"
+      [actions]="keyOps"
+      [error]="store.error()"
+      hint="Tip: press Enter to insert. Try deleting a node with two children (e.g. 30)."
+      (act)="onOp($event)"
+    />
+    <tree-ops heading="Traversals" [actions]="traversals" (act)="onOp($event)" />
+    <tree-ops
+      heading="Build your own"
+      [fields]="buildField"
+      [actions]="buildOps"
+      (act)="onBuild($event)"
+    />
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">This tree</h3>
+    <dl class="grid grid-cols-2 gap-2">
+      <dt class="text-dim">Nodes</dt>
+      <dd class="font-mono">{{ stats().size }}</dd>
+      <dt class="text-dim">Height</dt>
+      <dd class="font-mono">{{ stats().height }}</dd>
+    </dl>
+    <p class="mt-3 text-xs text-dim">In-order (always sorted):</p>
+    <p class="font-mono text-xs break-words">{{ stats().sorted || '—' }}</p>
+  </div>
+</visualizer-template>

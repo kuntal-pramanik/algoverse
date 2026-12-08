@@ -1,59 +1,37 @@
-# DsaVisualizer
+# AlgoVerse · DSA Visualizer
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.0.
+Interactive, animated visualizations of data structures and algorithms – built with Angular 22 signals and
+Tailwind CSS v4. Everything runs in the browser; there is no backend.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- **Sorting** – bubble, selection, insertion, cocktail, shell, merge, quick, heap, counting, radix
+- **Searching** – linear, binary, jump, interpolation, exponential, ternary
+- **Linear structures** – array, stack, queue / circular queue, deque, singly / doubly / circular linked list
+- **Trees** – BST (with traversals), AVL, red-black, binary heap, trie, segment tree, union-find
+- **Hashing** – separate chaining, linear & quadratic probing, load factor and rehashing
+- **Graphs** – BFS, DFS, Dijkstra, Bellman-Ford, Prim, Kruskal, topological sort, grid pathfinding (A*, …)
+- **Greedy** – activity selection, fractional knapsack, Huffman coding, job sequencing, coin change (vs DP)
+- **Dynamic programming** – Fibonacci, LCS, 0/1 knapsack, edit distance, coin change, LIS
+- **Backtracking** – N-Queens, Tower of Hanoi, Sudoku, subsets & permutations
 
-```bash
-ng serve
-```
+Every topic opens with a beginner lesson (concept, analogy, steps, worked example, pitfalls), accepts
+your own input, and narrates each step with the _what_ and the _why_. Browse freely from the sidebar,
+the searchable home explorer or `Ctrl+K`. Every visualizer has
+play / pause / step / scrub / speed controls, synced pseudocode highlighting, live
+variables & calculations, a colour legend and Big-O badges. Keyboard: `Space`, `←`/`→`, `Home`/`End`,
+`Ctrl+K` to search.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Development
 
 ```bash
-ng build
+npm install              # also installs the git hooks (husky)
+npm start                # http://localhost:4200
+npm run check            # format check, lint, stylelint, typecheck, both test runners
+npm run build            # production build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix(ui): …`);
+the commit-msg hook and CI enforce it.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Project structure and conventions: see `CLAUDE.md` and `.claude/rules/`.

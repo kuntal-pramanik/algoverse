@@ -1,0 +1,49 @@
+<div class="layout">
+  <div class="list" [style.height.px]="listHeight()">
+    @for (r of rows(); track r.id) {
+      <div class="item" [class]="r.cls" [style.transform]="'translateY(' + r.y + 'px)'">
+        <span class="swatch" [style.--h]="r.hue">{{ r.id }}</span>
+        <span class="meta">
+          <span
+            ><b>{{ r.weight }}</b> kg</span
+          >
+          <span
+            >value <b>{{ r.value }}</b></span
+          >
+          <span class="ratio"
+            >per kg <b>{{ r.ratioText }}</b></span
+          >
+        </span>
+        <span class="take">
+          <span class="take-bar"
+            ><span [style.width.%]="r.takenPct" [style.--h]="r.hue"></span
+          ></span>
+          <span class="font-mono text-[0.65rem]">{{ r.takenPct }}%</span>
+        </span>
+      </div>
+    }
+  </div>
+
+  <div class="bag-col">
+    <div
+      class="bag"
+      role="img"
+      [attr.aria-label]="'Bag filled ' + fill().used + ' of ' + state().capacity"
+    >
+      <div class="stack">
+        @for (s of segments(); track s.id) {
+          <div class="seg" [style.height.%]="s.pct" [style.--h]="s.hue">
+            @if (s.pct > 7) {
+              <span>{{ s.label }}</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <div class="text-center">
+      <div class="font-mono text-sm">{{ fill().used }} / {{ state().capacity }} kg</div>
+      <div class="text-xs text-dim">value</div>
+      <div class="total">{{ total() }}</div>
+    </div>
+  </div>
+</div>

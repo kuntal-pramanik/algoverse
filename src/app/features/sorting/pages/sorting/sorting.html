@@ -1,0 +1,45 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.info().pseudocode"
+  [legend]="legend"
+  [canvasMinHeight]="380"
+>
+  <segmented-control
+    toolbar
+    label="Sorting algorithm"
+    [options]="options"
+    [value]="store.algorithm()"
+    (valueChange)="choose($event)"
+  />
+
+  <div class="stats">
+    <span class="chip">n = {{ view.bars.length }}</span>
+    <span class="chip"
+      >comparisons <b class="font-mono">{{ view.comparisons }}</b></span
+    >
+    <span class="chip"
+      >writes <b class="font-mono">{{ view.writes }}</b></span
+    >
+  </div>
+
+  <bar-chart [bars]="view.bars" [max]="store.max()" [height]="view.aux ? 220 : 300" />
+
+  @if (view.aux; as aux) {
+    <div class="aux">
+      <h3 class="panel-title mb-2">{{ view.auxLabel }}</h3>
+      <bar-chart [bars]="aux" [height]="90" [showIndex]="true" />
+    </div>
+  }
+
+  <sort-input
+    controls
+    [size]="store.size()"
+    [preset]="store.preset()"
+    (sizeChange)="store.setSize($event)"
+    (presetChange)="store.setPreset($event)"
+    (custom)="store.setCustom($event)"
+    (shuffle)="store.shuffle()"
+    (run)="store.run()"
+  />
+</visualizer-template>

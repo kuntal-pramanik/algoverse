@@ -1,0 +1,13 @@
+<h3 class="panel-title mb-2">{{ title() }}</h3>
+@if (entries().length) {
+  <dl class="grid grid-cols-2 gap-2">
+    @for (e of entries(); track e.key) {
+      <div class="var" [class.col-span-2]="e.wide">
+        <dt class="truncate text-[0.68rem] text-dim">{{ e.key }}</dt>
+        <dd class="font-mono text-sm break-words">{{ e.value }}</dd>
+      </div>
+    }
+  </dl>
+} @else {
+  <p class="text-xs text-dim">No variables yet – press play.</p>
+}

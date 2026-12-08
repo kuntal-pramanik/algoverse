@@ -1,0 +1,110 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.info().pseudocode"
+  [legend]="legend"
+  [canvasMinHeight]="300"
+>
+  <segmented-control
+    toolbar
+    label="Searching algorithm"
+    [options]="options"
+    [value]="store.algorithm()"
+    (valueChange)="choose($event)"
+  />
+
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="target">
+      <span class="text-dim">target</span>
+      <b class="font-mono">{{ store.target() }}</b>
+    </span>
+    <span class="chip">n = {{ view.cells.length }}</span>
+    <span class="chip"
+      >probes <b class="font-mono">{{ view.probes }}</b></span
+    >
+    @if (view.bounds; as b) {
+      <span class="chip"
+        >lower <b class="font-mono">{{ b.lower }}</b></span
+      >
+      <span class="chip"
+        >upper <b class="font-mono">{{ b.upper }}</b></span
+      >
+      <span class="chip"
+        >count <b class="font-mono">{{ b.upper - b.lower }}</b></span
+      >
+    }
+    @if (view.result !== undefined && !view.bounds) {
+      <span class="result" [class.miss]="view.result === null">
+        {{ view.result === null ? 'Not found → −1' : 'Found at index ' + view.result }}
+      </span>
+    }
+  </div>
+
+  <array-cells [cells]="view.cells" [pointers]="view.pointers" [size]="48" [gap]="8" />
+
+  <div controls class="flex flex-wrap items-end gap-4">
+    <form class="flex flex-col gap-1.5" (submit)="$event.preventDefault(); applyTarget()">
+      <span class="panel-title">Target</span>
+      <div class="flex gap-2">
+        <input
+          class="field w-28 font-mono"
+          type="number"
+          [placeholder]="'' + store.target()"
+          aria-label="Target value"
+          [value]="targetText()"
+          (input)="targetText.set($any($event.target).value)"
+        />
+        <button type="submit" class="btn btn-primary">Search</button>
+      </div>
+    </form>
+    <div class="flex gap-2">
+      <button type="button" class="btn" (click)="store.randomPresentTarget()">
+        Random present
+      </button>
+      <button type="button" class="btn" (click)="store.missingTarget()">Missing value</button>
+    </div>
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Dataset</span>
+      <dropdown
+        label="Dataset preset"
+        [options]="presets"
+        [value]="store.preset()"
+        (valueChange)="onPreset($event)"
+      />
+    </label>
+    <form
+      class="flex min-w-60 flex-[2] flex-col gap-1.5"
+      (submit)="$event.preventDefault(); loadCustom()"
+    >
+      <span class="panel-title">Your own numbers</span>
+      <div class="flex gap-2">
+        <input
+          class="field flex-1 font-mono"
+          [placeholder]="store.duplicates() ? '3, 5, 5, 5, 8, 8, 12, 20' : '4, 9, 15, 23, 42, 57'"
+          aria-label="Custom array"
+          [value]="listText()"
+          (input)="listText.set($any($event.target).value)"
+        />
+        <button type="submit" class="btn">Load</button>
+      </div>
+    </form>
+    <label class="flex min-w-36 flex-1 flex-col gap-1.5">
+      <span class="panel-title"
+        >Size · <span class="font-mono text-(--text)">{{ store.size() }}</span></span
+      >
+      <input
+        type="range"
+        [min]="minSize"
+        [max]="maxSize"
+        [value]="store.size()"
+        (change)="onSize($event)"
+        aria-label="Array size"
+      />
+    </label>
+    @if (error()) {
+      <p class="w-full text-xs text-danger" role="alert">{{ error() }}</p>
+    } @else if (message()) {
+      <p class="w-full text-xs text-dim">{{ message() }}</p>
+    }
+  </div>
+</visualizer-template>

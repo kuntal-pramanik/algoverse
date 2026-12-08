@@ -1,3 +1,26 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadChildren: () => import('./features/home/home.routes'),
+  },
+  { path: 'sorting', loadChildren: () => import('./features/sorting/sorting.routes') },
+  { path: 'searching', loadChildren: () => import('./features/searching/searching.routes') },
+  { path: 'linear', loadChildren: () => import('./features/linear/linear.routes') },
+  { path: 'techniques', loadChildren: () => import('./features/techniques/techniques.routes') },
+  { path: 'strings', loadChildren: () => import('./features/strings/strings.routes') },
+  { path: 'trees', loadChildren: () => import('./features/trees/trees.routes') },
+  { path: 'hashing', loadChildren: () => import('./features/hashing/hashing.routes') },
+  { path: 'graphs', loadChildren: () => import('./features/graphs/graphs.routes') },
+  { path: 'greedy', loadChildren: () => import('./features/greedy/greedy.routes') },
+  { path: 'dp', loadChildren: () => import('./features/dp/dp.routes') },
+  {
+    path: 'backtracking',
+    loadChildren: () => import('./features/backtracking/backtracking.routes'),
+  },
+  { path: 'math', loadChildren: () => import('./features/math/math.routes') },
+  { path: 'geometry', loadChildren: () => import('./features/geometry/geometry.routes') },
+  { path: '**', redirectTo: '' },
+];

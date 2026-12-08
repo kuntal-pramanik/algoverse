@@ -1,0 +1,71 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="340"
+>
+  <div class="top">
+    <div>
+      <h3 class="panel-title mb-1">Coins (largest first)</h3>
+      <array-cells
+        [cells]="view.coins"
+        [pointers]="view.pointers"
+        [size]="56"
+        [gap]="10"
+        [showIndex]="false"
+      />
+    </div>
+    <div class="remain">
+      <span class="text-xs text-dim">still to pay</span>
+      <span class="num font-display" [class.done]="view.remaining === 0">{{ view.remaining }}</span>
+      <span class="text-xs text-dim">of {{ view.amount }}</span>
+    </div>
+  </div>
+
+  <div class="piles">
+    <coin-pile [pile]="view.pile" title="Greedy picks" />
+    @if (view.optimal !== undefined) {
+      <div class="animate-fade-in">
+        @if (view.optimal; as opt) {
+          <coin-pile [pile]="opt.pile" title="Optimal (DP)" tone="brand" />
+        } @else {
+          <p class="text-sm text-muted">No combination of these coins makes {{ view.amount }}.</p>
+        }
+      </div>
+    }
+  </div>
+
+  @if (view.optimal !== undefined) {
+    @let opt = view.optimal;
+    <div
+      class="verdict animate-fade-in"
+      [class.bad]="view.remaining > 0 || (opt && opt.count < view.greedyCount)"
+    >
+      @if (view.remaining > 0) {
+        Greedy got stuck with {{ view.remaining }} left{{
+          opt ? ' – the optimum uses ' + opt.count + ' coins.' : '.'
+        }}
+      } @else if (opt && opt.count < view.greedyCount) {
+        Greedy used {{ view.greedyCount }} coins but {{ opt.count }} is possible – greedy is not
+        optimal here.
+      } @else {
+        Greedy used {{ view.greedyCount }} coins – optimal for this coin system ✓
+      }
+    </div>
+  }
+
+  <input-panel
+    controls
+    label="Coin values"
+    placeholder="1, 5, 10, 25"
+    hint="Whole numbers 1–500, up to 8 different coins (unlimited supply of each). Amount 1–999."
+    numberLabel="Amount"
+    runLabel="Make change"
+    [text]="store.text()"
+    [number]="store.number()"
+    [presets]="presets"
+    [error]="store.error()"
+    (run)="store.apply($event.text, $event.number)"
+  />
+</visualizer-template>

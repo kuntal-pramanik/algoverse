@@ -1,0 +1,45 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="panel-title mr-1">Point sets</span>
+    @for (p of presets(); track p.id) {
+      <button
+        type="button"
+        class="btn h-8! text-xs"
+        [class.on]="p.id === presetId()"
+        [title]="p.description"
+        (click)="preset.emit(p.id)"
+      >
+        {{ p.name }}
+      </button>
+    }
+    <button type="button" class="btn h-8! text-xs" (click)="random.emit()">Random</button>
+    <button type="button" class="btn btn-ghost h-8! text-xs" (click)="clear.emit()">Clear</button>
+    <span class="ml-auto text-xs text-dim">{{ count() }} points · click the plane to add more</span>
+  </div>
+
+  <form class="flex flex-col gap-1.5" (submit)="submit($event)">
+    <label class="panel-title" for="pts">Your points (x,y pairs, 0–100)</label>
+    <div class="flex flex-wrap gap-2">
+      <input
+        id="pts"
+        class="field min-w-60 flex-1 font-mono"
+        placeholder="10,20  35,80  60,15  90,55"
+        [value]="text()"
+        (input)="text.set($any($event.target).value)"
+      />
+      <button type="submit" class="btn">Use these points</button>
+      <button type="button" class="btn btn-primary" (click)="run.emit()">
+        <svg viewBox="0 0 24 24" class="size-4" fill="currentColor">
+          <path d="M7 4.5v15L20 12z" />
+        </svg>
+        Run
+      </button>
+    </div>
+  </form>
+
+  @if (error()) {
+    <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+  } @else if (note()) {
+    <p class="text-xs text-muted">{{ note() }}</p>
+  }
+</div>

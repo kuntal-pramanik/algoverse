@@ -1,0 +1,35 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="340"
+>
+  <knapsack-bag [state]="view" />
+
+  @if (view.zeroOne !== undefined) {
+    <div class="compare animate-fade-in">
+      <span class="chip"
+        >fractional (greedy) <b class="font-mono">{{ view.total.toFixed(2) }}</b></span
+      >
+      <span class="chip"
+        >0/1, no cutting <b class="font-mono">{{ view.zeroOne }}</b></span
+      >
+    </div>
+  }
+
+  <input-panel
+    controls
+    label="Items (weight/value)"
+    placeholder="A=10/60, B=20/100, C=30/120"
+    hint="One item per comma: weight/value, optionally named like Gold=4/280. Up to 10 items."
+    numberLabel="Capacity (kg)"
+    runLabel="Fill bag"
+    [numberMax]="500"
+    [text]="store.text()"
+    [number]="store.number()"
+    [presets]="presets"
+    [error]="store.error()"
+    (run)="store.apply($event.text, $event.number)"
+  />
+</visualizer-template>

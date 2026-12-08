@@ -1,0 +1,241 @@
+:host {
+  display: block;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem 1.25rem;
+  background:
+    radial-gradient(30rem 14rem at 88% -10%, rgb(99 102 241 / 0.16), transparent 70%),
+    radial-gradient(24rem 12rem at 60% 120%, rgb(14 165 233 / 0.08), transparent 70%),
+    linear-gradient(180deg, var(--sheen), transparent 60%), var(--surface);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--shadow-md);
+
+  @media (min-width: 640px) {
+    padding: 1.9rem 2.25rem;
+  }
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+}
+
+.feature {
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+
+  &:hover {
+    border-color: var(--border-strong);
+    box-shadow:
+      inset 0 1px 0 var(--highlight),
+      var(--shadow-md);
+  }
+}
+
+.hero-viz {
+  position: absolute;
+  right: 2.25rem;
+  bottom: 1.75rem;
+  display: none;
+  align-items: flex-end;
+  gap: 0.4rem;
+  height: 8.5rem;
+  width: 16rem;
+  opacity: 0.9;
+  mask-image: linear-gradient(180deg, #000 60%, transparent);
+
+  @media (min-width: 1180px) {
+    display: flex;
+  }
+}
+
+.hb {
+  flex: 1;
+  border-radius: 0.35rem 0.35rem 0.15rem 0.15rem;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--text-dim) 70%, transparent),
+    color-mix(in srgb, var(--text-dim) 35%, transparent)
+  );
+  transform-origin: bottom;
+  animation: wave 3.2s ease-in-out infinite;
+
+  &.hot {
+    background: linear-gradient(180deg, #8b8ef6, #5b5ef0);
+    box-shadow: 0 0 16px -2px rgb(99 102 241 / 0.55);
+  }
+}
+
+.feat {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 0.6rem;
+  color: var(--primary);
+  background: var(--primary-soft);
+
+  svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(100%, 26rem);
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+
+  &:focus-within {
+    border-color: var(--color-brand-500);
+    box-shadow: var(--ring);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.85rem;
+
+    &::placeholder {
+      color: var(--text-dim);
+    }
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.9rem;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  &.on {
+    color: var(--text);
+    background: var(--primary-soft);
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  }
+
+  .dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+  }
+
+  .n {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+  }
+}
+
+.glyph {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.1rem;
+  background:
+    radial-gradient(
+      16rem 6rem at 100% 0%,
+      color-mix(in srgb, var(--acc) 7%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--sheen), transparent 80px), var(--surface);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+
+    .arrow {
+      color: var(--acc);
+      transform: translate(1px, -1px);
+    }
+  }
+
+  .arrow {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--text-dim);
+    transition:
+      color 0.15s,
+      transform 0.15s;
+  }
+}
+
+.meta {
+  padding: 0.08rem 0.45rem;
+  border-radius: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+}
+
+@keyframes wave {
+  50% {
+    transform: scaleY(0.7);
+  }
+}

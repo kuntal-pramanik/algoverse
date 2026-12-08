@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+b {
+  color: var(--text);
+}
+
+.verdict {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+
+  &.v-absent {
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  }
+
+  &.v-false-positive {
+    border-color: var(--border-strong);
+    background: var(--primary-soft);
+  }
+}

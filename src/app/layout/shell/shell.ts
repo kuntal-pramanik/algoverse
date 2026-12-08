@@ -1,0 +1,34 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { LayoutPrefs } from '../../core/services/layout-prefs';
+import { CommandPalette } from '../command-palette/command-palette';
+import { SnackbarHost } from '../snackbar-host/snackbar-host';
+import { Sidebar } from '../sidebar/sidebar';
+import { Topbar } from '../topbar/topbar';
+
+/** Application frame: sidebar navigation, top bar, routed content and overlays. */
+@Component({
+  selector: 'shell',
+  imports: [RouterOutlet, Sidebar, Topbar, CommandPalette, SnackbarHost],
+  templateUrl: './shell.html',
+  styleUrl: './shell.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'onKey($event)' },
+})
+export class Shell {
+  protected readonly prefs = inject(LayoutPrefs);
+  protected readonly navOpen = signal(false);
+  protected readonly paletteOpen = signal(false);
+
+  protected onKey(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.paletteOpen.update((o) => !o);
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
+      event.preventDefault();
+      this.prefs.toggleSidebar();
+    } else if (event.key === 'Escape') {
+      this.navOpen.set(false);
+    }
+  }
+}

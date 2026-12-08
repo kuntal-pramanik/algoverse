@@ -1,12 +1,24 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, afterNextRender, inject } from '@angular/core';
+import { LayoutPrefs } from './core/services/layout-prefs';
+import { ProgressService } from './core/services/progress';
+import { ThemeService } from './core/services/theme';
+import { Shell } from './layout/shell/shell';
 
 @Component({
-  selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  selector: 'root',
+  imports: [Shell],
+  template: '<shell />',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  protected readonly title = signal('dsa-visualizer');
+  constructor() {
+    const theme = inject(ThemeService);
+    const progress = inject(ProgressService);
+    const prefs = inject(LayoutPrefs);
+    afterNextRender(() => {
+      theme.init();
+      progress.init();
+      prefs.init();
+    });
+  }
 }

@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+button.chip {
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+    border-color: var(--color-brand-400);
+  }
+}

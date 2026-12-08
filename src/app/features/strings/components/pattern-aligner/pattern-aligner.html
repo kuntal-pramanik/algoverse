@@ -1,0 +1,36 @@
+<div class="scroller">
+  <div class="stage" [style.width.px]="width()">
+    <span class="lbl">Text T</span>
+    <div class="row" role="list" aria-label="Text">
+      @for (t of textCells(); track t.c.id; let i = $index) {
+        <div class="cell" role="listitem" [class]="t.cls" [style.left.px]="i * step()">
+          <span>{{ t.c.value }}</span>
+          <small>{{ t.c.caption ?? i }}</small>
+        </div>
+      }
+    </div>
+
+    <div class="ptrs">
+      @for (p of placedPointers(); track p.label) {
+        <span class="ptr" [class]="p.cls" [style.transform]="'translateX(' + p.x + 'px)'"
+          >▲ {{ p.label }}</span
+        >
+      }
+    </div>
+
+    <span class="lbl">Pattern P · shift {{ shift() }}</span>
+    <div
+      class="row pattern"
+      role="list"
+      aria-label="Pattern"
+      [style.transform]="'translateX(' + offset() + 'px)'"
+    >
+      @for (p of patternCells(); track p.c.id; let j = $index) {
+        <div class="cell" role="listitem" [class]="p.cls" [style.left.px]="j * step()">
+          <span>{{ p.c.value }}</span>
+          <small>{{ j }}</small>
+        </div>
+      }
+    </div>
+  </div>
+</div>

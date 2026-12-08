@@ -1,0 +1,214 @@
+<section class="hero panel">
+  <div class="relative z-10 max-w-2xl">
+    <span class="chip mb-3">Interactive · Step by step · Runs in your browser</span>
+    <h1 class="text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.1rem]">
+      <span class="gradient-text">Understand algorithms by watching them work.</span>
+    </h1>
+    <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-muted sm:text-[0.95rem]">
+      {{ catalog.topics().length }} animated data structures and algorithms – from arrays and
+      sorting to graphs, dynamic programming and geometry – each with synced pseudocode, live
+      calculations and your own inputs.
+    </p>
+    <div class="mt-5 flex flex-wrap items-center gap-2.5">
+      <button type="button" class="btn btn-primary" (click)="exploreTopics()">
+        Explore all topics
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14m0 0-6-6m6 6 6-6" />
+        </svg>
+      </button>
+      <a routerLink="/sorting/quick" class="btn">Open Quick Sort</a>
+      <a routerLink="/graphs/pathfinding" class="btn btn-ghost">Try pathfinding →</a>
+    </div>
+    <div class="stats mt-5">
+      @for (s of stats(); track s.label) {
+        <div class="stat">
+          <span class="text-sm font-semibold tracking-tight">{{ s.value }}</span>
+          <span class="text-xs text-dim">{{ s.label }}</span>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="hero-viz" aria-hidden="true">
+    @for (h of heroBars; track $index) {
+      <span
+        class="hb"
+        [class.hot]="$index === 3 || $index === 10"
+        [style.height.%]="h"
+        [style.animation-delay]="$index * 0.12 + 's'"
+      ></span>
+    }
+  </div>
+</section>
+
+<section class="mt-4 grid gap-3 md:grid-cols-3">
+  @for (f of features; track f.title) {
+    <div class="panel feature flex gap-3 p-4">
+      <span class="feat" aria-hidden="true">
+        @switch (f.icon) {
+          @case ('learn') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 6.5 12 3l8 3.5-8 3.5z M7 8v5c0 1.7 2.2 3 5 3s5-1.3 5-3V8" />
+            </svg>
+          }
+          @case ('play') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <path d="m10 8.5 5 3.5-5 3.5z" />
+            </svg>
+          }
+          @default {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" />
+            </svg>
+          }
+        }
+      </span>
+      <div>
+        <h3 class="text-sm font-semibold">{{ f.title }}</h3>
+        <p class="mt-1 text-sm leading-relaxed text-muted">{{ f.text }}</p>
+      </div>
+    </div>
+  }
+</section>
+
+<section id="topics" class="mt-10 scroll-mt-20">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">All topics</h2>
+      <p class="text-sm text-muted">Jump into anything – every page stands on its own.</p>
+    </div>
+    <label class="search">
+      <svg
+        viewBox="0 0 24 24"
+        class="size-4 text-dim"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        type="search"
+        placeholder="Search e.g. “shortest path”, “stack”, “palindrome”"
+        aria-label="Search topics"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+    </label>
+  </div>
+
+  <div class="filters" role="tablist" aria-label="Filter by category">
+    <button
+      type="button"
+      role="tab"
+      class="fchip"
+      [class.on]="filter() === 'all'"
+      [attr.aria-selected]="filter() === 'all'"
+      (click)="filter.set('all')"
+    >
+      All <span class="n">{{ catalog.topics().length }}</span>
+    </button>
+    @for (g of catalog.groups(); track g.category.id) {
+      <button
+        type="button"
+        role="tab"
+        class="fchip"
+        [class.on]="filter() === g.category.id"
+        [attr.aria-selected]="filter() === g.category.id"
+        (click)="filter.set(g.category.id)"
+      >
+        <i class="dot" [style.background]="g.category.accent"></i>{{ g.category.title }}
+      </button>
+    }
+  </div>
+
+  @for (g of explorer(); track g.category.id) {
+    <div class="mt-7">
+      <div class="mb-3 flex items-center gap-2.5">
+        <span class="cat-glyph glyph" [style.--acc]="g.category.accent">{{
+          g.category.glyph
+        }}</span>
+        <h3 class="text-sm font-semibold">{{ g.category.title }}</h3>
+        <span class="text-xs text-dim">· {{ g.category.description }}</span>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        @for (t of g.topics; track t.id) {
+          <a [routerLink]="'/' + t.route" class="card panel" [style.--acc]="g.category.accent">
+            <span class="flex items-start justify-between gap-3">
+              <span class="font-medium leading-snug">{{ t.title }}</span>
+              <svg
+                viewBox="0 0 24 24"
+                class="arrow"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </span>
+            <span class="mt-1.5 line-clamp-2 text-[0.8rem] leading-relaxed text-muted">{{
+              t.summary
+            }}</span>
+            <span class="mt-3 flex flex-wrap gap-1.5">
+              @for (c of t.complexity.slice(0, 2); track c.label) {
+                <span class="meta"
+                  ><span class="text-dim">{{ c.label }}</span> {{ c.value }}</span
+                >
+              }
+            </span>
+          </a>
+        }
+      </div>
+    </div>
+  } @empty {
+    <div class="panel mt-6 px-6 py-12 text-center">
+      <p class="font-medium">No topics match “{{ query() }}”.</p>
+      <button type="button" class="btn mt-4" (click)="query.set(''); filter.set('all')">
+        Clear search
+      </button>
+    </div>
+  }
+  @if (query()) {
+    <p class="mt-4 text-xs text-dim">{{ resultCount() }} matching topics</p>
+  }
+</section>
+
+<section class="mt-14">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="text-xl font-semibold tracking-tight">Big-O cheat sheet</h2>
+      <p class="text-sm text-muted">Time and space complexity at a glance.</p>
+    </div>
+    <dropdown
+      label="Cheat sheet category"
+      [options]="sheetOptions()"
+      [value]="sheetCategory()"
+      (valueChange)="setSheet($event)"
+    />
+  </div>
+  <div class="panel overflow-x-auto">
+    <table class="w-full min-w-160 text-sm">
+      <thead>
+        <tr class="text-left text-xs text-dim">
+          <th class="px-4 py-3 font-medium">Topic</th>
+          <th class="px-4 py-3 font-medium">Complexity</th>
+          <th class="px-4 py-3 font-medium">Traits</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of cheatSheet(); track t.id) {
+          <tr class="border-t border-(--border)">
+            <td class="px-4 py-2.5">
+              <a [routerLink]="'/' + t.route" class="font-medium hover:text-(--primary)">{{
+                t.title
+              }}</a>
+            </td>
+            <td class="px-4 py-2.5"><complexity-badges [items]="t.complexity" /></td>
+            <td class="px-4 py-2.5 text-xs text-dim">{{ t.tags.join(' · ') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

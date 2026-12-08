@@ -1,0 +1,57 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="360"
+>
+  <div class="flex flex-wrap gap-2">
+    <span class="chip">list a (top) · list b (middle) · result (bottom)</span>
+    <span class="chip"
+      >merged: <b class="font-mono">{{ store.merged().join(' → ') || '∅' }}</b></span
+    >
+  </div>
+  <graph-canvas
+    [nodes]="store.view().nodes"
+    [edges]="store.view().edges"
+    [radius]="22"
+    [minHeight]="300"
+  />
+
+  <div controls class="flex flex-col gap-3">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); load()">
+      <label class="flex min-w-48 flex-1 flex-col gap-1.5">
+        <span class="panel-title">Sorted list a (up to {{ max }})</span>
+        <input
+          class="field font-mono"
+          aria-label="List a"
+          [value]="aText()"
+          (input)="aText.set($any($event.target).value)"
+        />
+      </label>
+      <label class="flex min-w-48 flex-1 flex-col gap-1.5">
+        <span class="panel-title">Sorted list b (up to {{ max }})</span>
+        <input
+          class="field font-mono"
+          aria-label="List b"
+          [value]="bText()"
+          (input)="bText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn btn-primary">Merge</button>
+    </form>
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    } @else if (notice()) {
+      <p class="text-xs text-dim">{{ notice() }}</p>
+    }
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Where this is used</h3>
+    <p class="text-xs text-muted">
+      This is the "merge" step of merge sort on linked lists, and the building block for merging k
+      sorted lists with a heap. Because nodes are re-linked rather than copied, it needs no extra
+      memory besides the dummy node.
+    </p>
+  </div>
+</visualizer-template>

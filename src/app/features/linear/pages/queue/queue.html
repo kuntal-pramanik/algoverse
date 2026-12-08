@@ -1,0 +1,103 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="320"
+>
+  <segmented-control
+    toolbar
+    label="Queue type"
+    [options]="modes"
+    [value]="store.mode()"
+    (valueChange)="store.setMode($event)"
+  />
+
+  <div class="flex flex-wrap gap-2">
+    <span class="chip">front = {{ view.front }}</span>
+    <span class="chip">rear = {{ view.rear }}</span>
+    <span class="chip">count = {{ view.count }} / {{ store.capacity() }}</span>
+  </div>
+
+  @if (view.mode === 'circular') {
+    <ring-buffer
+      [slots]="view.slots"
+      [front]="view.front"
+      [rear]="view.rear"
+      [count]="view.count"
+    />
+  }
+  <div>
+    <h3 class="panel-title mb-1">
+      {{ view.mode === 'circular' ? 'Same slots as a plain array' : 'Underlying array' }}
+    </h3>
+    <array-cells [cells]="view.slots" [pointers]="pointers()" [size]="50" [gap]="8" />
+  </div>
+
+  <div controls class="flex flex-col gap-4">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); enqueue()">
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Value</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Value"
+          [value]="valueText()"
+          (input)="valueText.set($any($event.target).value)"
+        />
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="store.full()"
+          [title]="store.full() ? 'Queue is full' : 'Enqueue at rear'"
+        >
+          Enqueue
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.dequeue()">
+          Dequeue
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.peek()">
+          Peek
+        </button>
+      </div>
+    </form>
+    <form class="flex flex-wrap items-end gap-2" (submit)="$event.preventDefault(); load()">
+      <label class="flex min-w-52 flex-1 flex-col gap-1.5">
+        <span class="panel-title">Your own queue (front → rear)</span>
+        <input
+          class="field font-mono"
+          placeholder="4, 8, 15"
+          aria-label="Custom queue"
+          [value]="listText()"
+          (input)="listText.set($any($event.target).value)"
+        />
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Capacity</span>
+        <input
+          class="field w-20 font-mono"
+          inputmode="numeric"
+          aria-label="Capacity"
+          [value]="capText()"
+          (input)="capText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn">Load</button>
+    </form>
+    @if (store.mode() === 'linear') {
+      <p class="text-xs text-dim">
+        Tip: dequeue a few times, then enqueue until full – the linear queue "runs out" even with
+        empty slots at the front.
+      </p>
+    }
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <div aside class="panel p-4">
+    <op-log [entries]="store.log()" />
+  </div>
+</visualizer-template>

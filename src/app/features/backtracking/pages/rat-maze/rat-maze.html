@@ -1,0 +1,61 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="360"
+>
+  @if (store.view(); as v) {
+    <div class="flex flex-wrap justify-center gap-2">
+      <span class="chip"
+        >path length <b class="font-mono">{{ v.depth }}</b></span
+      >
+      <span class="chip"
+        >cells tried <b class="font-mono">{{ v.tries }}</b></span
+      >
+      <span class="chip"
+        >backtracks <b class="font-mono">{{ v.backtracks }}</b></span
+      >
+    </div>
+    <matrix-grid
+      [rows]="v.grid"
+      [cellSize]="v.grid.length > 6 ? 44 : 52"
+      [interactive]="true"
+      (cellClick)="toggle($event)"
+    />
+    <p class="text-center text-xs text-dim">
+      Click a cell to switch it between wall and open – the search restarts.
+    </p>
+  }
+
+  <form
+    controls
+    class="flex flex-wrap items-end gap-3"
+    (submit)="$event.preventDefault(); random()"
+  >
+    <div class="flex flex-col gap-1.5">
+      <span class="panel-title">Preset mazes</span>
+      <div class="flex flex-wrap gap-2">
+        @for (p of presets; track p.id) {
+          <button type="button" class="btn" (click)="error.set(''); store.preset(p.id)">
+            {{ p.label }}
+          </button>
+        }
+      </div>
+    </div>
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Random size ({{ min }}–{{ max }})</span>
+      <input
+        class="field w-24 font-mono"
+        inputmode="numeric"
+        aria-label="Maze size"
+        [value]="sizeText()"
+        (input)="sizeText.set($any($event.target).value)"
+      />
+    </label>
+    <button type="submit" class="btn">Random maze</button>
+    <button type="button" class="btn btn-primary" (click)="store.run()">Solve</button>
+    @if (error()) {
+      <p class="w-full text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </form>
+</visualizer-template>

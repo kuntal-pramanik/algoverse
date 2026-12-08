@@ -7,7 +7,18 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:dsa-visualizer": "node dist/dsa-visualizer/server/server.mjs"
+    "test:ci": "ng test --watch=false",
+    "test:vitest": "vitest run",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "lint:styles": "stylelint \"src/**/*.{css,scss}\"",
+    "lint:styles:fix": "stylelint \"src/**/*.{css,scss}\" --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "check": "npm run format:check && npm run lint && npm run lint:styles && npm run typecheck && npm run test:ci && npm run test:vitest",
+    "serve:ssr:dsa-visualizer": "node dist/dsa-visualizer/server/server.mjs",
+    "prepare": "husky"
   },
   "private": true,
   "packageManager": "npm@11.7.0",
@@ -25,17 +36,42 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^3.0.1",
+    "@analogjs/vitest-angular": "^3.0.1",
     "@angular/build": "^22.0.0",
     "@angular/cli": "^22.0.0",
     "@angular/compiler-cli": "^22.0.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.16.0",
+    "husky": "^9.1.7",
     "jsdom": "^28.0.0",
+    "lint-staged": "^17.7.0",
     "postcss": "^8.5.3",
     "prettier": "^3.8.1",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard-scss": "^18.0.0",
     "tailwindcss": "^4.1.12",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^4.0.8"
+  },
+  "lint-staged": {
+    "*.{ts,html}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{css,scss}": [
+      "stylelint --fix",
+      "prettier --write"
+    ],
+    "*.{js,json,md,yml,yaml}": [
+      "prettier --write"
+    ]
   }
 }

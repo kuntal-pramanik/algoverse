@@ -1,0 +1,128 @@
+@let v = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="300"
+>
+  <div class="flex flex-wrap gap-2">
+    <span class="chip">m = {{ store.model().m }} bits</span>
+    <span class="chip">k = {{ store.model().k }} hashes</span>
+    <span class="chip">n = {{ store.n() }} words</span>
+    <span class="chip">{{ store.bitsSet() }} bits set</span>
+    <span class="chip"
+      >est. false-positive rate <b class="font-mono">{{ percent(store.rate()) }}</b></span
+    >
+  </div>
+
+  @if (v.word) {
+    <p class="verdict" [class]="'v-' + (v.verdict ?? 'none')">
+      <span class="font-mono">"{{ v.word }}"</span>
+      @switch (v.verdict) {
+        @case ('absent') {
+          – definitely not in the set
+        }
+        @case ('maybe') {
+          – probably in the set (correct)
+        }
+        @case ('false-positive') {
+          – probably in the set… but it was never added: false positive
+        }
+        @case ('inserted') {
+          – added
+        }
+        @default {
+          – hashing…
+        }
+      }
+    </p>
+  }
+
+  <div>
+    <h3 class="panel-title mb-1">Bit array</h3>
+    <array-cells [cells]="v.bits" [pointers]="v.pointers" [size]="34" [gap]="5" />
+  </div>
+  <div>
+    <h3 class="panel-title mb-2">Words added (not stored by the filter – shown for reference)</h3>
+    <div class="flex flex-wrap gap-1.5">
+      @for (w of v.items; track $index) {
+        <span class="chip font-mono">{{ w }}</span>
+      } @empty {
+        <span class="text-xs text-dim">(none)</span>
+      }
+    </div>
+  </div>
+
+  <div controls class="flex flex-col gap-3">
+    <form
+      class="flex flex-wrap items-end gap-3"
+      (submit)="$event.preventDefault(); store.query(wordText())"
+    >
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Word</span>
+        <input
+          class="field w-40 font-mono"
+          aria-label="Word"
+          [value]="wordText()"
+          (input)="wordText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn btn-primary" [disabled]="!wordText().trim()">
+        Check membership
+      </button>
+      <button
+        type="button"
+        class="btn"
+        [disabled]="!wordText().trim() || store.n() >= limits.items"
+        (click)="store.insert(wordText())"
+      >
+        Add word
+      </button>
+      <button type="button" class="btn" [disabled]="!store.n()" (click)="store.demoFalsePositive()">
+        Show a false positive
+      </button>
+    </form>
+    <form
+      class="flex flex-wrap items-end gap-3"
+      (submit)="$event.preventDefault(); store.configure(mText(), kText())"
+    >
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Bits m ({{ limits.mMin }}–{{ limits.mMax }})</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Bits m"
+          [value]="mText()"
+          (input)="mText.set($any($event.target).value)"
+        />
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Hashes k ({{ limits.kMin }}–{{ limits.kMax }})</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Hashes k"
+          [value]="kText()"
+          (input)="kText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn">Rebuild filter</button>
+      <button type="button" class="btn btn-ghost" (click)="store.reset()">Empty filter</button>
+    </form>
+    @if (store.error()) {
+      <p class="text-xs text-danger" role="alert">{{ store.error() }}</p>
+    } @else if (store.message()) {
+      <p class="text-xs text-dim">Last: {{ store.message() }}</p>
+    }
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">The trade-off</h3>
+    <p class="text-xs text-muted">
+      A Bloom filter answers "have I seen this?" in a few bits per item, far less than storing the
+      items. The price: "yes" answers can be wrong (false positives), while "no" answers are always
+      right. More bits (m) lower the error; the best k is about (m / n)·ln 2. Databases and browsers
+      use them to skip expensive disk or network lookups.
+    </p>
+  </div>
+</visualizer-template>

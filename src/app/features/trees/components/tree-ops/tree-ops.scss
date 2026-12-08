@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+.narrow {
+  width: 7.5rem;
+}
+
+.wide {
+  flex: 1 1 16rem;
+  min-width: 12rem;
+}

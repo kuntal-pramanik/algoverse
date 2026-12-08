@@ -1,0 +1,39 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.info().pseudocode"
+  [legend]="legend"
+  [canvasMinHeight]="320"
+>
+  <segmented-control
+    toolbar
+    label="DP problem"
+    [options]="options"
+    [value]="store.algorithm()"
+    (valueChange)="choose($event)"
+  />
+
+  @if (view.table.length) {
+    <matrix-grid
+      [rows]="view.table"
+      [rowHeaders]="view.rowHeaders"
+      [colHeaders]="view.colHeaders"
+      [cellSize]="view.table[0].length > 16 ? 38 : 44"
+    />
+  }
+
+  @if (view.answer) {
+    <div class="answer animate-fade-in">
+      <span class="panel-title">Answer</span>
+      <p class="font-mono text-sm">{{ view.answer }}</p>
+    </div>
+  }
+
+  <dp-input
+    controls
+    [algorithm]="store.algorithm()"
+    [value]="store.input()"
+    (apply)="store.apply($event)"
+    (restoreDefaults)="store.reset()"
+  />
+</visualizer-template>

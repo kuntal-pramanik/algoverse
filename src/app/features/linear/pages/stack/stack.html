@@ -1,0 +1,94 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="460"
+>
+  <stack-view [items]="view.items" [capacity]="view.capacity" [scan]="view.scan" />
+
+  <div controls class="flex flex-col gap-4">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); push()">
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Value</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Value"
+          [value]="valueText()"
+          (input)="valueText.set($any($event.target).value)"
+        />
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="store.full()"
+          [title]="store.full() ? 'Stack is full' : 'Push value'"
+        >
+          Push
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.pop()">
+          Pop
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.peek()">
+          Peek
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.clear()">
+          Clear
+        </button>
+      </div>
+    </form>
+
+    <form class="flex flex-wrap items-end gap-2" (submit)="$event.preventDefault(); check()">
+      <label class="flex min-w-60 flex-1 flex-col gap-1.5">
+        <span class="panel-title">Application · balanced brackets</span>
+        <input
+          class="field font-mono"
+          aria-label="Expression"
+          [value]="exprText()"
+          (input)="exprText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn">Check</button>
+    </form>
+    <div class="flex flex-wrap gap-1.5">
+      @for (ex of examples; track ex) {
+        <button type="button" class="chip font-mono" (click)="exprText.set(ex); check()">
+          {{ ex }}
+        </button>
+      }
+    </div>
+
+    <form class="flex flex-wrap items-end gap-2" (submit)="$event.preventDefault(); load()">
+      <label class="flex min-w-52 flex-1 flex-col gap-1.5">
+        <span class="panel-title">Your own stack (bottom → top)</span>
+        <input
+          class="field font-mono"
+          placeholder="3, 9, 14"
+          aria-label="Custom stack"
+          [value]="listText()"
+          (input)="listText.set($any($event.target).value)"
+        />
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Capacity</span>
+        <input
+          class="field w-20 font-mono"
+          inputmode="numeric"
+          aria-label="Capacity"
+          [value]="capText()"
+          (input)="capText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn">Load</button>
+    </form>
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <div aside class="panel p-4">
+    <op-log [entries]="store.log()" />
+  </div>
+</visualizer-template>

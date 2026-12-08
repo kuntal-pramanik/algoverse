@@ -1,0 +1,58 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="420"
+>
+  @if (store.view(); as v) {
+    <graph-canvas [nodes]="v.nodes" [edges]="v.edges" [radius]="17" [minHeight]="300" />
+    <div class="flex flex-col items-center gap-1">
+      <span class="panel-title">chosen so far</span>
+      @if (v.current.length) {
+        <array-cells [cells]="v.current" [size]="42" [showIndex]="false" />
+      } @else {
+        <span class="font-mono text-sm text-dim">[ ] nothing yet</span>
+      }
+    </div>
+  }
+
+  <form controls class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); apply()">
+    <label class="flex min-w-48 flex-col gap-1.5">
+      <span class="panel-title"
+        >Candidates ({{ L.min }}–{{ L.max }}, up to {{ L.candidates }})</span
+      >
+      <input
+        class="field font-mono"
+        aria-label="Candidates"
+        placeholder="2, 3, 5"
+        [value]="candText()"
+        (input)="candText.set($any($event.target).value)"
+      />
+    </label>
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Target ({{ L.target[0] }}–{{ L.target[1] }})</span>
+      <input
+        class="field w-24 font-mono"
+        inputmode="numeric"
+        aria-label="Target"
+        [value]="targetText()"
+        (input)="targetText.set($any($event.target).value)"
+      />
+    </label>
+    <button type="submit" class="btn btn-primary">Find combinations</button>
+    @if (error()) {
+      <p class="w-full text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </form>
+
+  <div aside class="panel p-4">
+    <h3 class="panel-title mb-2">Combinations ({{ store.view()?.results?.length ?? 0 }})</h3>
+    <ul class="flex flex-wrap gap-1.5">
+      @for (r of store.view()?.results ?? []; track $index) {
+        <li class="chip font-mono">{{ r }}</li>
+      } @empty {
+        <li class="text-xs text-dim">None yet – they appear when a branch reaches 0.</li>
+      }
+    </ul>
+  </div>
+</visualizer-template>

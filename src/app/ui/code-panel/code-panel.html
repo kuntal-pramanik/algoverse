@@ -1,0 +1,30 @@
+<div class="mb-2 flex items-center justify-between">
+  <h3 class="panel-title">{{ title() }}</h3>
+  @if (copyable()) {
+    <button
+      type="button"
+      class="copy"
+      aria-label="Copy pseudocode"
+      tooltip="Copy pseudocode"
+      tooltipPlacement="left"
+      (click)="onCopy()"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="8" y="8" width="12" height="12" rx="2.5" />
+        <path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" />
+      </svg>
+    </button>
+  }
+</div>
+<ol class="code font-mono text-[0.78rem] leading-relaxed">
+  @for (row of rows(); track $index) {
+    <li
+      class="line"
+      [class.is-active]="$index === active()"
+      [attr.aria-current]="$index === active() ? 'step' : null"
+    >
+      <span class="ln">{{ $index + 1 }}</span>
+      <span class="txt" [style.padding-left.ch]="row.indent">{{ row.text }}</span>
+    </li>
+  }
+</ol>

@@ -1,0 +1,49 @@
+<svg
+  class="canvas"
+  [attr.viewBox]="viewBox()"
+  preserveAspectRatio="xMidYMid meet"
+  [style.min-height.px]="minHeight()"
+  role="img"
+  aria-label="B-tree"
+>
+  @for (p of edges(); track p.e.id) {
+    <path class="edge" [class.on]="p.e.active" [attr.d]="p.d" [style.d]="p.css" />
+  }
+  @for (p of nodes(); track p.n.id) {
+    <g class="node" [class]="p.cls" [style.transform]="p.t">
+      <rect class="box" [attr.x]="-p.w / 2" y="-15" [attr.width]="p.w" height="30" rx="7" />
+      @for (k of p.n.keys; track $index; let i = $index) {
+        @if (p.n.hotKey === i) {
+          <rect
+            class="hot"
+            [attr.x]="-p.w / 2 + 4 + i * keyW"
+            y="-12"
+            [attr.width]="keyW"
+            height="24"
+            rx="5"
+          />
+        }
+        @if (i > 0) {
+          <line
+            class="sep"
+            [attr.x1]="-p.w / 2 + 4 + i * keyW"
+            y1="-10"
+            [attr.x2]="-p.w / 2 + 4 + i * keyW"
+            y2="10"
+          />
+        }
+        <text
+          class="key"
+          text-anchor="middle"
+          dominant-baseline="central"
+          [attr.x]="-p.w / 2 + 4 + i * keyW + keyW / 2"
+        >
+          {{ k }}
+        </text>
+      }
+      @if (!p.n.keys.length) {
+        <text class="key dim" text-anchor="middle" dominant-baseline="central">∅</text>
+      }
+    </g>
+  }
+</svg>

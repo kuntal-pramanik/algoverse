@@ -1,0 +1,281 @@
+@let view = store.view();
+@let t = store.topic();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.info().pseudocode"
+  [legend]="legends[t]"
+  [canvasMinHeight]="300"
+>
+  <segmented-control
+    toolbar
+    label="Math topic"
+    [options]="options"
+    [value]="t"
+    (valueChange)="choose($event)"
+  />
+
+  @if (view.chips.length) {
+    <div class="flex flex-wrap gap-2">
+      @for (c of view.chips; track c.label) {
+        <span class="chip"
+          >{{ c.label }} <b class="font-mono">{{ c.value }}</b></span
+        >
+      }
+    </div>
+  }
+
+  @if (view.grid; as grid) {
+    <matrix-grid [rows]="grid" [cellSize]="36" [gap]="4" />
+  }
+
+  @for (row of view.rows; track $index) {
+    <div>
+      <h3 class="panel-title mb-1">{{ row.label }}</h3>
+      <array-cells
+        [cells]="row.cells"
+        [pointers]="row.pointers ?? []"
+        [size]="row.cells.length > 20 ? 28 : 38"
+        [gap]="4"
+      />
+    </div>
+  }
+
+  @if (view.table; as table) {
+    <div class="table-wrap">
+      <table class="steps">
+        <thead>
+          <tr>
+            @for (c of table.columns; track c) {
+              <th>{{ c }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of table.rows; track $index) {
+            <tr [class]="r.state ? 'vs-' + r.state + ' hot' : ''">
+              @for (cell of r.cells; track $index) {
+                <td>{{ cell }}</td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="table.columns.length" class="text-dim">No rows yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (view.result) {
+    <p class="result">{{ view.result }}</p>
+  }
+
+  <div controls class="flex flex-col gap-3">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); apply()">
+      @switch (t) {
+        @case ('sieve') {
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">Primes up to n (10–200)</span>
+            <input
+              class="field w-32 font-mono"
+              type="number"
+              aria-label="n"
+              [value]="d.n()"
+              (input)="d.n.set($any($event.target).value)"
+            />
+          </label>
+        }
+        @case ('gcd') {
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">a</span>
+            <input
+              class="field w-36 font-mono"
+              type="number"
+              aria-label="a"
+              [value]="d.a()"
+              (input)="d.a.set($any($event.target).value)"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">b</span>
+            <input
+              class="field w-36 font-mono"
+              type="number"
+              aria-label="b"
+              [value]="d.b()"
+              (input)="d.b.set($any($event.target).value)"
+            />
+          </label>
+        }
+        @case ('fast-power') {
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">Base a</span>
+            <input
+              class="field w-28 font-mono"
+              type="number"
+              aria-label="Base a"
+              [value]="d.pa()"
+              (input)="d.pa.set($any($event.target).value)"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">Exponent n</span>
+            <input
+              class="field w-36 font-mono"
+              type="number"
+              aria-label="Exponent n"
+              [value]="d.pn()"
+              (input)="d.pn.set($any($event.target).value)"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">Modulus m</span>
+            <input
+              class="field w-36 font-mono"
+              type="number"
+              aria-label="Modulus m"
+              [value]="d.pm()"
+              (input)="d.pm.set($any($event.target).value)"
+            />
+          </label>
+        }
+        @case ('bits') {
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">A</span>
+            <input
+              class="field w-24 font-mono"
+              type="number"
+              aria-label="A"
+              [value]="d.ba()"
+              (input)="d.ba.set($any($event.target).value)"
+            />
+          </label>
+          @if (bitNeeds(d.op()) === 'b') {
+            <label class="flex flex-col gap-1.5">
+              <span class="panel-title">B</span>
+              <input
+                class="field w-24 font-mono"
+                type="number"
+                aria-label="B"
+                [value]="d.bb()"
+                (input)="d.bb.set($any($event.target).value)"
+              />
+            </label>
+          }
+          @if (bitNeeds(d.op()) === 'k') {
+            <label class="flex flex-col gap-1.5">
+              <span class="panel-title">k</span>
+              <input
+                class="field w-20 font-mono"
+                type="number"
+                aria-label="k"
+                [value]="d.bk()"
+                (input)="d.bk.set($any($event.target).value)"
+              />
+            </label>
+          }
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">Width</span>
+            <dropdown
+              label="Bit width"
+              [options]="widthOptions"
+              [value]="d.bw()"
+              (valueChange)="d.bw.set($event === 16 ? 16 : 8)"
+            />
+          </label>
+        }
+        @case ('base-conversion') {
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">Number</span>
+            <input
+              class="field w-40 font-mono uppercase"
+              aria-label="Number"
+              [value]="d.value()"
+              (input)="d.value.set($any($event.target).value)"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">From base</span>
+            <dropdown
+              label="From base"
+              [options]="baseOptions"
+              [value]="d.from()"
+              (valueChange)="d.from.set($event ?? 10)"
+            />
+          </label>
+          <button
+            type="button"
+            class="btn btn-ghost btn-icon"
+            aria-label="Swap bases"
+            (click)="swapBases()"
+          >
+            ⇄
+          </button>
+          <label class="flex flex-col gap-1.5">
+            <span class="panel-title">To base</span>
+            <dropdown
+              label="To base"
+              [options]="baseOptions"
+              [value]="d.to()"
+              (valueChange)="d.to.set($event ?? 2)"
+            />
+          </label>
+        }
+      }
+      <button type="submit" class="btn btn-primary">Run</button>
+    </form>
+
+    @switch (t) {
+      @case ('bits') {
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Bit operation">
+          @for (o of bitOps; track o.id) {
+            <button
+              type="button"
+              class="btn h-8! px-2.5! font-mono text-xs"
+              [class.btn-primary]="o.id === d.op()"
+              (click)="setOp(o.id)"
+            >
+              {{ o.label }}
+            </button>
+          }
+          <button type="button" class="btn btn-ghost h-8! px-2.5! text-xs" (click)="randomBits()">
+            Random A, B
+          </button>
+        </div>
+      }
+      @case ('gcd') {
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-dim">Try:</span>
+          @for (p of gcdPresets; track p.label) {
+            <button
+              type="button"
+              class="btn btn-ghost h-7! px-2.5! text-xs"
+              (click)="gcdPreset(p.a, p.b)"
+            >
+              {{ p.label }}
+            </button>
+          }
+        </div>
+      }
+      @case ('base-conversion') {
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-dim">Try:</span>
+          @for (p of basePresets; track p.label) {
+            <button
+              type="button"
+              class="btn btn-ghost h-7! px-2.5! text-xs"
+              (click)="basePreset(p.value, p.from, p.to)"
+            >
+              {{ p.label }}
+            </button>
+          }
+        </div>
+      }
+    }
+
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </div>
+</visualizer-template>

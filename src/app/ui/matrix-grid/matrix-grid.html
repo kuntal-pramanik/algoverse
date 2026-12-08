@@ -1,0 +1,36 @@
+<div class="scroller">
+  <div
+    class="grid-wrap"
+    [class.checker]="checker()"
+    [class.interactive]="interactive()"
+    [style.grid-template-columns]="template()"
+  >
+    @if (colHeaders(); as ch) {
+      @if (rowHeaders()) {
+        <span class="hdr corner"></span>
+      }
+      @for (h of ch; track $index) {
+        <span class="hdr col">{{ h }}</span>
+      }
+    }
+    @for (row of placed(); track $index; let r = $index) {
+      @if (rowHeaders(); as rh) {
+        <span class="hdr row">{{ rh[r] }}</span>
+      }
+      @for (p of row; track $index; let c = $index) {
+        <div
+          class="cell"
+          [class]="p.cls"
+          [class.dark]="checker() && (r + c) % 2 === 1"
+          (pointerdown)="down(r, c, $event)"
+          (pointerenter)="enter(r, c)"
+        >
+          <span class="v">{{ p.cell.value }}</span>
+          @if (p.cell.sub) {
+            <span class="s">{{ p.cell.sub }}</span>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

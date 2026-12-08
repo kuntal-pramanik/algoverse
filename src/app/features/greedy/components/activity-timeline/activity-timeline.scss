@@ -1,0 +1,101 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+$ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+.wrap {
+  padding: 1.75rem 0.75rem 0.25rem;
+  overflow-x: auto;
+}
+
+.lane {
+  position: relative;
+  min-width: 520px;
+}
+
+.grid-line {
+  position: absolute;
+  top: -0.5rem;
+  bottom: 0;
+  width: 1px;
+  background: var(--grid-line);
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0 0.5rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--vs-fill);
+  border: 1.5px solid var(--vs-stroke);
+  color: var(--vs-text);
+  box-shadow: 0 0 18px -4px var(--vs-glow);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  transition:
+    transform var(--vz-dur, 500ms) $ease,
+    background 0.25s,
+    border-color 0.25s,
+    opacity 0.25s;
+
+  &.vs-removed {
+    opacity: 0.55;
+    background: repeating-linear-gradient(135deg, var(--vs-fill) 0 6px, transparent 6px 12px);
+  }
+}
+
+.name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+
+.marker {
+  position: absolute;
+  top: -1.4rem;
+  bottom: -0.25rem;
+  width: 0;
+  border-left: 2px dashed var(--color-accent-400);
+  transition: left var(--vz-dur, 500ms) $ease;
+
+  span {
+    position: absolute;
+    top: 0;
+    left: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--color-accent-400);
+    white-space: nowrap;
+  }
+}
+
+.axis {
+  position: relative;
+  min-width: 520px;
+  height: 1.4rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--border-strong);
+
+  span {
+    position: absolute;
+    top: 0.25rem;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+  }
+}

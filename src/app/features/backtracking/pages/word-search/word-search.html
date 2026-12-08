@@ -1,0 +1,56 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="code"
+  [legend]="legend"
+  [canvasMinHeight]="340"
+>
+  @if (store.view(); as v) {
+    <div class="flex flex-wrap justify-center gap-2">
+      <span class="chip"
+        >word <b class="font-mono">{{ store.word() }}</b></span
+      >
+      <span class="chip"
+        >matched <b class="font-mono">{{ v.depth }}</b> / {{ store.word().length }}</span
+      >
+      <span class="chip"
+        >cells tried <b class="font-mono">{{ v.tries }}</b></span
+      >
+      <span class="chip"
+        >backtracks <b class="font-mono">{{ v.backtracks }}</b></span
+      >
+    </div>
+    <matrix-grid [rows]="v.grid" [cellSize]="54" />
+  }
+
+  <form controls class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); apply()">
+    <label class="flex min-w-56 flex-1 flex-col gap-1.5">
+      <span class="panel-title">Grid rows (up to {{ L.rows }} × {{ L.cols }})</span>
+      <input
+        class="field font-mono uppercase"
+        aria-label="Grid"
+        placeholder="ABCE SFCS ADEE"
+        [value]="boardText()"
+        (input)="boardText.set($any($event.target).value)"
+      />
+    </label>
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Word (≤ {{ L.word }})</span>
+      <input
+        class="field w-36 font-mono uppercase"
+        aria-label="Word"
+        [value]="wordText()"
+        (input)="wordText.set($any($event.target).value)"
+      />
+    </label>
+    <button type="submit" class="btn btn-primary">Search</button>
+    <div class="flex w-full flex-wrap items-center gap-2">
+      <span class="text-xs text-dim">Try:</span>
+      @for (w of samples; track w) {
+        <button type="button" class="chip font-mono" (click)="sample(w)">{{ w }}</button>
+      }
+    </div>
+    @if (error()) {
+      <p class="w-full text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </form>
+</visualizer-template>

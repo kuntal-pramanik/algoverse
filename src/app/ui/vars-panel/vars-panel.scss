@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+.var {
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.6rem;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+
+  dd {
+    margin: 0;
+    color: var(--primary);
+  }
+}

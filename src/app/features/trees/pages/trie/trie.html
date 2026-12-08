@@ -1,0 +1,31 @@
+<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+  <tree-stage [state]="store.view()" [radius]="18" [minHeight]="300" [cellSize]="64" />
+
+  <div controls class="flex flex-col gap-5">
+    <tree-ops
+      heading="Operations"
+      [fields]="wordField"
+      [actions]="wordOps"
+      [error]="store.error()"
+      hint="Try “Starts with…” using te – that is how autocomplete finds suggestions."
+      (act)="onOp($event)"
+    />
+    <tree-ops
+      heading="Build your own"
+      [fields]="buildField"
+      [actions]="buildOps"
+      (act)="onBuild($event)"
+    />
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Stored words ({{ store.words().length }})</h3>
+    <ul class="flex flex-wrap gap-1.5">
+      @for (w of store.words(); track w) {
+        <li class="chip font-mono">{{ w }}</li>
+      } @empty {
+        <li class="text-xs text-dim">No words yet.</li>
+      }
+    </ul>
+  </div>
+</visualizer-template>

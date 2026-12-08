@@ -1,0 +1,39 @@
+<svg
+  class="ring"
+  [attr.viewBox]="'0 0 ' + size + ' ' + size"
+  role="img"
+  aria-label="Circular buffer"
+>
+  <circle class="track" [attr.cx]="c" [attr.cy]="c" [attr.r]="r" />
+  <text class="center" [attr.x]="c" [attr.y]="c - 6" text-anchor="middle">
+    {{ count() }} / {{ slots().length }}
+  </text>
+  <text class="center-sub" [attr.x]="c" [attr.y]="c + 14" text-anchor="middle">in queue</text>
+
+  @for (p of placed(); track p.cell.id) {
+    <text
+      class="idx"
+      [attr.x]="p.lx"
+      [attr.y]="p.ly"
+      text-anchor="middle"
+      dominant-baseline="central"
+    >
+      {{ p.i }}
+    </text>
+    <g class="slot" [class]="p.cls" [class.empty]="p.cell.empty" [style.transform]="p.t">
+      <circle r="24" />
+      <text text-anchor="middle" dominant-baseline="central">{{ p.cell.value }}</text>
+    </g>
+  }
+
+  <g class="marker front" [style.transform]="frontT()">
+    <rect x="-24" y="-10" width="48" height="20" rx="10" />
+    <text text-anchor="middle" dominant-baseline="central">front</text>
+  </g>
+  @if (rear() >= 0) {
+    <g class="marker rear" [style.transform]="rearT()">
+      <rect x="-22" y="-10" width="44" height="20" rx="10" />
+      <text text-anchor="middle" dominant-baseline="central">rear</text>
+    </g>
+  }
+</svg>

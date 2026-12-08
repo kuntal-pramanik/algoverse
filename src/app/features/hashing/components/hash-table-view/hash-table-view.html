@@ -1,0 +1,30 @@
+<ol class="table" [class.two]="twoCols()" aria-label="Hash table">
+  @for (slot of state().slots; track slot.index) {
+    <li class="row">
+      <span class="idx font-mono">{{ slot.index }}</span>
+      <div
+        class="slot"
+        [class]="'vs-' + slot.state"
+        [class.filled]="slot.entries.length > 0 && !chaining()"
+      >
+        @if (chaining()) {
+          <span class="ptr">{{ slot.entries.length ? '●' : '∅' }}</span>
+        } @else if (slot.entries.length) {
+          <span class="font-mono font-semibold">{{ slot.entries[0].key }}</span>
+        } @else if (slot.tombstone) {
+          <span class="tomb">DEL</span>
+        } @else {
+          <span class="text-dim">–</span>
+        }
+      </div>
+      @if (chaining()) {
+        <div class="chain">
+          @for (e of slot.entries; track e.key) {
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="node font-mono" [class]="'vs-' + e.state">{{ e.key }}</span>
+          }
+        </div>
+      }
+    </li>
+  }
+</ol>

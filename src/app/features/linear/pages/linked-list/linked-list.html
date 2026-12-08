@@ -1,0 +1,94 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="320"
+>
+  <segmented-control
+    toolbar
+    label="List type"
+    [options]="modes"
+    [value]="store.mode()"
+    (valueChange)="store.setMode($event)"
+  />
+
+  <div class="flex flex-wrap gap-2">
+    <span class="chip">{{ store.size() }} node{{ store.size() === 1 ? '' : 's' }}</span>
+    <span class="chip">each box = value · address below · arrows = pointers</span>
+    @if (store.mode() === 'doubly') {
+      <span class="chip">dashed = prev pointer</span>
+    }
+  </div>
+  <graph-canvas
+    [nodes]="store.view().nodes"
+    [edges]="store.view().edges"
+    [radius]="24"
+    [minHeight]="240"
+  />
+
+  <div controls class="flex flex-col gap-4">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); run('tail')">
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Value</span>
+        <input
+          class="field w-24 font-mono"
+          inputmode="numeric"
+          aria-label="Value"
+          [value]="valueText()"
+          (input)="valueText.set($any($event.target).value)"
+        />
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Index</span>
+        <input
+          class="field w-20 font-mono"
+          inputmode="numeric"
+          aria-label="Index"
+          [value]="indexText()"
+          (input)="indexText.set($any($event.target).value)"
+        />
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn" [disabled]="store.full()" (click)="run('head')">
+          Insert head
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="store.full()">Insert tail</button>
+        <button type="button" class="btn" [disabled]="store.full()" (click)="run('at')">
+          Insert at index
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="run('deleteAt')">
+          Delete at index
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="run('deleteValue')">
+          Delete value
+        </button>
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="run('search')">
+          Search
+        </button>
+        <button type="button" class="btn" [disabled]="store.size() < 2" (click)="store.reverse()">
+          Reverse
+        </button>
+      </div>
+    </form>
+    <form class="flex flex-wrap items-end gap-2" (submit)="$event.preventDefault(); load()">
+      <label class="flex min-w-60 flex-1 flex-col gap-1.5">
+        <span class="panel-title">Your own list (head → tail, up to {{ max }})</span>
+        <input
+          class="field font-mono"
+          placeholder="3, 1, 4, 1, 5"
+          aria-label="Custom list"
+          [value]="listText()"
+          (input)="listText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn">Load</button>
+    </form>
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <div aside class="panel p-4">
+    <op-log [entries]="store.log()" />
+  </div>
+</visualizer-template>

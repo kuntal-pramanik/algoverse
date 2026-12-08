@@ -1,0 +1,121 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.info().pseudocode"
+  [legend]="legend"
+  [canvasMinHeight]="300"
+>
+  <segmented-control
+    toolbar
+    label="String algorithm"
+    [options]="options"
+    [value]="store.algorithm()"
+    (valueChange)="choose($event)"
+  />
+
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="chip"
+      >comparisons <b class="font-mono">{{ view.comparisons }}</b></span
+    >
+    @if (store.needsPattern()) {
+      <span class="chip">
+        matches
+        <b class="font-mono">{{ view.matches.length ? view.matches.join(', ') : '–' }}</b>
+      </span>
+    }
+    @for (c of view.chips; track c.label) {
+      <span class="chip" [class.good]="c.tone === 'good'" [class.bad]="c.tone === 'bad'">
+        {{ c.label }} <b class="font-mono">{{ c.value }}</b>
+      </span>
+    }
+  </div>
+
+  @if (view.mode === 'align') {
+    <pattern-aligner
+      [text]="view.text"
+      [pattern]="view.pattern"
+      [shift]="view.shift"
+      [pointers]="view.pointers"
+      [size]="view.text.length > 22 ? 30 : 38"
+    />
+  } @else {
+    <div>
+      <h3 class="panel-title mb-1">{{ view.textLabel }}</h3>
+      <array-cells
+        [cells]="view.text"
+        [pointers]="view.pointers"
+        [size]="view.text.length > 26 ? 28 : 36"
+        [gap]="4"
+      />
+    </div>
+  }
+
+  @if (view.aux; as aux) {
+    <div class="aux">
+      <h3 class="panel-title mb-1">{{ aux.label }}</h3>
+      <array-cells
+        [cells]="aux.cells"
+        [pointers]="aux.pointers ?? []"
+        [size]="aux.cells.length > 26 ? 28 : 36"
+        [gap]="4"
+      />
+    </div>
+  }
+
+  <div controls class="flex flex-col gap-3">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); apply()">
+      <label class="flex min-w-56 flex-[2] flex-col gap-1.5">
+        <span class="panel-title">Text</span>
+        <input
+          class="field font-mono"
+          aria-label="Text"
+          placeholder="ABABDABACDABABCABAB"
+          [value]="textDraft()"
+          (input)="textDraft.set($any($event.target).value)"
+        />
+      </label>
+      @if (store.needsPattern()) {
+        <label class="flex min-w-36 flex-1 flex-col gap-1.5">
+          <span class="panel-title">Pattern</span>
+          <input
+            class="field font-mono"
+            aria-label="Pattern"
+            placeholder="ABABCABAB"
+            [value]="patternDraft()"
+            (input)="patternDraft.set($any($event.target).value)"
+          />
+        </label>
+      }
+      @if (store.algorithm() === 'rabin-karp') {
+        <label class="flex w-28 flex-col gap-1.5">
+          <span class="panel-title">Modulus q</span>
+          <input
+            class="field font-mono"
+            type="number"
+            aria-label="Modulus q"
+            [value]="modDraft()"
+            (input)="modDraft.set($any($event.target).value)"
+          />
+        </label>
+      }
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="!textDraft().trim() || (store.needsPattern() && !patternDraft().trim())"
+      >
+        Run
+      </button>
+    </form>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs text-dim">Try:</span>
+      @for (p of presets; track p.label) {
+        <button type="button" class="btn btn-ghost h-7! px-2.5! text-xs" (click)="usePreset(p)">
+          {{ p.label }}
+        </button>
+      }
+    </div>
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </div>
+</visualizer-template>

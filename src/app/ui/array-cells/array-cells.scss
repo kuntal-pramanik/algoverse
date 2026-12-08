@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+.scroller {
+  overflow-x: auto;
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+
+.stage {
+  position: relative;
+  margin: 0 auto;
+  height: var(--cell);
+  box-sizing: content-box;
+  min-width: var(--cell);
+}
+
+.cell {
+  position: absolute;
+  left: 0;
+  top: var(--pt, 4px);
+  width: var(--cell);
+  height: var(--cell);
+  display: grid;
+  place-items: center;
+  border-radius: 0.6rem;
+  background: var(--vs-fill);
+  border: 1.5px solid var(--vs-stroke);
+  color: var(--vs-text);
+  box-shadow:
+    0 0 0 3px var(--vs-glow),
+    var(--shadow-sm);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: calc(var(--cell) * 0.3);
+  transition:
+    transform var(--vz-dur, 500ms) cubic-bezier(0.65, 0, 0.35, 1),
+    background 0.25s,
+    border-color 0.25s,
+    box-shadow 0.25s;
+  animation: pop 0.35s ease-out;
+
+  &.empty {
+    background: transparent;
+    border-style: dashed;
+    color: var(--text-dim);
+    box-shadow: none;
+  }
+}
+
+.v {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
+.idx {
+  position: absolute;
+  bottom: -1.3rem;
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.ptr {
+  position: absolute;
+  left: 0;
+  top: calc(var(--pt, 4px) + var(--cell) + 1.4rem);
+  width: var(--cell);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--vs-stroke);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: transform var(--vz-dur, 500ms) cubic-bezier(0.65, 0, 0.35, 1);
+
+  .arrow {
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 6px solid currentcolor;
+  }
+
+  &.above {
+    top: calc(var(--pt, 4px) - 2.4rem);
+    flex-direction: column-reverse;
+
+    .arrow {
+      border-bottom: 0;
+      border-top: 6px solid currentcolor;
+    }
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}

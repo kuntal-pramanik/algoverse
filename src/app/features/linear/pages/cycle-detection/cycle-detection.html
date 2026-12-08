@@ -1,0 +1,66 @@
+<visualizer-template
+  [player]="store.player"
+  [code]="store.code()"
+  [legend]="legend"
+  [canvasMinHeight]="300"
+>
+  <div class="flex flex-wrap gap-2">
+    <span class="chip">{{ store.size() }} nodes</span>
+    <span class="chip">{{
+      store.model().loopAt >= 0 ? 'tail → index ' + store.model().loopAt : 'tail → null'
+    }}</span>
+    <span class="chip"
+      >result: <b class="font-mono">{{ store.result() }}</b></span
+    >
+  </div>
+  <graph-canvas
+    [nodes]="store.view().nodes"
+    [edges]="store.view().edges"
+    [radius]="22"
+    [minHeight]="230"
+  />
+
+  <div controls class="flex flex-col gap-4">
+    <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); load()">
+      <label class="flex min-w-60 flex-1 flex-col gap-1.5">
+        <span class="panel-title">List values (head → tail, up to {{ max }})</span>
+        <input
+          class="field font-mono"
+          aria-label="List values"
+          [value]="listText()"
+          (input)="listText.set($any($event.target).value)"
+        />
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Tail points to index</span>
+        <input
+          class="field w-36 font-mono"
+          placeholder="empty = no cycle"
+          aria-label="Loop entry index"
+          [value]="loopText()"
+          (input)="loopText.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="btn btn-primary">Detect cycle</button>
+    </form>
+    <div class="flex flex-wrap items-center gap-2 text-xs text-dim">
+      <span>Try:</span>
+      <button type="button" class="btn h-8!" (click)="preset(-1)">No cycle</button>
+      <button type="button" class="btn h-8!" (click)="preset(0)">Loop to head</button>
+      <button type="button" class="btn h-8!" (click)="preset(3)">Loop in the middle</button>
+    </div>
+    @if (error()) {
+      <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Why the meeting works</h3>
+    <p class="mb-3 text-xs text-muted">
+      Once both pointers are inside the loop, fast gains one node on slow every step, so it must
+      catch up – it can never jump over it. Phase 2 uses the fact that the head-to-start distance
+      equals the meeting-point-to-start distance (modulo the loop length).
+    </p>
+    <op-log [entries]="store.log()" />
+  </div>
+</visualizer-template>

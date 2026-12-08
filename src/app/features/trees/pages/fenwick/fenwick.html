@@ -1,0 +1,35 @@
+<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+  <tree-stage [state]="store.view()" [radius]="20" [minHeight]="300" [cellSize]="40" />
+
+  <div controls class="flex flex-col gap-5">
+    <tree-ops
+      heading="Query"
+      [fields]="queryFields()"
+      [actions]="queryOps"
+      [error]="store.error()"
+      (act)="onQuery($event)"
+    />
+    <tree-ops
+      heading="Point update"
+      [fields]="updateFields"
+      [actions]="updateOps"
+      (act)="onUpdate($event)"
+    />
+    <tree-ops
+      heading="Build your own"
+      [fields]="buildField"
+      [actions]="buildOps"
+      (act)="onBuild($event)"
+    />
+  </div>
+
+  <div aside class="panel p-4 text-sm">
+    <h3 class="panel-title mb-2">Reading the tree</h3>
+    <p class="text-xs text-muted">
+      Node <b>#i</b> stores <b>bit[i]</b>, the sum of the range in its pill. Its parent is
+      <span class="font-mono">i − (i &amp; −i)</span>, so walking up from any index visits exactly
+      the cells a prefix query adds. Indices are 1-based; the binary form under each node shows the
+      lowest set bit being removed.
+    </p>
+  </div>
+</visualizer-template>

@@ -1,0 +1,30 @@
+<div class="wrap">
+  <div class="lane" [style.height.px]="height()">
+    @for (tk of ticks(); track tk.t) {
+      <span class="grid-line" [style.left.%]="tk.pct"></span>
+    }
+    @for (b of bars(); track b.id) {
+      <div
+        class="bar"
+        [class]="b.cls"
+        [style.transform]="'translateY(' + b.y + 'px)'"
+        [style.left.%]="b.left"
+        [style.width.%]="b.width"
+        [attr.aria-label]="b.id + ' from ' + b.start + ' to ' + b.end"
+      >
+        <span class="name">{{ b.id }}</span>
+        <span class="time">{{ b.start }}–{{ b.end }}</span>
+      </div>
+    }
+    @if (marker(); as m) {
+      <div class="marker" [style.left.%]="m.pct">
+        <span>busy until {{ m.t }}</span>
+      </div>
+    }
+  </div>
+  <div class="axis">
+    @for (tk of ticks(); track tk.t) {
+      <span [style.left.%]="tk.pct">{{ tk.t }}</span>
+    }
+  </div>
+</div>

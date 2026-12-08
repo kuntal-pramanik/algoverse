@@ -1,0 +1,88 @@
+@let view = store.view();
+@let cfg = store.config();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.info().pseudocode"
+  [legend]="legend()"
+  [canvasMinHeight]="320"
+>
+  @if (modeOptions().length > 1) {
+    <segmented-control
+      toolbar
+      label="Problem"
+      [options]="modeOptions()"
+      [value]="store.mode()"
+      (valueChange)="store.selectMode($event)"
+    />
+  }
+
+  @if (view.chips.length) {
+    <div class="flex flex-wrap gap-2">
+      @for (c of view.chips; track c.label) {
+        <span class="chip"
+          >{{ c.label }} <b class="font-mono">{{ c.value }}</b></span
+        >
+      }
+    </div>
+  }
+
+  @if (view.bars; as bars) {
+    <bar-chart [bars]="bars" [height]="200" />
+  }
+
+  @for (r of view.rows; track r.label) {
+    <div class="row">
+      <h3 class="panel-title mb-1">{{ r.label }}</h3>
+      <array-cells [cells]="r.cells" [pointers]="r.pointers ?? []" [size]="44" [gap]="8" />
+    </div>
+  }
+
+  <form controls class="flex flex-wrap items-end gap-4" (submit)="$event.preventDefault(); run()">
+    <label class="flex min-w-60 flex-[2] flex-col gap-1.5">
+      <span class="panel-title">{{ cfg.inputLabel }}</span>
+      <input
+        class="field font-mono"
+        [placeholder]="cfg.placeholder"
+        [attr.aria-label]="cfg.inputLabel"
+        [value]="inputText()"
+        (input)="inputText.set($any($event.target).value)"
+      />
+    </label>
+    @if (cfg.param; as p) {
+      <label class="flex w-36 flex-col gap-1.5">
+        <span class="panel-title">{{ p.label }}</span>
+        <input
+          class="field font-mono"
+          type="number"
+          [min]="p.min"
+          [max]="p.max"
+          [attr.aria-label]="p.label"
+          [value]="paramText()"
+          (input)="paramText.set($any($event.target).value)"
+        />
+      </label>
+    }
+    @if (cfg.extra; as x) {
+      <label class="flex min-w-48 flex-1 flex-col gap-1.5">
+        <span class="panel-title">{{ x.label }}</span>
+        <input
+          class="field font-mono"
+          [placeholder]="x.placeholder"
+          [attr.aria-label]="x.label"
+          [value]="extraText()"
+          (input)="extraText.set($any($event.target).value)"
+        />
+      </label>
+    }
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="!inputText().trim()">Run</button>
+      <button type="button" class="btn" (click)="store.randomize()">Random</button>
+      <button type="button" class="btn btn-ghost" (click)="store.resetDefaults()">Example</button>
+    </div>
+    @if (store.error()) {
+      <p class="msg err vs-removed w-full" role="alert">{{ store.error() }}</p>
+    } @else if (store.notice()) {
+      <p class="msg w-full">{{ store.notice() }}</p>
+    }
+  </form>
+</visualizer-template>

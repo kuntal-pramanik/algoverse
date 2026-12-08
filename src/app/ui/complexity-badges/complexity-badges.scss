@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+.badge {
+  --c: #a4acd0;
+
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  font-size: 0.72rem;
+}
+
+.lbl {
+  padding: 0.2rem 0.5rem;
+  color: var(--text-muted);
+  background: var(--surface-hover);
+}
+
+.val {
+  padding: 0.2rem 0.55rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+}
+
+.t-great {
+  --c: #34d399;
+}
+
+.t-good {
+  --c: #22d3ee;
+}
+
+.t-ok {
+  --c: #a78bfa;
+}
+
+.t-meh {
+  --c: #fbbf24;
+}
+
+.t-bad {
+  --c: #fb7185;
+}
+
+:host-context(.light) {
+  .t-great {
+    --c: #059669;
+  }
+
+  .t-good {
+    --c: #0284c7;
+  }
+
+  .t-ok {
+    --c: #6d28d9;
+  }
+
+  .t-meh {
+    --c: #b45309;
+  }
+
+  .t-bad {
+    --c: #be123c;
+  }
+}
