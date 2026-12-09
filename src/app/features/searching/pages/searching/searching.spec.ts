@@ -24,4 +24,15 @@ describe('SearchingPage', () => {
     radios[3].click();
     expect(nav).toHaveBeenCalledWith(['/searching', 'interpolation']);
   });
+
+  it('loads the outlier counterexample for interpolation search', async () => {
+    const fixture = TestBed.createComponent(SearchingPage);
+    fixture.componentRef.setInput('algo', 'interpolation');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('counterexample-card button')!.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('array-cells .cell').length).toBe(16);
+    expect(el.querySelector('.target b')?.textContent).toBe('15');
+  });
 });

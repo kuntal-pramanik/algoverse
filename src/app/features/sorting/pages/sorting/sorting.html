@@ -42,4 +42,13 @@
     (shuffle)="store.shuffle()"
     (run)="store.run()"
   />
+  @if (counter(); as c) {
+    <counterexample-card
+      controls
+      class="mt-4"
+      [title]="c.title"
+      [why]="c.why"
+      (loadInput)="loadCounter(c)"
+    />
+  }
 </visualizer-template>

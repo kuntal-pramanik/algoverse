@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { LayoutPrefs } from '../../core/services/layout-prefs';
 import { StepPlayer } from '../../shared/player/step-player';
 import { VisualizerTemplate } from './visualizer-template';
 
@@ -41,5 +42,68 @@ describe('VisualizerTemplate', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.player.index()).toBe(1);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('second note');
+  });
+
+  it('asks a question at a branch in predict mode and moves on after an answer', async () => {
+    const fixture = TestBed.createComponent(Host);
+    const player = fixture.componentInstance.player;
+    player.load(
+      Array.from({ length: 10 }, (_, i) => ({ state: i, note: `note ${i}`, line: i % 3 })),
+    );
+    TestBed.inject(LayoutPrefs).setPredictMode(true);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('predict-card')).toBeNull();
+    player.next(); // index 1 is the first checkpoint
+    await fixture.whenStable();
+    expect(el.querySelector('predict-card')).toBeTruthy();
+    player.next(); // gated until answered
+    expect(player.index()).toBe(1);
+    const options = [...el.querySelectorAll<HTMLButtonElement>('predict-card .opt')];
+    expect(options.map((o) => o.textContent)).toEqual(
+      expect.arrayContaining([expect.stringContaining('note 2')]),
+    );
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }));
+    await fixture.whenStable();
+    expect(el.querySelector('predict-card .verdict')).toBeTruthy();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    expect(player.index()).toBe(2);
+    expect(el.querySelector('predict-card')).toBeNull();
+    TestBed.inject(LayoutPrefs).setPredictMode(false);
+  });
+
+  it('toggles predict mode from the header', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const toggle = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '.predict-toggle',
+    )!;
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(TestBed.inject(LayoutPrefs).predictMode()).toBe(true);
+    toggle.click();
+    expect(TestBed.inject(LayoutPrefs).predictMode()).toBe(false);
+  });
+
+  it('shows the call stack panel only for frames that carry calls', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('call-tree')).toBeNull();
+    fixture.componentInstance.player.load([
+      {
+        state: 1,
+        note: 'recursive',
+        calls: {
+          nodes: [{ id: 0, label: 'f(1)', short: '1', parent: null, depth: 0 }],
+          size: 1,
+          stack: [0],
+        },
+      },
+    ]);
+    await fixture.whenStable();
+    expect(el.querySelector('call-tree')?.textContent).toContain('f(1)');
   });
 });

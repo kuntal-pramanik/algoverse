@@ -1,0 +1,60 @@
+<h3 class="panel-title mb-2">
+  Call stack <span class="depth">depth {{ calls().stack.length }}</span>
+</h3>
+<ol class="stack" aria-label="Call stack, running call first">
+  @for (c of stack(); track c.node.id) {
+    <li [class.running]="c.running">
+      <span class="font-mono">{{ c.node.label }}</span>
+      @if (c.running) {
+        <span class="tag">running</span>
+      } @else {
+        <span class="tag dim">waiting</span>
+      }
+    </li>
+  } @empty {
+    <li class="empty">No calls running</li>
+  }
+</ol>
+
+<h3 class="panel-title mt-4 mb-2">
+  Recursion tree <span class="depth">{{ calls().size }} calls so far</span>
+</h3>
+@if (tree(); as t) {
+  <div #scroller class="scroller">
+    <svg
+      [attr.width]="t.width"
+      [attr.height]="t.height"
+      [attr.viewBox]="'0 0 ' + t.width + ' ' + t.height"
+      role="img"
+      aria-label="Recursion tree of the calls made so far"
+    >
+      @for (e of t.edges; track e.id) {
+        <line
+          class="edge"
+          [class.live]="e.live"
+          [attr.x1]="e.from.x"
+          [attr.y1]="e.from.y"
+          [attr.x2]="e.to.x"
+          [attr.y2]="e.to.y"
+        />
+      }
+      @for (n of t.placed; track n.id) {
+        <g [class]="'node ' + n.cls" [attr.transform]="'translate(' + n.x + ' ' + n.y + ')'">
+          <title>{{ n.title }}</title>
+          <rect x="-22" y="-11" width="44" height="22" rx="6" />
+          <text text-anchor="middle" dy="3.5">{{ n.short }}</text>
+        </g>
+      }
+    </svg>
+  </div>
+  <p class="key">
+    <span class="sw vs-active"></span>running <span class="sw vs-frontier"></span>waiting
+    <span class="sw vs-visited"></span>returned · hover a call for its result
+  </p>
+} @else if (tooBig()) {
+  <p class="empty">
+    {{ calls().size }} calls – too many to draw. The stack above shows the current path.
+  </p>
+} @else {
+  <p class="empty">No calls yet.</p>
+}

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DOCUMENT,
+  DestroyRef,
   ElementRef,
   afterNextRender,
   computed,
@@ -9,6 +10,7 @@ import {
   inject,
   input,
   linkedSignal,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -16,15 +18,19 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CatalogService } from '../../core/services/catalog';
+import { LayoutPrefs } from '../../core/services/layout-prefs';
 import { ProgressService } from '../../core/services/progress';
 import { SnackbarService } from '../../core/services/snackbar';
 import { TopicDto } from '../../data/models/topic';
+import { buildQuestion, predictCheckpoints } from '../../shared/player/predict';
 import { FramePlayer } from '../../shared/player/step-player';
 import { LegendItem } from '../../shared/visual/visual-state';
-import { CodePanel } from '../../ui/code-panel/code-panel';
+import { CallTree } from '../../ui/call-tree/call-tree';
+import { CodePanel, CodeTab } from '../../ui/code-panel/code-panel';
 import { ComplexityBadges } from '../../ui/complexity-badges/complexity-badges';
 import { Legend } from '../../ui/legend/legend';
 import { LessonCard } from '../../ui/lesson-card/lesson-card';
+import { PredictCard } from '../../ui/predict-card/predict-card';
 import { PlayerControls } from '../../ui/player-controls/player-controls';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 import { VarsPanel } from '../../ui/vars-panel/vars-panel';
@@ -37,18 +43,22 @@ import { VarsPanel } from '../../ui/vars-panel/vars-panel';
  *  - side column with pseudocode, live variables and `[aside]` slot,
  *  - beginner lesson (open on first visit), previous / next topic links,
  *  - copy-link / copy-pseudocode actions and a toast when an animation finishes.
- * Keyboard: Space play/pause, ←/→ step, Home/End jump.
+ *  - optional "Predict the next step" mode: at branch points playback pauses and a question
+ *    card asks which narration comes next (gated through `FramePlayer.setGate`).
+ * Keyboard: Space play/pause, ←/→ step, Home/End jump; in a question 1-3 answer, Enter continues.
  */
 @Component({
   selector: 'visualizer-template',
   imports: [
     RouterLink,
+    CallTree,
     CodePanel,
     VarsPanel,
     PlayerControls,
     ComplexityBadges,
     Legend,
     LessonCard,
+    PredictCard,
     Tooltip,
   ],
   templateUrl: './visualizer-template.html',
@@ -65,6 +75,7 @@ export class VisualizerTemplate {
   private readonly progress = inject(ProgressService);
   private readonly snackbar = inject(SnackbarService);
   private readonly doc = inject(DOCUMENT);
+  private readonly prefs = inject(LayoutPrefs);
 
   readonly player = input.required<FramePlayer>();
   readonly code = input<readonly string[]>([]);
@@ -76,6 +87,8 @@ export class VisualizerTemplate {
   readonly canvasMinHeight = input(340);
   /** Start playing once when the page first renders (if still on step 1). */
   readonly autoplay = input(true);
+  /** Offer "Predict the next step" mode (off for pages whose narration is not a single run). */
+  readonly predictable = input(true);
 
   private readonly noteEl = viewChild<ElementRef<HTMLElement>>('note');
 
@@ -109,6 +122,31 @@ export class VisualizerTemplate {
     computation: (id) => !id || !untracked(() => this.progress.isVisited(id)),
   });
   protected readonly frame = computed(() => this.player().current());
+  /** Real-code tabs for this topic (Python, JavaScript, Java, C++), when available. */
+  protected readonly codeTabs = computed<CodeTab[]>(() => {
+    const t = this.topic();
+    return t
+      ? this.catalog.code(t.id).map((s) => ({ id: s.lang, label: s.label, lines: s.lines }))
+      : [];
+  });
+  protected readonly codeTab = this.prefs.codeTab;
+
+  // predict the next step
+  protected readonly predictOn = computed(() => this.predictable() && this.prefs.predictMode());
+  private readonly answered = signal<ReadonlySet<number>>(new Set());
+  protected readonly chosen = signal<number | undefined>(undefined);
+  /** Playback was running when a question stopped it - resume after "Continue". */
+  private resumeAfter = false;
+  private readonly checkpoints = computed(
+    () => new Set(predictCheckpoints(this.player().frames())),
+  );
+  protected readonly question = computed(() => {
+    if (!this.predictOn()) return undefined;
+    const p = this.player();
+    const i = p.index();
+    if (!this.checkpoints().has(i) || this.answered().has(i)) return undefined;
+    return buildQuestion(p.frames(), i);
+  });
   protected readonly progressPct = computed(() => {
     const p = this.player();
     return p.total() > 1 ? (p.index() / (p.total() - 1)) * 100 : 0;
@@ -119,6 +157,27 @@ export class VisualizerTemplate {
   });
 
   constructor() {
+    // a new run (new input, algorithm...) starts with fresh questions
+    effect(() => {
+      this.player().frames();
+      untracked(() => {
+        this.answered.set(new Set());
+        this.chosen.set(undefined);
+      });
+    });
+    effect(() => {
+      const p = this.player();
+      if (!this.predictOn()) {
+        p.setGate(null);
+        return;
+      }
+      p.setGate((i) => {
+        const block = this.checkpoints().has(i) && !this.answered().has(i);
+        if (block && p.playing()) this.resumeAfter = true;
+        return block;
+      });
+    });
+    inject(DestroyRef).onDestroy(() => this.player().setGate(null));
     afterNextRender(() => {
       const p = this.player();
       if (this.autoplay() && !p.playing() && p.index() === 0 && p.total() > 1) p.toggle();
@@ -155,12 +214,45 @@ export class VisualizerTemplate {
     });
   }
 
+  protected togglePredict(): void {
+    const on = !this.prefs.predictMode();
+    this.prefs.setPredictMode(on);
+    this.snackbar.show(
+      on
+        ? 'Predict mode on: the animation will stop at key moments and ask what happens next'
+        : 'Predict mode off',
+      { duration: 3200 },
+    );
+  }
+
+  protected choose(option: number): void {
+    if (this.chosen() === undefined) this.chosen.set(option);
+  }
+
+  /** Marks the question answered and moves on (resuming playback if it was running). */
+  protected proceed(): void {
+    const q = this.question();
+    if (!q) return;
+    this.answered.update((s) => new Set(s).add(q.at));
+    this.chosen.set(undefined);
+    const p = this.player();
+    p.next();
+    if (this.resumeAfter) {
+      this.resumeAfter = false;
+      p.toggle();
+    }
+  }
+
   protected copyLink(): void {
     this.copyText(this.doc.location?.href ?? '', 'Link to this visualizer copied');
   }
 
   protected copyCode(text: string): void {
-    this.copyText(text, 'Pseudocode copied to clipboard');
+    this.copyText(text, 'Code copied to clipboard');
+  }
+
+  protected setCodeTab(tab: string): void {
+    this.prefs.setCodeTab(tab);
   }
 
   private copyText(text: string, success: string): void {
@@ -180,6 +272,20 @@ export class VisualizerTemplate {
     const tag = target?.tagName ?? '';
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || target?.isContentEditable) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const q = this.question();
+    if (q) {
+      const n = Number(event.key);
+      if (Number.isInteger(n) && n >= 1 && n <= q.options.length) {
+        event.preventDefault();
+        this.choose(n - 1);
+        return;
+      }
+      if (event.key === 'Enter' && this.chosen() !== undefined) {
+        event.preventDefault();
+        this.proceed();
+        return;
+      }
+    }
     const p = this.player();
     switch (event.key) {
       case ' ':

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog';
+import { CounterexampleDto } from '../../../../data/models/counterexample';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import {
@@ -9,6 +10,7 @@ import {
   GraphNodeDatum,
   NodeId,
 } from '../../../../ui/graph-canvas/graph-canvas';
+import { CounterexampleCard } from '../../../../ui/counterexample-card/counterexample-card';
 import { MatrixGrid } from '../../../../ui/matrix-grid/matrix-grid';
 import {
   SegmentOption,
@@ -41,6 +43,7 @@ const SHORT: Record<GraphAlgorithmId, string> = {
 @Component({
   selector: 'graph-algorithms-page',
   imports: [
+    CounterexampleCard,
     VisualizerTemplate,
     GraphCanvas,
     SegmentedControl,
@@ -58,6 +61,15 @@ export class GraphAlgorithmsPage {
   private readonly router = inject(Router);
   private readonly catalog = inject(CatalogService);
   protected readonly store = inject(GraphStore);
+
+  /** "Watch it fail" input for the current algorithm, if any (e.g. Dijkstra + negative edge). */
+  protected readonly counter = computed(() =>
+    this.catalog.counterexample(this.catalog.byRoute('graphs/' + this.store.algorithm())?.id ?? ''),
+  );
+
+  protected loadCounter(c: CounterexampleDto): void {
+    if (c.text !== undefined) this.store.loadCounterexample(c.text);
+  }
 
   /** Route param `:algo`. */
   readonly algo = input<string>('bfs');

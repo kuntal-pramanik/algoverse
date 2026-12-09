@@ -53,4 +53,17 @@ describe('GraphAlgorithmsPage', () => {
     expect(el.textContent).toContain('0/16');
     expect(el.textContent).toContain('Sink');
   });
+
+  it('shows the negative-edge counterexample for Dijkstra only', async () => {
+    const fixture = TestBed.createComponent(GraphAlgorithmsPage);
+    fixture.componentRef.setInput('algo', 'dijkstra');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('counterexample-card button')!.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('graph-canvas g.node').length).toBe(4);
+    fixture.componentRef.setInput('algo', 'bfs');
+    await fixture.whenStable();
+    expect(el.querySelector('counterexample-card')).toBeNull();
+  });
 });

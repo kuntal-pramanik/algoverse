@@ -108,4 +108,13 @@
   </div>
 
   <graph-aside aside [view]="store.view()" />
+  @if (counter(); as c) {
+    <counterexample-card
+      controls
+      class="mt-4"
+      [title]="c.title"
+      [why]="c.why"
+      (loadInput)="loadCounter(c)"
+    />
+  }
 </visualizer-template>

@@ -1,0 +1,87 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [legend]="legend"
+  [canvasMinHeight]="360"
+  [predictable]="false"
+>
+  <div toolbar class="flex flex-wrap items-end gap-3">
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Lane A</span>
+      <dropdown
+        label="Algorithm in lane A"
+        [options]="algorithms"
+        [value]="store.left()"
+        (valueChange)="onLane('left', $event)"
+      />
+    </label>
+    <span class="vs" aria-hidden="true">vs</span>
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Lane B</span>
+      <dropdown
+        label="Algorithm in lane B"
+        [options]="algorithms"
+        [value]="store.right()"
+        (valueChange)="onLane('right', $event)"
+      />
+    </label>
+  </div>
+
+  @if (view) {
+    <div class="lanes">
+      @for (lane of view.lanes; track $index) {
+        <section
+          class="lane"
+          [class.done]="lane.done"
+          [class.winner]="view.winner === lane.id"
+          [attr.aria-label]="'Lane ' + ($index === 0 ? 'A' : 'B') + ': ' + lane.name"
+        >
+          <header class="lane-head">
+            <span class="lane-tag">{{ $index === 0 ? 'A' : 'B' }}</span>
+            <h3>{{ lane.name }}</h3>
+            @if (lane.done) {
+              <span class="badge" [class.win]="view.winner === lane.id || view.winner === 'tie'">
+                {{
+                  view.winner === 'tie' ? 'Tie' : view.winner === lane.id ? 'Winner' : 'Finished'
+                }}
+                · {{ lane.steps }} steps
+              </span>
+            }
+          </header>
+          <div class="counters">
+            <span class="chip"
+              >step <b class="font-mono">{{ lane.step }}</b></span
+            >
+            <span class="chip"
+              >comparisons <b class="font-mono">{{ lane.sort.comparisons }}</b></span
+            >
+            <span class="chip"
+              >writes <b class="font-mono">{{ lane.sort.writes }}</b></span
+            >
+          </div>
+          <bar-chart
+            [bars]="lane.sort.bars"
+            [max]="store.max()"
+            [height]="170"
+            [showValues]="lane.sort.bars.length <= 20"
+            [showIndex]="false"
+          />
+          <p class="lane-note">{{ lane.note }}</p>
+        </section>
+      }
+    </div>
+  }
+
+  <sort-input
+    controls
+    [size]="store.size()"
+    [preset]="store.preset()"
+    [min]="minSize"
+    [max]="maxSize"
+    (sizeChange)="store.setSize($event)"
+    (presetChange)="store.setPreset($event)"
+    (custom)="store.setCustom($event)"
+    (shuffle)="store.shuffle()"
+    (run)="store.run()"
+  />
+</visualizer-template>

@@ -1,0 +1,52 @@
+<div class="card" role="group" aria-labelledby="predict-title">
+  <div class="head">
+    <svg
+      viewBox="0 0 24 24"
+      class="ico"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17h.01" />
+    </svg>
+    <h3 id="predict-title">Predict the next step</h3>
+    <span class="hint">Press 1–{{ options().length }} to answer</span>
+  </div>
+
+  <ol class="opts">
+    @for (o of options(); track $index) {
+      <li>
+        <button
+          type="button"
+          class="opt"
+          [class.is-answer]="revealed() && $index === answer()"
+          [class.is-wrong]="revealed() && $index === chosen() && $index !== answer()"
+          [class.is-dim]="revealed() && $index !== answer() && $index !== chosen()"
+          [disabled]="revealed()"
+          [attr.aria-label]="'Option ' + ($index + 1) + ': ' + o"
+          (click)="choose.emit($index)"
+        >
+          <span class="key" aria-hidden="true">{{ $index + 1 }}</span>
+          <span class="text">{{ o }}</span>
+        </button>
+      </li>
+    }
+  </ol>
+
+  @if (revealed()) {
+    <div class="foot" aria-live="polite">
+      <p class="verdict" [class.ok]="correct()">
+        {{
+          correct()
+            ? 'Correct – that is exactly what happens next.'
+            : 'Not quite – the green option is what happens next.'
+        }}
+      </p>
+      <button type="button" class="btn btn-primary" (click)="proceed.emit()">
+        Continue <kbd class="ml-1">Enter</kbd>
+      </button>
+    </div>
+  }
+</div>

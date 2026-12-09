@@ -1,9 +1,20 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
+import { CatalogService } from '../../../../core/services/catalog';
+import { CounterexampleDto } from '../../../../data/models/counterexample';
 import { parseNumberList } from '../../../../shared/random/seeded-random';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
+import { CounterexampleCard } from '../../../../ui/counterexample-card/counterexample-card';
 import {
   SegmentOption,
   SegmentedControl,
@@ -19,7 +30,7 @@ import { MAX_SEARCH_SIZE, MIN_SEARCH_SIZE, SearchingStore } from '../../state/se
 
 @Component({
   selector: 'searching-page',
-  imports: [VisualizerTemplate, ArrayCells, SegmentedControl, Select],
+  imports: [VisualizerTemplate, ArrayCells, SegmentedControl, Select, CounterexampleCard],
   providers: [SearchingStore],
   templateUrl: './searching.html',
   styleUrl: './searching.scss',
@@ -27,6 +38,7 @@ import { MAX_SEARCH_SIZE, MIN_SEARCH_SIZE, SearchingStore } from '../../state/se
 })
 export class SearchingPage {
   private readonly router = inject(Router);
+  private readonly catalog = inject(CatalogService);
   protected readonly store = inject(SearchingStore);
 
   /** Route param `:algo`. */
@@ -59,6 +71,21 @@ export class SearchingPage {
       const id = this.algo() as SearchAlgorithmId;
       if (SEARCH_ALGORITHMS.includes(id)) this.store.selectAlgorithm(id);
     });
+  }
+
+  /** "Watch it fail" input for the current algorithm, if any. */
+  protected readonly counter = computed(() => {
+    const topic = this.catalog.byRoute('searching/' + this.store.algorithm());
+    return topic ? this.catalog.counterexample(topic.id) : undefined;
+  });
+
+  protected loadCounter(c: CounterexampleDto): void {
+    if (!c.values) return;
+    this.error.set('');
+    this.message.set('');
+    this.listText.set('');
+    this.store.setCustom(c.values);
+    if (c.target !== undefined) this.store.setTarget(c.target);
   }
 
   protected choose(id: SearchAlgorithmId): void {

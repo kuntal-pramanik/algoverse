@@ -19,6 +19,30 @@
       @if (topic(); as t) {
         <complexity-badges [items]="t.complexity" />
       }
+      @if (predictable()) {
+        <button
+          type="button"
+          class="btn btn-ghost predict-toggle"
+          [class.on]="predictOn()"
+          [attr.aria-pressed]="predictOn()"
+          tooltip="Pause at key moments and guess what happens next"
+          tooltipPlacement="bottom"
+          (click)="togglePredict()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17h.01" />
+          </svg>
+          Predict
+        </button>
+      }
       <button
         type="button"
         class="btn btn-ghost btn-icon"
@@ -62,6 +86,15 @@
           ><span [style.width.%]="progressPct()"></span
         ></span>
       </div>
+      @if (question(); as q) {
+        <predict-card
+          [options]="q.options"
+          [answer]="q.answer"
+          [chosen]="chosen()"
+          (choose)="choose($event)"
+          (proceed)="proceed()"
+        />
+      }
       <div class="canvas grid-bg" [style.min-height.px]="canvasMinHeight()">
         <ng-content />
       </div>
@@ -84,7 +117,19 @@
   <aside class="flex min-w-0 flex-col gap-4">
     @if (code().length) {
       <div class="panel p-4">
-        <code-panel [lines]="code()" [active]="frame()?.line" (copyCode)="copyCode($event)" />
+        <code-panel
+          [lines]="code()"
+          [active]="frame()?.line"
+          [tabs]="codeTabs()"
+          [tab]="codeTab()"
+          (tabChange)="setCodeTab($event)"
+          (copyCode)="copyCode($event)"
+        />
+      </div>
+    }
+    @if (frame()?.calls; as calls) {
+      <div class="panel p-4">
+        <call-tree [calls]="calls" />
       </div>
     }
     <div class="panel p-4">
@@ -100,6 +145,10 @@
         <li><kbd>End</kbd> last step</li>
         <li><kbd>Ctrl</kbd> + <kbd>K</kbd> search</li>
         <li><kbd>Ctrl</kbd> + <kbd>B</kbd> sidebar</li>
+        @if (predictOn()) {
+          <li><kbd>1</kbd>-<kbd>3</kbd> answer</li>
+          <li><kbd>Enter</kbd> continue</li>
+        }
       </ul>
     </div>
   </aside>

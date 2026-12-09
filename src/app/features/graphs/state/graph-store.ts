@@ -4,6 +4,7 @@ import { StepPlayer } from '../../../shared/player/step-player';
 import { DEFAULT_PRESET, GraphAlgorithmId, GraphState, NEEDS_START } from '../models/graph';
 import { GraphEngine } from '../services/graph-engine';
 import { CUSTOM_PRESET_ID, GraphParser, incompatibility } from '../services/graph-parser';
+import { checkDijkstra, describeCheck } from '../services/negative-check';
 
 /** Algorithms that can highlight a route to a target vertex. */
 export const SUPPORTS_TARGET: readonly GraphAlgorithmId[] = [
@@ -40,6 +41,8 @@ export class GraphStore {
   private readonly _target = signal<string | null>(null);
   private readonly _clickMode = signal<ClickMode>('start');
   private readonly _error = signal('');
+  /** "Watch it fail": run Dijkstra on a negative-weight graph on purpose. */
+  private readonly _failDemo = signal(false);
 
   readonly algorithm = this._algorithm.asReadonly();
   readonly presetId = this._presetId.asReadonly();
@@ -48,6 +51,7 @@ export class GraphStore {
   readonly clickMode = this._clickMode.asReadonly();
   readonly error = this._error.asReadonly();
   readonly custom = this._custom.asReadonly();
+  readonly failDemo = this._failDemo.asReadonly();
 
   readonly info = computed(() => this.engine.info(this._algorithm()));
   readonly needsStart = computed(() => NEEDS_START.includes(this._algorithm()));
@@ -58,7 +62,8 @@ export class GraphStore {
     const algo = this._algorithm();
     const list = GRAPH_PRESETS.filter((p) => p.algorithms.includes(algo));
     const custom = this._custom();
-    return custom && !incompatibility(algo, custom) ? [custom, ...list] : list;
+    const allowed = custom && (!incompatibility(algo, custom) || this._failDemo());
+    return allowed ? [custom, ...list] : list;
   });
 
   readonly preset = computed<GraphPreset>(() => {
@@ -81,6 +86,7 @@ export class GraphStore {
     if (id === this._algorithm()) return;
     this._algorithm.set(id);
     this._error.set('');
+    this.endFailDemo();
     const current = this.preset();
     const ok = current.algorithms.includes(id) && !incompatibility(id, current);
     if (!ok) this.usePreset(DEFAULT_PRESET[id]);
@@ -93,6 +99,7 @@ export class GraphStore {
 
   selectPreset(id: string): void {
     this._error.set('');
+    this.endFailDemo();
     this.usePreset(id);
     this.rebuild(true);
   }
@@ -123,6 +130,7 @@ export class GraphStore {
 
   /** Parses the user's edge list; returns true when the graph was accepted. */
   applyCustom(text: string): boolean {
+    this.endFailDemo();
     const result = this.parser.parse(text);
     if (!result.ok) {
       this._error.set(result.error);
@@ -142,6 +150,35 @@ export class GraphStore {
 
   run(): void {
     this.rebuild(true);
+  }
+
+  /**
+   * Loads a graph the current algorithm cannot handle correctly (e.g. Dijkstra with a negative
+   * edge) and runs it anyway; the last step then compares the result with the true answer.
+   */
+  loadCounterexample(text: string): boolean {
+    const result = this.parser.parse(text);
+    if (!result.ok) {
+      this._error.set(result.error);
+      return false;
+    }
+    this._error.set('');
+    this._failDemo.set(true);
+    this._custom.set(result.preset);
+    this.usePreset(CUSTOM_PRESET_ID);
+    this.rebuild(true);
+    return true;
+  }
+
+  private endFailDemo(): void {
+    if (!this._failDemo()) return;
+    this._failDemo.set(false);
+    const custom = this._custom();
+    // a graph that was only allowed for the demo is dropped
+    if (custom && incompatibility(this._algorithm(), custom)) {
+      this._custom.set(null);
+      if (this._presetId() === CUSTOM_PRESET_ID) this.usePreset(DEFAULT_PRESET[this._algorithm()]);
+    }
   }
 
   private usePreset(id: string): void {
@@ -164,6 +201,27 @@ export class GraphStore {
       this._start(),
       this.supportsTarget() ? this._target() : null,
     );
+    if (this._failDemo() && this._algorithm() === 'dijkstra' && frames.length) {
+      const check = checkDijkstra(this.preset(), this._start());
+      const last = frames[frames.length - 1];
+      const nodes = { ...last.state.nodes };
+      check.wrong.forEach((v) => (nodes[v] = 'removed'));
+      frames.push({
+        state: {
+          ...last.state,
+          nodes,
+          result: `Wrong: ${check.wrong.map((v) => `${v} should be ${check.truth.get(v)}`).join(', ') || 'none'}`,
+        },
+        note: describeCheck(check),
+        line: -1,
+        vars: Object.fromEntries(
+          [...check.truth].map(([v, d]) => [
+            `${v}: Dijkstra / true`,
+            `${check.dijkstra.get(v)} / ${d}`,
+          ]),
+        ),
+      });
+    }
     this.player.load(frames, autoplay);
   }
 }

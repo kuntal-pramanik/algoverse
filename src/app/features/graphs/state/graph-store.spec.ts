@@ -72,4 +72,19 @@ describe('GraphStore', () => {
     store.selectAlgorithm('scc');
     expect(store.preset().directed).toBe(true);
   });
+
+  it('runs Dijkstra on a negative edge on purpose and reveals the wrong distances', () => {
+    store.selectAlgorithm('dijkstra');
+    expect(store.applyCustom('S>A 1, S>B 4, B>A -4, A>C 1')).toBe(false);
+    expect(store.loadCounterexample('S>A 1, S>B 4, B>A -4, A>C 1')).toBe(true);
+    expect(store.failDemo()).toBe(true);
+    expect(store.presets()[0].id).toBe('custom');
+    store.player.last();
+    expect(store.player.current()!.note).toContain('A is 0, not 1');
+    expect(store.view().nodes['A']).toBe('removed');
+    store.selectAlgorithm('bfs');
+    expect(store.failDemo()).toBe(false);
+    store.selectAlgorithm('dijkstra');
+    expect(store.preset().id).not.toBe('custom');
+  });
 });

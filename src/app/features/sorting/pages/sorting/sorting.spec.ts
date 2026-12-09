@@ -24,4 +24,20 @@ describe('SortingPage', () => {
     radios[2].click();
     expect(nav).toHaveBeenCalledWith(['/sorting', 'insertion']);
   });
+
+  it('offers the sorted-input counterexample for quick sort and loads it', async () => {
+    const fixture = TestBed.createComponent(SortingPage);
+    fixture.componentRef.setInput('algo', 'quick');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const card = el.querySelector('counterexample-card');
+    expect(card?.textContent).toContain('Already-sorted input');
+    card!.querySelector<HTMLButtonElement>('button')!.click();
+    await fixture.whenStable();
+    const values = [...el.querySelectorAll('bar-chart .slot')].length;
+    expect(values).toBe(14);
+    fixture.componentRef.setInput('algo', 'bubble');
+    await fixture.whenStable();
+    expect(el.querySelector('counterexample-card')).toBeNull();
+  });
 });
