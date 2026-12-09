@@ -1,4 +1,6 @@
-<header class="mb-5 animate-fade-in">
+<!-- relative z-20: the fade-in animation makes the header a stacking context; keep it (and any
+     toolbar dropdown opened from it) above the lesson card and panels that follow -->
+<header class="relative z-20 mb-5 animate-fade-in">
   <nav class="mb-2 flex items-center gap-2 text-xs text-dim" aria-label="Breadcrumb">
     <a routerLink="/" class="hover:text-(--text)">Home</a>
     @if (category(); as c) {
