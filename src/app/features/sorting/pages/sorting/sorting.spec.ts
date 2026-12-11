@@ -40,4 +40,15 @@ describe('SortingPage', () => {
     await fixture.whenStable();
     expect(el.querySelector('counterexample-card')).toBeNull();
   });
+
+  it('opens the numbers of a shared link', async () => {
+    const fixture = TestBed.createComponent(SortingPage);
+    fixture.componentRef.setInput('algo', 'bubble');
+    fixture.componentRef.setInput('values', '30,10,20');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('bar-chart .slot').length).toBe(3);
+    expect(el.querySelector('.predict-toggle')).toBeTruthy();
+    expect(el.textContent).toContain('Sound');
+  });
 });

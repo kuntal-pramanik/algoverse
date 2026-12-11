@@ -21,6 +21,36 @@
       @if (topic(); as t) {
         <complexity-badges [items]="t.complexity" />
       }
+      @if (tone()) {
+        <button
+          type="button"
+          class="btn btn-ghost predict-toggle"
+          [class.on]="soundOn()"
+          [attr.aria-pressed]="soundOn()"
+          tooltip="Play a tone for every comparison and swap"
+          tooltipPlacement="bottom"
+          (click)="toggleSound()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+            @if (soundOn()) {
+              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+            } @else {
+              <path d="m16 9.5 5 5m0-5-5 5" />
+            }
+          </svg>
+          Sound
+        </button>
+      }
       @if (predictable()) {
         <button
           type="button"
@@ -48,8 +78,8 @@
       <button
         type="button"
         class="btn btn-ghost btn-icon"
-        aria-label="Copy link"
-        tooltip="Copy link to this visualizer"
+        aria-label="Copy link to this step"
+        tooltip="Copy a link to this exact run and step"
         tooltipPlacement="bottom"
         (click)="copyLink()"
       >

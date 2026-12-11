@@ -128,8 +128,14 @@ export class GraphStore {
     else if (this.needsStart()) this.setStart(id);
   }
 
-  /** Parses the user's edge list; returns true when the graph was accepted. */
-  applyCustom(text: string): boolean {
+  /**
+   * Parses the user's edge list; returns true when the graph was accepted. `positions` (from the
+   * graph drawing board) keeps the vertices where the user placed them instead of a circle.
+   */
+  applyCustom(
+    text: string,
+    positions?: Readonly<Record<string, { readonly x: number; readonly y: number }>>,
+  ): boolean {
     this.endFailDemo();
     const result = this.parser.parse(text);
     if (!result.ok) {
@@ -142,7 +148,14 @@ export class GraphStore {
       return false;
     }
     this._error.set('');
-    this._custom.set(result.preset);
+    const preset = positions
+      ? {
+          ...result.preset,
+          name: 'Your drawing',
+          nodes: result.preset.nodes.map((n) => ({ ...n, ...(positions[n.id] ?? {}) })),
+        }
+      : result.preset;
+    this._custom.set(preset);
     this.usePreset(CUSTOM_PRESET_ID);
     this.rebuild(true);
     return true;

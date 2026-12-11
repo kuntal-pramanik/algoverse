@@ -6,6 +6,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog';
@@ -43,6 +44,15 @@ export class SearchingPage {
 
   /** Route param `:algo`. */
   readonly algo = input<string>('linear');
+  /** Query params `?values=…&target=…` from a shared link. */
+  readonly values = input<string | undefined>(undefined);
+  readonly target = input<string | undefined>(undefined);
+
+  /** Query params that recreate this run (used by "Copy link"). */
+  protected readonly share = computed(() => ({
+    values: this.store.input().join(','),
+    target: this.store.target(),
+  }));
 
   protected readonly minSize = MIN_SEARCH_SIZE;
   protected readonly maxSize = MAX_SEARCH_SIZE;
@@ -70,6 +80,18 @@ export class SearchingPage {
     effect(() => {
       const id = this.algo() as SearchAlgorithmId;
       if (SEARCH_ALGORITHMS.includes(id)) this.store.selectAlgorithm(id);
+    });
+    // a shared link carries its numbers and target in the address
+    effect(() => {
+      const text = this.values();
+      const target = Number(this.target());
+      untracked(() => {
+        if (text) {
+          const nums = parseNumberList(text, MAX_SEARCH_SIZE);
+          if (nums.length >= 2) this.store.setCustom(nums);
+        }
+        if (this.target() && Number.isInteger(target)) this.store.setTarget(target);
+      });
     });
   }
 

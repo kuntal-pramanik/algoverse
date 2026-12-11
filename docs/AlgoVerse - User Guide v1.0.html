@@ -373,7 +373,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <p class="lede">AlgoVerse turns data structures and algorithms into step-by-step animations. Every step is explained in plain language, so you can see <em>what</em> happens and <em>why</em> &mdash; at your own pace.</p>
   <p>An <strong>algorithm</strong> is simply a recipe for solving a problem (like sorting a list or finding the shortest route). A <strong>data structure</strong> is a way of organising data so a recipe can work quickly (like a stack of plates or a family tree). Books describe them with words and code; AlgoVerse lets you <em>watch</em> them run, pause on any step and try them with your own data.</p>
   <div class="stats">
-    <div class="stat"><b>106</b><span>Topics to explore</span></div>
+    <div class="stat"><b>107</b><span>Topics to explore</span></div>
     <div class="stat"><b>14</b><span>Categories</span></div>
     <div class="stat"><b>0</b><span>Sign-ups needed</span></div>
     <div class="stat"><b>2</b><span>Themes · dark &amp; light</span></div>
@@ -406,8 +406,8 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <li><strong>Try your own numbers.</strong> Type <code>5, 1, 4, 2, 8</code> in <em>Custom values</em> and press <em>Apply</em>.</li>
     <li><strong>Compare.</strong> Click <em>Insertion</em> in the algorithm bar above the animation &mdash; same numbers, different strategy. Which needs fewer steps?</li>
   </ol>
-  <p>Ready for more? The <em>Learning tools</em> tab explains Predict mode, real code in four languages, the call stack, "Watch it fail" inputs, the Sorting Race and the Complexity Lab.</p>
-  <div class="note good"><strong>That's it.</strong> Every one of the 106 topics works exactly the same way.</div>
+  <p>Ready for more? The <em>Learning tools</em> tab explains Predict mode, real code in four languages, the call stack, "Watch it fail" inputs, the Sorting Race, the Complexity Lab, writing your own sort, drawing graphs, sound and sharing links.</p>
+  <div class="note good"><strong>That's it.</strong> Every one of the 107 topics works exactly the same way.</div>
 
   <h2 id="w-who">Who is it for?</h2>
   <div class="tscroll"><table>
@@ -598,7 +598,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <!-- ═════════════════════════ 04 LEARNING TOOLS ═════════════════════════ -->
 <section class="pane" id="pane-tools" role="tabpanel" data-label="Learning tools" hidden>
   <div class="panehead"><p class="pane-k"><span>Part 04</span> Learning tools</p><p class="pane-blurb">Extra ways to test yourself, read real code, see recursion and measure speed.</p></div>
-  <nav class="subnav"><a href="#l-predict">1. Predict mode</a><a href="#l-code">2. Real code</a><a href="#l-calls">3. Call stack &amp; recursion tree</a><a href="#l-fail">4. Watch it fail</a><a href="#l-race">5. Sorting Race</a><a href="#l-lab">6. Complexity Lab</a></nav>
+  <nav class="subnav"><a href="#l-predict">1. Predict mode</a><a href="#l-code">2. Real code</a><a href="#l-calls">3. Call stack &amp; recursion tree</a><a href="#l-fail">4. Watch it fail</a><a href="#l-race">5. Sorting Race</a><a href="#l-lab">6. Complexity Lab</a><a href="#l-sandbox">7. Write your own sort</a><a href="#l-draw">8. Draw a graph</a><a href="#l-sound">9. Sound mode</a><a href="#l-share">10. Share a step</a></nav>
 
   <h2 id="l-predict">1. Predict mode &mdash; test yourself</h2>
   <p>Press <strong>Predict</strong> in the header of any topic. The animation then stops at key moments &mdash; whenever the algorithm is about to take a different branch &mdash; and asks <em>"What happens next?"</em></p>
@@ -672,6 +672,48 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     </tbody>
   </table></div>
   <div class="note"><strong>Log&ndash;log axes</strong> turn every curve into a straight line; dashed guide lines show O(log n), O(n), O(n log n) and O(n²) so you can match the slopes. Counts are operations, not seconds.</div>
+
+  <h2 id="l-sandbox">7. Write your own sort</h2>
+  <p>Open <em>Sorting &rarr; Write Your Own Sort</em>. You write the inside of <code>function sort(n, compare, swap)</code> in JavaScript, press <strong>Run</strong> (or <kbd class="k2">Ctrl</kbd>+<kbd class="k2">Enter</kbd>) and watch every call your code makes.</p>
+  <div class="tscroll"><table>
+    <thead><tr><th>You get</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>n</code></td><td>How many values there are; positions run from 0 to n − 1</td></tr>
+      <tr><td><code>compare(i, j)</code></td><td>Negative if a[i] is smaller, 0 if equal, positive if bigger (like a[i] − a[j])</td></tr>
+      <tr><td><code>swap(i, j)</code></td><td>Exchanges the two values</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>Start from</strong> an example (Bubble, Selection, Insertion) or the deliberately broken <em>Find the bug</em>.</li>
+    <li>The last step says <em>Sorted!</em> with your comparison and swap counts, or shows the first pair still out of order, or the error your code hit (e.g. an index outside 0 &hellip; n − 1).</li>
+    <li>Your code runs in a separate background worker: it cannot change the page, and it is stopped after 2 seconds (so an endless loop can't freeze anything). Very long runs are cut at 3 000 operations.</li>
+  </ul>
+  <div class="note"><kbd class="k2">Tab</kbd> indents inside the editor. Shared links (below) include your code, so a classmate opens exactly what you wrote.</div>
+
+  <h2 id="l-draw">8. Draw a graph</h2>
+  <p>On any graph topic, under <em>Your own graph</em>, switch from <strong>Type edges</strong> to <strong>Draw</strong>. The board starts with the graph currently shown.</p>
+  <div class="tscroll"><table>
+    <thead><tr><th>Tool</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Add vertex</strong></td><td>Click an empty spot (up to 14 vertices, named A, B, C &hellip;)</td></tr>
+      <tr><td><strong>Connect</strong></td><td>Drag from one vertex to another</td></tr>
+      <tr><td><strong>Move</strong></td><td>Drag a vertex to a new place</td></tr>
+      <tr><td><strong>Erase</strong></td><td>Click a vertex (removes its edges too) or an edge</td></tr>
+      <tr><td>Set a weight</td><td>Click an edge, then type its weight in the box below the board</td></tr>
+    </tbody>
+  </table></div>
+  <p>Tick <em>One-way edges</em> for a directed graph and <em>Weights</em> for weighted edges, then press <strong>Use this graph</strong>. The algorithm runs on your drawing, with the vertices exactly where you put them.</p>
+
+  <h2 id="l-sound">9. Sound mode</h2>
+  <p>Sorting topics (and the sandbox) have a <strong>Sound</strong> button in the header. When it's on, every comparison and swap plays a short tone: small values sound low, large values high. You can <em>hear</em> Bubble sort's long passes and Quick sort's jumps. The tones are made by your browser &mdash; nothing is downloaded &mdash; and sound stays on until you switch it off or close the tab.</p>
+
+  <h2 id="l-share">10. Share an exact step</h2>
+  <p>Pause where you like and press the <strong>link button</strong> next to the speed badges. The copied address contains the step number and, on sorting, searching, graph and sandbox pages, your input too (numbers, target, edges and start vertex, or your code).</p>
+  <ul>
+    <li>Whoever opens it sees the <strong>same run, paused on the same step</strong> &mdash; for example step 37 of your own numbers.</li>
+    <li>Nothing is uploaded: everything is inside the link itself.</li>
+    <li>A graph you drew is shared as its edge list, so its vertices are laid out in a circle when the link is opened.</li>
+  </ul>
 </section>
 
 <!-- ═════════════════════════ 05 YOUR OWN INPUT ═════════════════════════ -->
@@ -722,7 +764,8 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <tbody>
       <tr><td>Sorting</td><td>4 – 48 numbers</td></tr>
       <tr><td>Searching</td><td>6 – 24 numbers</td></tr>
-      <tr><td>Your own graphs</td><td>Up to 14 vertices</td></tr>
+      <tr><td>Your own graphs</td><td>Up to 14 vertices (typed or drawn)</td></tr>
+      <tr><td>Write your own sort</td><td>4 – 24 numbers · 3 000 operations · 2 seconds</td></tr>
       <tr><td>Hash table size</td><td>3 – 31 slots</td></tr>
       <tr><td>Geometry</td><td>Up to 40 points</td></tr>
       <tr><td>N-Queens · Knight's tour</td><td>Boards of 4–8 · 5–8</td></tr>
@@ -756,7 +799,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <tbody>
       <tr><td><strong>Linear structures</strong></td><td>Arrays, stacks, queues, deques, linked lists</td><td>Undo buttons, print queues, browser history</td><td>Stack</td></tr>
       <tr><td><strong>Searching</strong></td><td>Finding a value fast, mostly in sorted data</td><td>Dictionaries, phone contacts, databases</td><td>Binary search</td></tr>
-      <tr><td><strong>Sorting</strong></td><td>16 ways to put things in order, plus a side-by-side Sorting Race</td><td>Rankings, spreadsheets, leaderboards</td><td>Bubble → Quick sort</td></tr>
+      <tr><td><strong>Sorting</strong></td><td>16 ways to put things in order, plus a side-by-side Sorting Race and a sandbox for your own sort</td><td>Rankings, spreadsheets, leaderboards</td><td>Bubble → Quick sort</td></tr>
       <tr><td><strong>Algorithm analysis</strong></td><td>Measuring how the work grows (Big-O) with real counts</td><td>Choosing the right algorithm for big data</td><td>Complexity Lab</td></tr>
       <tr><td><strong>Array techniques</strong></td><td>Two pointers, sliding window, prefix sums …</td><td>Streaming data, analytics, interviews</td><td>Kadane's algorithm</td></tr>
       <tr><td><strong>Strings</strong></td><td>Finding patterns in text, palindromes</td><td>Find &amp; replace, spell check, DNA matching</td><td>KMP</td></tr>
@@ -811,6 +854,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <tr><td><kbd class="k2">Tab</kbd></td><td>Move between buttons and boxes</td><td>Everywhere</td></tr>
       <tr><td><kbd class="k2">1</kbd> <kbd class="k2">2</kbd> <kbd class="k2">3</kbd></td><td>Answer a question</td><td>Predict mode</td></tr>
       <tr><td><kbd class="k2">Enter</kbd></td><td>Continue after answering</td><td>Predict mode</td></tr>
+      <tr><td><kbd class="k2">Ctrl</kbd>+<kbd class="k2">Enter</kbd></td><td>Run your code</td><td>Write your own sort</td></tr>
     </tbody>
   </table></div>
   <div class="note">Shortcuts pause while you type in a box, so <kbd class="k2">Space</kbd> types a space there instead of pausing.</div>
@@ -922,6 +966,10 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <p>No. It only shows whether each answer was right, then moves on. Turn it off with the same <em>Predict</em> button.</p>
   <h3>Why is there no Python tab on this topic?</h3>
   <p>Real code is available for the most-studied sorts and searches so far. Other topics show the pseudocode, which describes the same steps.</p>
+  <h3>Is it safe to run my own code in the sandbox?</h3>
+  <p>Yes. It runs in an isolated background worker that cannot touch the page, and it is stopped after 2 seconds. It only ever runs in your own browser.</p>
+  <h3>Can I share the exact moment I'm looking at?</h3>
+  <p>Yes &mdash; pause and press the link button. The link opens the same input on the same step (see <em>Learning tools → Share an exact step</em>).</p>
   <h3>Why does Dijkstra run on a negative edge in "Watch it fail"?</h3>
   <p>On purpose &mdash; to show why it is normally not allowed. The last step compares its answer with the true shortest distances.</p>
   <h3>Where did the lesson card go?</h3>

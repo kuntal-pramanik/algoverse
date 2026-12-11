@@ -1,0 +1,117 @@
+:host {
+  display: block;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+
+  input {
+    accent-color: var(--primary);
+  }
+}
+
+.board-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.board {
+  display: block;
+  width: 100%;
+  min-width: 480px;
+  aspect-ratio: 640 / 360;
+  touch-action: none;
+  user-select: none;
+
+  &.tool-vertex {
+    cursor: crosshair;
+  }
+
+  &.tool-edge,
+  &.tool-move {
+    cursor: grab;
+  }
+
+  &.tool-erase {
+    cursor: not-allowed;
+  }
+}
+
+.edge {
+  stroke: var(--border-strong);
+  stroke-width: 2.4;
+
+  &.on {
+    stroke: var(--primary);
+    stroke-width: 3;
+  }
+}
+
+.arrow {
+  fill: var(--border-strong);
+}
+
+.rubber {
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+
+.weight {
+  rect {
+    fill: var(--surface-raised);
+    stroke: var(--border-strong);
+  }
+
+  text {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  &.on rect {
+    stroke: var(--primary);
+  }
+}
+
+.node {
+  circle {
+    fill: var(--primary-soft);
+    stroke: var(--primary);
+    stroke-width: 2;
+  }
+
+  text {
+    fill: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+}
+
+.empty {
+  fill: var(--text-dim);
+  font-size: 14px;
+}
+
+.edge-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  background: var(--primary-soft);
+}

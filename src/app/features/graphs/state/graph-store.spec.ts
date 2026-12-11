@@ -87,4 +87,15 @@ describe('GraphStore', () => {
     store.selectAlgorithm('dijkstra');
     expect(store.preset().id).not.toBe('custom');
   });
+
+  it('keeps drawn vertex positions for a drawn graph', () => {
+    expect(store.applyCustom('A-B 2, B-C 3', { A: { x: 10, y: 20 }, B: { x: 200, y: 20 } })).toBe(
+      true,
+    );
+    const p = store.preset();
+    expect(p.name).toBe('Your drawing');
+    expect(p.nodes.find((n) => n.id === 'A')).toMatchObject({ x: 10, y: 20 });
+    // C had no drawn position: it keeps the automatic layout
+    expect(p.nodes.find((n) => n.id === 'C')?.x).toEqual(expect.any(Number));
+  });
 });

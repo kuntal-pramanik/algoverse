@@ -272,6 +272,16 @@ export const TOPICS: readonly TopicDto[] = [
     complexity: ops(['Bubble', 'O(n²)'], ['Merge', 'O(n log n)'], ['Quick', 'O(n log n) avg']),
     tags: ['compare', 'race', 'side by side', 'versus'],
   },
+  {
+    id: 'sort-sandbox',
+    category: 'sorting',
+    title: 'Write Your Own Sort',
+    route: 'sorting/sandbox',
+    summary:
+      'Write a sort in JavaScript with compare(i, j) and swap(i, j) and watch your own code animate.',
+    complexity: ops(['Your code', 'you decide'], ['Limit', '3 000 operations']),
+    tags: ['sandbox', 'code', 'javascript', 'playground', 'practice'],
+  },
 
   // ── Searching ─────────────────────────────────────────────
   {

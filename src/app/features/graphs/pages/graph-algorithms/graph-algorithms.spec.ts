@@ -66,4 +66,21 @@ describe('GraphAlgorithmsPage', () => {
     await fixture.whenStable();
     expect(el.querySelector('counterexample-card')).toBeNull();
   });
+
+  it('switches to the drawing board and opens a shared graph from the address', async () => {
+    const fixture = TestBed.createComponent(GraphAlgorithmsPage);
+    fixture.componentRef.setInput('algo', 'bfs');
+    fixture.componentRef.setInput('edges', 'P-Q, Q-R'); // the ?edges= query param
+    fixture.componentRef.setInput('start', 'Q');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('graph-canvas g.node').length).toBe(3);
+    const draw = [...el.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find(
+      (b) => b.textContent?.trim() === 'Draw',
+    )!;
+    draw.click();
+    await fixture.whenStable();
+    expect(el.querySelector('graph-builder svg.board')).toBeTruthy();
+    expect(el.querySelectorAll('graph-builder g.node').length).toBe(3);
+  });
 });

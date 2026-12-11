@@ -15,12 +15,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CatalogService } from '../../core/services/catalog';
 import { LayoutPrefs } from '../../core/services/layout-prefs';
 import { ProgressService } from '../../core/services/progress';
 import { SnackbarService } from '../../core/services/snackbar';
+import { SoundService } from '../../core/services/sound';
+import { Frame } from '../../shared/player/frame';
 import { TopicDto } from '../../data/models/topic';
 import { buildQuestion, predictCheckpoints } from '../../shared/player/predict';
 import { FramePlayer } from '../../shared/player/step-player';
@@ -47,6 +49,15 @@ import { VarsPanel } from '../../ui/vars-panel/vars-panel';
  *    card asks which narration comes next (gated through `FramePlayer.setGate`).
  * Keyboard: Space play/pause, ←/→ step, Home/End jump; in a question 1-3 answer, Enter continues.
  */
+/** Step number from `?step=` (2 or more), or 0. */
+function sharedStepOf(raw: string | null): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 1 ? n : 0;
+}
+
+/** Maps a frame to a tone frequency in Hz (or null for silence) for sound mode. */
+export type ToneFn = (frame: Frame<unknown>) => number | null;
+
 @Component({
   selector: 'visualizer-template',
   imports: [
@@ -76,6 +87,12 @@ export class VisualizerTemplate {
   private readonly snackbar = inject(SnackbarService);
   private readonly doc = inject(DOCUMENT);
   private readonly prefs = inject(LayoutPrefs);
+  private readonly sound = inject(SoundService);
+  /**
+   * `?step=N` from a shared link: open the run paused on that step instead of auto-playing.
+   * Kept until the run has that many frames (some pages produce frames asynchronously).
+   */
+  private pendingStep = sharedStepOf(inject(ActivatedRoute).snapshot.queryParamMap.get('step'));
 
   readonly player = input.required<FramePlayer>();
   readonly code = input<readonly string[]>([]);
@@ -89,6 +106,13 @@ export class VisualizerTemplate {
   readonly autoplay = input(true);
   /** Offer "Predict the next step" mode (off for pages whose narration is not a single run). */
   readonly predictable = input(true);
+  /**
+   * Query parameters that recreate the page's current input (e.g. `{ values: '5,1,4' }`).
+   * "Copy link" adds them, plus `step`, so a shared link opens exactly this run at this step.
+   */
+  readonly share = input<Readonly<Record<string, string | number | null | undefined>>>({});
+  /** Maps a frame to a tone frequency (Hz) for sound mode; pages without it show no sound toggle. */
+  readonly tone = input<ToneFn | undefined>(undefined);
 
   private readonly noteEl = viewChild<ElementRef<HTMLElement>>('note');
 
@@ -178,9 +202,30 @@ export class VisualizerTemplate {
       });
     });
     inject(DestroyRef).onDestroy(() => this.player().setGate(null));
+    // a shared link: show exactly that step, paused, as soon as the run is long enough
+    effect(() => {
+      const p = this.player();
+      const total = p.total();
+      const step = this.pendingStep;
+      if (!step || total < step) return;
+      this.pendingStep = 0;
+      untracked(() => {
+        if (p.playing()) p.toggle();
+        p.seek(step - 1);
+      });
+    });
     afterNextRender(() => {
       const p = this.player();
-      if (this.autoplay() && !p.playing() && p.index() === 0 && p.total() > 1) p.toggle();
+      if (this.pendingStep || p.index() > 0) return;
+      if (this.autoplay() && !p.playing() && p.total() > 1) p.toggle();
+    });
+    // sound mode: one short tone per step that the page maps to a pitch
+    effect(() => {
+      const frame = this.frame();
+      const toneOf = this.tone();
+      if (!frame || !toneOf || !this.sound.enabled()) return;
+      const hz = untracked(() => toneOf(frame));
+      if (hz) untracked(() => this.sound.tone(hz, Math.min(140, this.player().transitionMs())));
     });
     // re-trigger the narration fade whenever the note text changes
     effect(() => {
@@ -243,8 +288,42 @@ export class VisualizerTemplate {
     }
   }
 
+  protected readonly soundOn = computed(() => !!this.tone() && this.sound.enabled());
+
+  protected toggleSound(): void {
+    const on = !this.sound.enabled();
+    if (on && !this.sound.supported) {
+      this.snackbar.error('Sound is not available in this browser');
+      return;
+    }
+    this.sound.setEnabled(on);
+    this.snackbar.show(on ? 'Sound on: a tone for every comparison and swap' : 'Sound off', {
+      duration: 2600,
+    });
+  }
+
+  /** Address of this page with the current input and step, for sharing. */
+  shareUrl(): string {
+    const loc = this.doc.location;
+    if (!loc) return '';
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(this.share())) {
+      if (v !== null && v !== undefined && v !== '') params.set(k, String(v));
+    }
+    const step = this.player().index() + 1;
+    if (step > 1) params.set('step', String(step));
+    const query = params.toString();
+    return `${loc.origin}${loc.pathname}${query ? '?' + query : ''}`;
+  }
+
   protected copyLink(): void {
-    this.copyText(this.doc.location?.href ?? '', 'Link to this visualizer copied');
+    const step = this.player().index() + 1;
+    this.copyText(
+      this.shareUrl(),
+      step > 1
+        ? `Link to step ${step} copied – it opens this exact run`
+        : 'Link to this run copied',
+    );
   }
 
   protected copyCode(text: string): void {

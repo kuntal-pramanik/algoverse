@@ -343,9 +343,9 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <p class="lede">AlgoVerse is a browser-only, interactive visualizer for data structures and algorithms. Every topic animates step by step, explains each move in plain language, highlights the matching pseudocode line and shows the live calculations behind it.</p>
   <p>It is built as a learning tool for beginners and a quick reference for experienced developers: open any topic, read a short lesson, press play (or step manually), feed in your own input and watch the algorithm react. There is no backend &mdash; all data is generated or mocked in the browser.</p>
   <div class="stats">
-    <div class="stat"><b>106</b><span>Visualizations</span></div>
+    <div class="stat"><b>107</b><span>Visualizations</span></div>
     <div class="stat"><b>14</b><span>Categories</span></div>
-    <div class="stat"><b>581</b><span>Unit tests &times; 2 runners</span></div>
+    <div class="stat"><b>612</b><span>Unit tests &times; 2 runners</span></div>
     <div class="stat"><b>0</b><span>Backend calls</span></div>
   </div>
   <div class="statusbar">
@@ -371,13 +371,13 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <nav class="subnav"><a href="#f-catalog">1. Topic catalogue</a><a href="#f-page">2. Anatomy of a visualizer page</a><a href="#f-input">3. Your own input</a><a href="#f-tools">4. Learning tools</a></nav>
 
   <h2 id="f-catalog">1. Topic catalogue</h2>
-  <p>106 topics grouped into 14 categories. Categories only group topics &mdash; any topic can be opened at any time; there is no prescribed order or progress tracking.</p>
+  <p>107 topics grouped into 14 categories. Categories only group topics &mdash; any topic can be opened at any time; there is no prescribed order or progress tracking.</p>
   <div class="tscroll"><table>
     <thead><tr><th>Category</th><th>#</th><th>Topics</th></tr></thead>
     <tbody>
       <tr><td><strong>Linear structures</strong></td><td>7</td><td>Array, stack (+ bracket checker), queue &amp; circular queue, deque, singly/doubly/circular linked list, Floyd cycle detection, merge two sorted lists</td></tr>
       <tr><td><strong>Searching</strong></td><td>8</td><td>Linear, binary, jump, interpolation, exponential, ternary, Fibonacci search, lower &amp; upper bound</td></tr>
-      <tr><td><strong>Sorting</strong></td><td>17</td><td>Bubble, selection, insertion, cocktail, shell, merge, quick, heap, counting, radix, comb, gnome, odd-even, cycle, pancake, bucket + <strong>Sorting Race</strong> (two sorts side by side)</td></tr>
+      <tr><td><strong>Sorting</strong></td><td>18</td><td>Bubble, selection, insertion, cocktail, shell, merge, quick, heap, counting, radix, comb, gnome, odd-even, cycle, pancake, bucket + <strong>Sorting Race</strong> (two sorts side by side) + <strong>Write Your Own Sort</strong> (JavaScript sandbox)</td></tr>
       <tr><td><strong>Algorithm analysis</strong></td><td>1</td><td><strong>Complexity Lab</strong> &mdash; counts operations on growing inputs, plots them and fits the growth class</td></tr>
       <tr><td><strong>Array techniques</strong></td><td>6</td><td>Two pointers, sliding window, prefix sums, Kadane, Dutch national flag, monotonic stack</td></tr>
       <tr><td><strong>Strings</strong></td><td>6</td><td>Naive, KMP, Rabin-Karp, Boyer-Moore, Z-algorithm, Manacher</td></tr>
@@ -393,7 +393,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   </table></div>
 
   <h2 id="f-page">2. Anatomy of a visualizer page</h2>
-  <p>Every topic uses the same page template, so the experience is identical across all 106 visualizers.</p>
+  <p>Every topic uses the same page template, so the experience is identical across all 107 visualizers.</p>
   <div class="tscroll"><table>
     <thead><tr><th>Region</th><th>What it shows</th></tr></thead>
     <tbody>
@@ -419,6 +419,10 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <tr><td><strong>Call stack &amp; recursion tree</strong></td><td>Merge sort, quick sort, N-Queens, Tower of Hanoi</td><td>Running / waiting calls, tree of every call so far with return values on hover; trees over 160 calls are summarised</td></tr>
       <tr><td><strong>Watch it fail</strong></td><td>Quick sort, interpolation search, greedy coin change, Dijkstra</td><td>One-click counterexample inputs with an explanation. Dijkstra runs on a negative edge on purpose and ends with a Bellman-Ford reality check</td></tr>
       <tr><td><strong>Sorting Race</strong></td><td><code>/sorting/race</code></td><td>Two sorting algorithms on the same input, one shared transport, live step / comparison / write counters, winner badge and summary</td></tr>
+      <tr><td><strong>Write Your Own Sort</strong></td><td><code>/sorting/sandbox</code></td><td>Learner writes the body of <code>sort(n, compare, swap)</code>; it runs in an isolated Web Worker (2 s timeout, 3 000 operations) and each recorded call becomes a frame</td></tr>
+      <tr><td><strong>Graph drawing board</strong></td><td>Graph topics, <em>Your own graph → Draw</em></td><td>Add / connect / move / erase vertices, edit weights, directed and weighted toggles; "Use this graph" runs the algorithm on the drawing with its positions</td></tr>
+      <tr><td><strong>Sound mode</strong></td><td>Sorting topics, sandbox (header toggle)</td><td>Web Audio tone per comparison / swap, pitch from the values involved; session only</td></tr>
+      <tr><td><strong>Shareable links</strong></td><td>Every topic (link button)</td><td><code>?step=N</code> on every page, plus the input on sorting (<code>values</code>), searching (<code>values</code>, <code>target</code>), graphs (<code>edges</code>, <code>start</code>) and the sandbox (<code>values</code>, <code>code</code>); opening a link restores the run paused on that step</td></tr>
       <tr><td><strong>Complexity Lab</strong></td><td><code>/analysis/complexity-lab</code></td><td>Measures 6 sorts or 3 searches on sizes 16&ndash;4 096 (or custom), plays one frame per size, fits O(1) &hellip; O(n²) and shows linear or log&ndash;log charts with reference curves</td></tr>
     </tbody>
   </table></div>
@@ -503,7 +507,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <tbody>
       <tr><td>Pre-computed frames instead of live animation</td><td>Stepping backwards, scrubbing and speed changes are trivial; engines are pure functions that are easy to unit-test for correctness on the final frame</td></tr>
       <tr><td>No backend; deterministic mocks</td><td>Zero setup, works offline, prerendered HTML hydrates identically (seeded random), nothing to secure or host beyond static files</td></tr>
-      <tr><td>One shared page template</td><td>Consistent UX across 106 topics; features only write an engine, a store and a canvas</td></tr>
+      <tr><td>One shared page template</td><td>Consistent UX across 107 topics; features only write an engine, a store and a canvas</td></tr>
       <tr><td>Catalogue as single source of truth</td><td>Sidebar, home explorer, command palette, page headers, lessons and routes cannot drift apart</td></tr>
       <tr><td>Page-scoped stores</td><td>State resets when the user leaves a topic; no global store to keep in sync</td></tr>
       <tr><td>Free-form catalogue (no progress UI)</td><td>Users explore in any order; the app is a tool, not a course</td></tr>
@@ -522,6 +526,10 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <tr><td>Real code tabs</td><td><code>data/mocks/code-samples.ts</code> stores listings whose lines start with <code>N|</code> (implements pseudocode line N) or <code>-|</code>. <code>CatalogService.code(topicId)</code> feeds them to <code>code-panel</code>, which highlights every line whose step equals the active line</td></tr>
       <tr><td>Watch it fail</td><td><code>data/mocks/counterexamples.ts</code> (keyed by topic id) + <code>ui/counterexample-card</code>; each page loads the values through its store. For Dijkstra, <code>GraphStore.loadCounterexample()</code> bypasses the negative-weight check and appends a frame from <code>negative-check.ts</code> (Dijkstra vs Bellman-Ford)</td></tr>
       <tr><td>Sorting Race</td><td><code>SortingRaceEngine</code> generates both runs with <code>SortingEngine</code> and zips them: race step <em>t</em> shows each lane at its own step <em>t</em>, a finished lane stays on its last frame</td></tr>
+      <tr><td>Write Your Own Sort</td><td><code>executeSandbox()</code> (<code>sandbox-exec.ts</code>) is self-contained on purpose: <code>SandboxRunner</code> turns it into source text, starts a Blob-URL Web Worker per run, posts the code + values and terminates the worker on reply or after 2 s. The worker returns a list of <code>compare</code> / <code>swap</code> operations that <code>SandboxEngine</code> turns into <code>SortState</code> frames with a sorted / not-sorted / error summary. Specs swap the runner for an in-process one (jsdom has no Worker)</td></tr>
+      <tr><td>Graph drawing board</td><td><code>features/graphs/components/graph-builder</code> keeps its own signals (nodes, edges, tool) in a 640 × 360 board; pointer positions are mapped from client to board units. "Use this graph" emits the edge list in the parser's syntax plus positions; <code>GraphStore.applyCustom(text, positions)</code> validates it like typed input and keeps the drawn layout</td></tr>
+      <tr><td>Sound mode</td><td><code>core/services/sound.ts</code> creates an <code>AudioContext</code> lazily on the first tone (browser only) and plays a short triangle-wave envelope. Pages pass <code>[tone]</code> (frame → Hz) to the template, which shows the toggle and plays a tone on each frame change; sorting uses <code>sortTone()</code></td></tr>
+      <tr><td>Shareable links</td><td>Pages pass <code>[share]</code> (query params that recreate their input) and read the same names back as route inputs (<code>withComponentInputBinding</code>). The template adds <code>step</code>, and on open keeps a pending step until the run has that many frames (the sandbox produces frames asynchronously), then pauses there instead of auto-playing</td></tr>
       <tr><td>Complexity Lab</td><td><code>features/analysis</code>: <code>ComplexityEngine</code> counts comparisons and writes (random shapes averaged over 3 seeds), fits the class whose <code>ops ÷ f(n)</code> has the flattest log&ndash;log slope, and returns one frame per size; <code>ui/growth-chart</code> draws at its real pixel width</td></tr>
     </tbody>
   </table></div>
@@ -564,6 +572,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <tr><td><kbd class="k2">Ctrl</kbd>+<kbd class="k2">K</kbd></td><td>Command palette</td></tr>
       <tr><td><kbd class="k2">Ctrl</kbd>+<kbd class="k2">B</kbd></td><td>Collapse / expand sidebar</td></tr>
       <tr><td><kbd class="k2">1</kbd>&ndash;<kbd class="k2">3</kbd> &middot; <kbd class="k2">Enter</kbd></td><td>Answer / continue a Predict-mode question</td></tr>
+      <tr><td><kbd class="k2">Ctrl</kbd>+<kbd class="k2">Enter</kbd> &middot; <kbd class="k2">Tab</kbd></td><td>Run code / indent in the sort sandbox editor</td></tr>
     </tbody>
   </table></div>
 
@@ -577,7 +586,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <tr><td><code>dsa-progress</code></td><td>Opened topic ids</td><td>Private only: the lesson card starts collapsed on a repeat visit (never shown as progress)</td></tr>
     </tbody>
   </table></div>
-  <p>Predict mode and the chosen code language live in <code>LayoutPrefs</code> for the session only &mdash; they are not stored and reset when the tab closes.</p>
+  <p>Sound mode lives in <code>SoundService</code>, and Predict mode and the chosen code language live in <code>LayoutPrefs</code>, all for the session only &mdash; they are not stored and reset when the tab closes.</p>
 </section>
 
 <!-- ═════════════════════════ 05 ARCHITECTURE ═════════════════════════ -->
@@ -600,7 +609,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 
   <h2 id="a-tree">2. Folder layout</h2>
 <pre class="tree"><code>src/app/
-  core/services/      catalog · theme · layout-prefs · snackbar · clock · progress   <span class="c">(providedIn: 'root')</span>
+  core/services/      catalog · theme · layout-prefs · snackbar · clock · progress · sound   <span class="c">(providedIn: 'root')</span>
   data/
     models/           topic.ts, lesson.ts, code-sample.ts, counterexample.ts     <span class="c">(contracts)</span>
     mocks/            catalog.ts, lessons*.ts, code-samples.ts, counterexamples.ts,
@@ -726,6 +735,8 @@ npm run check      <span class="c"># everything CI runs, locally</span></code></
 
   <h3>Optional &mdash; learning tools for a new topic</h3>
   <ul>
+    <li><strong>Shareable input:</strong> pass <code>[share]="{ values: … }"</code> to the template and declare matching <code>input()</code>s on the page that apply the values when present. <code>?step=</code> works without any page code.</li>
+    <li><strong>Sound:</strong> pass <code>[tone]="fn"</code> (frame → Hz or <code>null</code>) to the template; the Sound toggle appears automatically.</li>
     <li><strong>Recursion panel:</strong> create a <code>CallTracker</code> before the intro frame, call <code>enter(label, short)</code> / <code>exit(result)</code> around each recursive call and add <code>calls: tracker.snapshot()</code> to every frame.</li>
     <li><strong>Real code:</strong> add listings to <code>data/mocks/code-samples.ts</code> under the topic id, prefixing each line with its pseudocode line (<code>3|</code>) or <code>-|</code>. <code>catalog.spec.ts</code> runs the JavaScript versions.</li>
     <li><strong>Counterexample:</strong> add an entry to <code>data/mocks/counterexamples.ts</code> and render <code>&lt;counterexample-card controls … (loadInput)="…"&gt;</code> on the page.</li>
@@ -766,7 +777,7 @@ npm run check      <span class="c"># everything CI runs, locally</span></code></
       <tr><td>Style lint</td><td>Stylelint · <code>.stylelintrc.json</code></td><td>SCSS/CSS; Tailwind v4 at-rules allowed</td></tr>
       <tr><td>Format</td><td>Prettier · <code>.prettierrc</code>, <code>.prettierignore</code></td><td>All TS, HTML, SCSS, JSON, Markdown, YAML</td></tr>
       <tr><td>Types</td><td><code>tsc --noEmit</code></td><td>App and spec TypeScript configs (templates are checked by the build)</td></tr>
-      <tr><td>Tests</td><td>Vitest via <code>ng test</code> and <code>vitest run</code></td><td>581 specs in 176 files: engines, stores, pages, UI, services</td></tr>
+      <tr><td>Tests</td><td>Vitest via <code>ng test</code> and <code>vitest run</code></td><td>612 specs in 184 files: engines, stores, pages, UI, services</td></tr>
       <tr><td>Build</td><td><code>ng build</code></td><td>AOT template type-checking, budgets, prerender</td></tr>
       <tr><td>Audit</td><td><code>npm audit --omit=dev --audit-level=high</code></td><td>Production dependencies</td></tr>
     </tbody>

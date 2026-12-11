@@ -4,6 +4,7 @@
   [code]="store.info().pseudocode"
   [legend]="legend"
   [canvasMinHeight]="380"
+  [share]="share()"
 >
   <segmented-control
     toolbar
@@ -100,11 +101,30 @@
       </button>
     </div>
     <p class="text-xs text-muted">{{ preset.description }}</p>
-    <graph-editor
-      [initial]="store.edgeText()"
-      [error]="store.error()"
-      (apply)="store.applyCustom($event)"
-    />
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="panel-title">Your own graph</span>
+        <segmented-control
+          label="Edit the graph by"
+          [options]="editModes"
+          [value]="editMode()"
+          (valueChange)="editMode.set($event)"
+        />
+      </div>
+      @if (editMode() === 'draw') {
+        <graph-builder
+          [initial]="preset"
+          [error]="store.error()"
+          (useGraph)="store.applyCustom($event.text, $event.positions)"
+        />
+      } @else {
+        <graph-editor
+          [initial]="store.edgeText()"
+          [error]="store.error()"
+          (apply)="store.applyCustom($event)"
+        />
+      }
+    </div>
   </div>
 
   <graph-aside aside [view]="store.view()" />

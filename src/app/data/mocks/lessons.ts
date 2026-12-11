@@ -1167,6 +1167,33 @@ const CORE_LESSONS: Readonly<Record<string, LessonDto>> = {
     ],
   },
 
+  // ── Write your own sort
+  'sort-sandbox': {
+    topicId: 'sort-sandbox',
+    concept:
+      'The sandbox lets you write a sorting algorithm yourself. Your JavaScript gets the number of values n and two tools: compare(i, j) to look at two values and swap(i, j) to exchange them. Every call you make is recorded and animated, and the last step tells you whether the result is really sorted.',
+    analogy:
+      'Like sorting cards with your eyes closed and a helper: you may only ask "is card i bigger than card j?" and say "swap these two" – the helper shows everyone exactly what you did.',
+    steps: [
+      'Pick an example under "Start from", or clear the editor and write your own.',
+      'Use compare(i, j): it is positive when a[i] > a[j], negative when smaller, 0 when equal.',
+      'Use swap(i, j) to exchange two values; indices run from 0 to n − 1.',
+      'Press Run (or Ctrl + Enter): the code runs in a background worker and the animation plays.',
+      'Read the last step: sorted, not sorted (with the first pair out of order), or the error your code hit.',
+    ],
+    example:
+      'for (let i = 1; i < n; i++) for (let j = i; j > 0 && compare(j - 1, j) > 0; j--) swap(j - 1, j);  →  insertion sort.',
+    whenToUse: [
+      'Practising an algorithm after watching it',
+      'Testing an idea of your own and counting its comparisons',
+      'Finding the bug in a broken sort',
+    ],
+    pitfalls: [
+      'Indices outside 0 … n − 1 stop the run with an error',
+      'Endless loops are stopped after 2 seconds; very long runs are cut at 3 000 operations',
+    ],
+  },
+
   // ── Algorithm analysis ───────────────────────────────────
   'complexity-lab': {
     topicId: 'complexity-lab',

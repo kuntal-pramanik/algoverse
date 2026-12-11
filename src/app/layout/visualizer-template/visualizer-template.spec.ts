@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LayoutPrefs } from '../../core/services/layout-prefs';
@@ -105,5 +106,16 @@ describe('VisualizerTemplate', () => {
     ]);
     await fixture.whenStable();
     expect(el.querySelector('call-tree')?.textContent).toContain('f(1)');
+  });
+
+  it('builds a share link with the page input and the current step', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const tpl = fixture.debugElement.query(By.directive(VisualizerTemplate))
+      .componentInstance as VisualizerTemplate;
+    fixture.componentRef.instance.player.seek(1);
+    expect(tpl.shareUrl()).toMatch(/\?step=2$/);
+    fixture.componentInstance.player.seek(0);
+    expect(tpl.shareUrl()).not.toContain('step=');
   });
 });

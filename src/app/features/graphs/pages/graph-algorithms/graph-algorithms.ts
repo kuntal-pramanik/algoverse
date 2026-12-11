@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog';
 import { CounterexampleDto } from '../../../../data/models/counterexample';
@@ -18,6 +27,7 @@ import {
 } from '../../../../ui/segmented-control/segmented-control';
 import { Select, SelectOption } from '../../../../ui/select/select';
 import { GraphAside } from '../../components/graph-aside/graph-aside';
+import { GraphBuilder } from '../../components/graph-builder/graph-builder';
 import { GraphEditor } from '../../components/graph-editor/graph-editor';
 import { GRAPH_ALGORITHMS, GraphAlgorithmId } from '../../models/graph';
 import { edgeId } from '../../services/graph-engine';
@@ -43,6 +53,7 @@ const SHORT: Record<GraphAlgorithmId, string> = {
 @Component({
   selector: 'graph-algorithms-page',
   imports: [
+    GraphBuilder,
     CounterexampleCard,
     VisualizerTemplate,
     GraphCanvas,
@@ -73,11 +84,26 @@ export class GraphAlgorithmsPage {
 
   /** Route param `:algo`. */
   readonly algo = input<string>('bfs');
+  /** Query params `?edges=A-B 4,…&start=A` from a shared link. */
+  readonly edgeList = input<string | undefined>(undefined, { alias: 'edges' });
+  readonly start = input<string | undefined>(undefined);
+
+  /** Query params that recreate this run (used by "Copy link"). */
+  protected readonly share = computed(() => ({
+    edges: this.store.edgeText(),
+    start: this.store.needsStart() ? this.store.start() : undefined,
+  }));
 
   protected readonly options: SegmentOption<GraphAlgorithmId>[] = GRAPH_ALGORITHMS.map((id) => ({
     id,
     label: SHORT[id],
   }));
+  /** How the learner edits the graph: typing an edge list or drawing on a board. */
+  protected readonly editMode = signal<'type' | 'draw'>('type');
+  protected readonly editModes: SegmentOption<'type' | 'draw'>[] = [
+    { id: 'type', label: 'Type edges' },
+    { id: 'draw', label: 'Draw' },
+  ];
   protected readonly clickModes: SegmentOption<ClickMode>[] = [
     { id: 'start', label: 'Set start' },
     { id: 'target', label: 'Set target' },
@@ -157,6 +183,15 @@ export class GraphAlgorithmsPage {
     effect(() => {
       const id = this.algo() as GraphAlgorithmId;
       if (GRAPH_ALGORITHMS.includes(id)) this.store.selectAlgorithm(id);
+    });
+    // a shared link carries its edge list and start vertex in the address
+    effect(() => {
+      const edges = this.edgeList();
+      const start = this.start();
+      untracked(() => {
+        if (edges) this.store.applyCustom(edges);
+        if (start) this.store.setStart(start);
+      });
     });
   }
 
