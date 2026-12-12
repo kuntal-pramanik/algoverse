@@ -95,3 +95,14 @@ kbd {
     transition: width var(--vz-dur, 400ms) ease;
   }
 }
+
+.predict-toggle {
+  gap: 0.4rem;
+  font-size: 0.8rem;
+
+  &.on {
+    color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    background: var(--primary-soft);
+  }
+}

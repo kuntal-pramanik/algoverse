@@ -25,15 +25,4 @@
       <p class="w-full text-xs text-danger" role="alert">{{ error() }}</p>
     }
   </form>
-
-  <div aside class="panel p-4">
-    <h3 class="panel-title mb-2">Call stack</h3>
-    <ol class="stack font-mono text-xs">
-      @for (call of store.view()?.stack ?? []; track $index; let last = $last) {
-        <li [class.top]="last" [style.margin-left.rem]="$index * 0.5">{{ call }}</li>
-      } @empty {
-        <li class="text-dim">empty – no calls running</li>
-      }
-    </ol>
-  </div>
 </visualizer-template>

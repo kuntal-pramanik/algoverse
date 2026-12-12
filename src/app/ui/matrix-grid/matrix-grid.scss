@@ -86,3 +86,13 @@
     transform: scale(0.85);
   }
 }
+
+/* block separators (e.g. Sudoku 3×3 boxes): the wider column track holds the gap, the cell sits
+   at its end; the row gap is a top margin inside an auto-height row, so nothing overlaps */
+.cell.block-col {
+  justify-self: end;
+}
+
+.cell.block-row {
+  margin-top: var(--block-gap, 6px);
+}

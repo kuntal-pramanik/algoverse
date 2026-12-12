@@ -1,0 +1,154 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [code]="store.info.pseudocode"
+  [legend]="legend()"
+  [canvasMinHeight]="320"
+>
+  <segmented-control
+    toolbar
+    label="What to measure"
+    [options]="families"
+    [value]="store.family()"
+    (valueChange)="store.setFamily($event)"
+  />
+
+  <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Algorithms to compare">
+    @for (t of toggles(); track t.id) {
+      <button
+        type="button"
+        class="algo"
+        [class]="t.cls"
+        [class.on]="t.on"
+        [attr.aria-pressed]="t.on"
+        (click)="toggle(t.id)"
+      >
+        <span class="dot" aria-hidden="true"></span>{{ t.label }}
+      </button>
+    }
+    <span class="chip ml-auto">{{ view.sizes.length }} sizes · {{ yLabel() }}</span>
+  </div>
+
+  <growth-chart
+    [series]="chartSeries()"
+    [xs]="view.sizes"
+    [scale]="store.scale()"
+    [highlight]="view.currentN"
+    [yLabel]="yLabel()"
+    [yMax]="store.yMax()"
+  />
+
+  <div class="flex flex-wrap gap-2" aria-live="polite">
+    @for (s of view.series; track s.id) {
+      <span class="verdict" [class]="'vs-' + s.state">
+        <b>{{ s.label }}</b>
+        @if (s.fit) {
+          <span
+            >measured <b class="font-mono">O({{ s.fit }})</b></span
+          >
+        } @else {
+          <span class="text-dim">measuring…</span>
+        }
+        @if (s.expected) {
+          <span class="text-dim">· theory O({{ s.expected }})</span>
+        }
+      </span>
+    }
+  </div>
+
+  @if (rows().length) {
+    <div class="results">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">n</th>
+            @for (s of view.series; track s.id) {
+              <th scope="col">{{ s.label }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.n) {
+            <tr [class.now]="r.n === view.currentN">
+              <td class="font-mono">{{ r.n.toLocaleString('en-US') }}</td>
+              @for (c of r.cells; track c.id) {
+                <td class="font-mono">
+                  {{ c.value }} <span class="ratio">{{ c.ratio }}</span>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div controls class="flex flex-wrap items-end gap-4">
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Input shape</span>
+      <dropdown
+        label="Input shape"
+        [options]="shapeOptions()"
+        [value]="store.shape()"
+        (valueChange)="onShape($event)"
+      />
+    </label>
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Sizes</span>
+      <dropdown
+        label="Input sizes"
+        [options]="maxOptions"
+        [value]="store.customSizes() ? undefined : store.maxN()"
+        placeholder="Your own sizes"
+        (valueChange)="onMax($event)"
+      />
+    </label>
+    @if (store.family() === 'sorting') {
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">Count</span>
+        <dropdown
+          label="What to count"
+          [options]="metrics"
+          [value]="store.metric()"
+          (valueChange)="onMetric($event)"
+        />
+      </label>
+    }
+    <div class="flex flex-col gap-1.5">
+      <span class="panel-title">Chart</span>
+      <segmented-control
+        label="Chart axes"
+        [options]="scales"
+        [value]="store.scale()"
+        (valueChange)="store.setScale($event)"
+      />
+    </div>
+    <form
+      class="flex min-w-60 flex-[2] flex-col gap-1.5"
+      (submit)="$event.preventDefault(); applySizes()"
+    >
+      <span class="panel-title">Your own sizes</span>
+      <div class="flex gap-2">
+        <input
+          class="field flex-1 font-mono"
+          placeholder="100, 200, 400, 800, 1600"
+          aria-label="Custom input sizes"
+          [value]="sizesText()"
+          (input)="sizesText.set($any($event.target).value)"
+        />
+        <button type="submit" class="btn">Measure</button>
+      </div>
+    </form>
+    @if (store.family() === 'sorting') {
+      <button type="button" class="btn" (click)="store.reshuffle()">New random data</button>
+    }
+    @if (error()) {
+      <p class="w-full text-xs text-danger" role="alert">{{ error() }}</p>
+    } @else {
+      <p class="w-full text-xs text-dim">
+        Counts are averaged over several random inputs where the data is random. Log–log axes turn
+        every O(n<sup>k</sup>) curve into a straight line whose steepness is k.
+      </p>
+    }
+  </div>
+</visualizer-template>

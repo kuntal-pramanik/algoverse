@@ -4,9 +4,21 @@
 }
 
 .track {
+  --val-room: 1.5rem;
+
   position: relative;
   height: calc(var(--bar-h, 300px) + 1.5rem);
   padding-bottom: 1.5rem;
+}
+
+/* reserve room above the tallest bar for its value label, so it never spills onto
+   whatever sits above the chart (counters, chips, headings) */
+.track.with-values {
+  height: calc(var(--bar-h, 300px) + 1.5rem + var(--val-room));
+
+  .slot {
+    top: var(--val-room);
+  }
 }
 
 .slot {

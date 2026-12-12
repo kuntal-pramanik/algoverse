@@ -1,3 +1,5 @@
+import { CallSnapshot } from './calls';
+
 /** A value shown in the "calculations" panel. */
 export type VarValue = string | number | boolean | null;
 
@@ -11,6 +13,8 @@ export interface Frame<S> {
   readonly line?: number;
   /** Live variables / calculations for this step. */
   readonly vars?: Readonly<Record<string, VarValue>>;
+  /** Call stack and recursion tree, for recursive algorithms. */
+  readonly calls?: CallSnapshot;
 }
 
 /** Upper bound for generated frames so exponential algorithms stay responsive. */
