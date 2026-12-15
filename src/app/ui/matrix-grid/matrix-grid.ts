@@ -21,6 +21,7 @@ export interface CellRef {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[style.--size]': 'cellSize() + "px"',
+    '[style.--row]': '(rowHeight() ?? cellSize()) + "px"',
     '[style.--gap]': 'gap() + "px"',
     '(window:pointerup)': 'pressed.set(false)',
   },
@@ -30,6 +31,8 @@ export class MatrixGrid {
   readonly rowHeaders = input<readonly string[] | undefined>(undefined);
   readonly colHeaders = input<readonly string[] | undefined>(undefined);
   readonly cellSize = input(44);
+  /** Row height for tables with wide text cells (defaults to square cells). */
+  readonly rowHeight = input<number | undefined>(undefined);
   readonly gap = input(4);
   /** Board look (alternating squares) instead of table look. */
   readonly checker = input(false);

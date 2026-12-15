@@ -13,6 +13,7 @@ export const SUPPORTS_TARGET: readonly GraphAlgorithmId[] = [
   'dijkstra',
   'bellman-ford',
   'max-flow',
+  'zero-one-bfs',
 ];
 
 export type ClickMode = 'start' | 'target';

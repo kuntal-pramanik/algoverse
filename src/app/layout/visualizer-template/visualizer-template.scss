@@ -43,6 +43,47 @@
   box-shadow:
     inset 0 1px 0 var(--highlight),
     var(--shadow-md);
+
+  /* small screens: the bar floats over a card of the same width, so it gets its own surface
+     (::after, colours per theme in styles.css) on top of a soft fade (::before) */
+  @media (max-width: 1279.98px) {
+    container-type: scroll-state;
+    border-color: transparent;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+
+    &::before,
+    &::after {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    /* only while the bar floats; browsers without scroll-state queries just skip the fade */
+    &::before {
+      z-index: -2;
+      inset: -3.5rem -1rem -1.25rem;
+      background: linear-gradient(transparent, var(--dock-fade) 3.5rem);
+
+      @media (min-width: 640px) {
+        inset-inline: -1.5rem;
+      }
+
+      @container scroll-state(stuck: bottom) {
+        content: '';
+      }
+    }
+
+    &::after {
+      content: '';
+      z-index: -1;
+      inset: -1px;
+      border: 1px solid var(--dock-border);
+      border-radius: inherit;
+      background: var(--dock-bg);
+      box-shadow: var(--dock-shadow);
+    }
+  }
 }
 
 .badges {

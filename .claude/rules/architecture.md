@@ -14,6 +14,7 @@ src/app/
   features/<feature>/
     pages/<page>/       <page>.ts | .html | .scss | .spec.ts
     components/<name>/  <name>.ts | .html | .scss | .spec.ts
+    scenarios/          topics shown by layout/scenario-page: input fields + pure engine in one file
     services/           feature engine/API service (pure frame generators) + spec
     state/              feature signal store + spec
     models/             feature view-models and UI types only
