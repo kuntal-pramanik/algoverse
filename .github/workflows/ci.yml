@@ -158,6 +158,7 @@ jobs:
     name: SBOM - Software Bill of Materials
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -168,14 +169,30 @@ jobs:
           node-version: 24
 
       - name: Generate SBOM
-        run: |
-          npx --yes @cyclonedx/cdxgen -o sbom.json .
+        run: npx --yes @cyclonedx/cdxgen -o sbom.json .
 
-      - name: Upload SBOM
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Report Dependencies
+        run: python -m pip install reportlab
+
+      - name: Generate Professional SBOM PDF
+        run: |
+          python scripts/generate_security_report.py \
+            --input sbom.json \
+            --output sbom-report.pdf \
+            --type SBOM
+
+      - name: Upload SBOM Reports
         uses: actions/upload-artifact@v4
         with:
           name: algoverse-sbom
-          path: sbom.json
+          path: |
+            sbom.json
+            sbom-report.pdf
           if-no-files-found: error
           retention-days: 30
 
@@ -183,6 +200,7 @@ jobs:
     name: CBOM - Cryptography Bill of Materials
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -193,13 +211,29 @@ jobs:
           node-version: 24
 
       - name: Generate CBOM
-        run: |
-          npx --yes --package @cyclonedx/cdxgen cbom -o cbom.json .
+        run: npx --yes --package @cyclonedx/cdxgen cbom -o cbom.json .
 
-      - name: Upload CBOM
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Report Dependencies
+        run: python -m pip install reportlab
+
+      - name: Generate Professional CBOM PDF
+        run: |
+          python scripts/generate_security_report.py \
+            --input cbom.json \
+            --output cbom-report.pdf \
+            --type CBOM
+
+      - name: Upload CBOM Reports
         uses: actions/upload-artifact@v4
         with:
           name: algoverse-cbom
-          path: cbom.json
+          path: |
+            cbom.json
+            cbom-report.pdf
           if-no-files-found: error
           retention-days: 30
