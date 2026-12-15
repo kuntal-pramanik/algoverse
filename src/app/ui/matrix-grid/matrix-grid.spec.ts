@@ -43,4 +43,16 @@ describe('MatrixGrid', () => {
     expect(cells[18].classList.contains('block-row')).toBe(true);
     expect(cells[17].classList.contains('block-row')).toBe(false);
   });
+
+  it('has square cells unless a row height is given', async () => {
+    const fixture = TestBed.createComponent(MatrixGrid);
+    fixture.componentRef.setInput('rows', [[{ value: 1 }]]);
+    fixture.componentRef.setInput('cellSize', 80);
+    await fixture.whenStable();
+    const style = (fixture.nativeElement as HTMLElement).style;
+    expect(style.getPropertyValue('--row')).toBe('80px');
+    fixture.componentRef.setInput('rowHeight', 40);
+    await fixture.whenStable();
+    expect(style.getPropertyValue('--row')).toBe('40px');
+  });
 });

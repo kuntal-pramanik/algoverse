@@ -42,11 +42,22 @@ export class ArrayCells {
 
   protected readonly placed = computed(() =>
     this.cells()
-      .map((cell, pos) => ({ cell, pos, cls: `vs-${cell.state ?? 'default'}` }))
+      .map((cell, pos) => ({
+        cell,
+        pos,
+        cls: `vs-${cell.state ?? 'default'}`,
+        font: this.fontSize(String(cell.value)),
+      }))
       .sort((a, b) =>
         String(a.cell.id).localeCompare(String(b.cell.id), undefined, { numeric: true }),
       ),
   );
+
+  /** Long values (more than about 4 characters) get smaller text so they still fit the box. */
+  private fontSize(text: string): number | null {
+    const fits = (this.size() - 11) / (text.length * 0.61);
+    return fits < this.size() * 0.3 ? Math.max(8.5, fits) : null;
+  }
 
   /** Pointers sharing an index are stacked. */
   protected readonly placedPointers = computed(() => {

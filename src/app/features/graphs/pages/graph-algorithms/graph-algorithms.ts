@@ -6,11 +6,11 @@ import {
   inject,
   input,
   signal,
-  untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog';
 import { CounterexampleDto } from '../../../../data/models/counterexample';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import {
@@ -48,6 +48,10 @@ const SHORT: Record<GraphAlgorithmId, string> = {
   scc: 'SCC',
   articulation: 'Bridges',
   'max-flow': 'Max flow',
+  'tarjan-scc': 'Tarjan SCC',
+  'euler-path': 'Euler path',
+  'zero-one-bfs': '0-1 BFS',
+  'bipartite-matching': 'Matching',
 };
 
 @Component({
@@ -84,16 +88,6 @@ export class GraphAlgorithmsPage {
 
   /** Route param `:algo`. */
   readonly algo = input<string>('bfs');
-  /** Query params `?edges=A-B 4,…&start=A` from a shared link. */
-  readonly edgeList = input<string | undefined>(undefined, { alias: 'edges' });
-  readonly start = input<string | undefined>(undefined);
-
-  /** Query params that recreate this run (used by "Copy link"). */
-  protected readonly share = computed(() => ({
-    edges: this.store.edgeText(),
-    start: this.store.needsStart() ? this.store.start() : undefined,
-  }));
-
   protected readonly options: SegmentOption<GraphAlgorithmId>[] = GRAPH_ALGORITHMS.map((id) => ({
     id,
     label: SHORT[id],
@@ -184,15 +178,7 @@ export class GraphAlgorithmsPage {
       const id = this.algo() as GraphAlgorithmId;
       if (GRAPH_ALGORITHMS.includes(id)) this.store.selectAlgorithm(id);
     });
-    // a shared link carries its edge list and start vertex in the address
-    effect(() => {
-      const edges = this.edgeList();
-      const start = this.start();
-      untracked(() => {
-        if (edges) this.store.applyCustom(edges);
-        if (start) this.store.setStart(start);
-      });
-    });
+    restoreShared((p) => this.store.restore(p));
   }
 
   protected choose(id: GraphAlgorithmId): void {

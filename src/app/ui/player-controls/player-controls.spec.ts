@@ -15,4 +15,18 @@ describe('PlayerControls', () => {
     await fixture.whenStable();
     expect(el.textContent).toContain('2 / 3');
   });
+
+  it('jumps to a mark on the timeline', async () => {
+    const player = new StepPlayer<number>();
+    player.load([0, 1, 2, 3, 4].map((state) => ({ state, note: '' })));
+    const fixture = TestBed.createComponent(PlayerControls);
+    fixture.componentRef.setInput('player', player);
+    fixture.componentRef.setInput('markers', [{ index: 3, kind: 'swap' }]);
+    await fixture.whenStable();
+    const tick = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.tick')!;
+    expect(tick.style.getPropertyValue('--at')).toBe('0.75');
+    expect(tick.getAttribute('aria-label')).toBe('Step 4: swap or move');
+    tick.click();
+    expect(player.index()).toBe(3);
+  });
 });

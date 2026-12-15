@@ -2,6 +2,7 @@
 <visualizer-template
   class="pf"
   [player]="store.player"
+  [share]="store.share()"
   [code]="store.info().pseudocode"
   [legend]="legend"
   [canvasMinHeight]="420"
@@ -65,8 +66,9 @@
       </div>
     </div>
     <p class="text-xs text-muted">
-      Weighted cells cost 5 to step on (normal cells cost 1). BFS and DFS ignore weights; Dijkstra
-      and A* route around them when that is cheaper. Editing the grid clears the current run – press
+      Weighted cells cost 5 to step on (normal cells cost 1). Dijkstra and A* route around them when
+      that is cheaper; BFS, DFS, bidirectional and jump point search ignore weights. Editing the
+      grid clears the current run – press
       <b>Find path</b> to search again.
     </p>
   </div>
@@ -82,6 +84,14 @@
       </li>
       <li>
         <b class="text-(--text)">A*</b> – f = g + h: optimal like Dijkstra, focused like Greedy.
+      </li>
+      <li>
+        <b class="text-(--text)">Bidirectional</b> – two BFS ripples from both ends meet in the
+        middle; ignores weights.
+      </li>
+      <li>
+        <b class="text-(--text)">Jump point</b> – A* that skips along straight lines and stops only
+        where a wall forces a decision; ignores weights.
       </li>
     </ul>
   </div>

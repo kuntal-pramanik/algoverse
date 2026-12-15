@@ -37,6 +37,10 @@ export class CodePanel {
   /** Show the copy button. */
   readonly copyable = input(true);
   readonly copyCode = output<string>();
+  /** Pseudocode lines that run in the current animation; these can be clicked. */
+  readonly runnable = input<ReadonlySet<number>>(new Set());
+  /** The learner asks to jump to the next step that runs this pseudocode line. */
+  readonly lineJump = output<number>();
 
   protected readonly pseudo = PSEUDO_TAB;
 
@@ -47,11 +51,17 @@ export class CodePanel {
     const active = this.active();
     const tab = this.current();
     const lines = tab
-      ? tab.lines.map((l) => ({ text: l.text, on: l.step !== undefined && l.step === active }))
-      : this.lines().map((text, i) => ({ text, on: i === active }));
-    return lines.map(({ text, on }) => {
+      ? tab.lines.map((l) => ({ text: l.text, step: l.step }))
+      : this.lines().map((text, step) => ({ text, step }));
+    const runnable = this.runnable();
+    return lines.map(({ text, step }: { text: string; step?: number }) => {
       const indent = text.length - text.trimStart().length;
-      return { indent, text: text.trimStart(), on };
+      return {
+        indent,
+        text: text.trimStart(),
+        on: step !== undefined && step === active,
+        jump: step !== undefined && runnable.has(step) ? step : null,
+      };
     });
   });
 

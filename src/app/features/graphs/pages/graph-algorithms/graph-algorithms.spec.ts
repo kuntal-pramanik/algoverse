@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router, provideRouter } from '@angular/router';
 import { GraphAlgorithmsPage } from './graph-algorithms';
 
 describe('GraphAlgorithmsPage', () => {
@@ -68,10 +68,13 @@ describe('GraphAlgorithmsPage', () => {
   });
 
   it('switches to the drawing board and opens a shared graph from the address', async () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: {
+        snapshot: { queryParamMap: convertToParamMap({ edges: 'P-Q, Q-R', start: 'Q' }) },
+      },
+    });
     const fixture = TestBed.createComponent(GraphAlgorithmsPage);
     fixture.componentRef.setInput('algo', 'bfs');
-    fixture.componentRef.setInput('edges', 'P-Q, Q-R'); // the ?edges= query param
-    fixture.componentRef.setInput('start', 'Q');
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelectorAll('graph-canvas g.node').length).toBe(3);

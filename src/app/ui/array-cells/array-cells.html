@@ -13,7 +13,7 @@
         [class.empty]="p.cell.empty"
         [style.transform]="'translateX(' + p.pos * step() + 'px)'"
       >
-        <span class="v">{{ p.cell.value }}</span>
+        <span class="v" [style.font-size.px]="p.font">{{ p.cell.value }}</span>
         @if (showIndex()) {
           <span class="idx">{{ p.cell.caption ?? p.pos }}</span>
         }

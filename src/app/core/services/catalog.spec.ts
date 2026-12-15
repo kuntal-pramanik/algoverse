@@ -50,6 +50,27 @@ describe('CatalogService', () => {
     expect(service.search('zzzz')).toEqual([]);
   });
 
+  it('needs every typed word and forgives typos only when nothing matches exactly', () => {
+    expect(service.search('tree b+')[0].id).toBe('b-plus-tree');
+    expect(service.search('stable quick')).toEqual([]);
+    expect(service.search('sort stable')[0].category).toBe('sorting');
+    for (const [typed, id] of [
+      ['djikstra', 'dijkstra'],
+      ['fibonaci', 'fibonacci'],
+      ['bubbel sort', 'bubble'],
+      ['knapsak', 'knapsack'],
+      ['consistant hashing', 'consistent-hashing'],
+    ])
+      expect(
+        service
+          .search(typed)
+          .slice(0, 3)
+          .map((t) => t.id),
+        typed,
+      ).toContain(id);
+    expect(service.search('qwertyuiop')).toEqual([]);
+  });
+
   it('offers real code in four languages for its code topics, mapped to pseudocode lines', () => {
     for (const id of ['bubble', 'selection', 'insertion', 'merge', 'quick', 'binary-search']) {
       const samples = service.code(id);

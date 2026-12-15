@@ -29,6 +29,23 @@ describe('CallTree', () => {
     expect(el.querySelectorAll('line.edge.live').length).toBe(1);
   });
 
+  it('pads the drawing evenly, so a tree that fits does not scroll', async () => {
+    const el = await render((t) => {
+      t.enter('f(2)', '2');
+      t.enter('f(1)', '1');
+      t.exit();
+      t.enter('f(0)', '0');
+      t.exit();
+    });
+    const svg = el.querySelector('svg')!;
+    const xs = [...el.querySelectorAll('g.node')].map((g) =>
+      Number(/translate\((\S+)/.exec(g.getAttribute('transform')!)![1]),
+    );
+    const width = Number(svg.getAttribute('width'));
+    expect(width - Math.max(...xs)).toBe(Math.min(...xs));
+    expect(parseFloat(svg.style.minWidth)).toBeLessThan(width);
+  });
+
   it('summarises trees that are too big to draw', async () => {
     const el = await render((t) => {
       t.enter('root');

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { OpAction, OpEvent, OpField, TreeOps } from '../../components/tree-ops/tree-ops';
@@ -15,6 +16,16 @@ import { UF_MAX, UF_MIN, UnionFindStore } from '../../state/union-find-store';
 })
 export class UnionFindPage {
   protected readonly store = inject(UnionFindStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      union: (a, b) => this.store.union(a ?? '', b ?? ''),
+      find: (a) => this.store.find(a ?? ''),
+      resize: (n) => this.store.resize(n ?? ''),
+      reset: () => this.store.reset(),
+    },
+    { fresh: ['resize', 'reset'] },
+  );
 
   protected readonly unionFields = computed<OpField[]>(() => [
     { key: 'a', label: `Element a (0–${this.store.n() - 1})`, initial: '3', mono: true },
@@ -47,12 +58,12 @@ export class UnionFindPage {
   ];
 
   protected onOp(e: OpEvent): void {
-    if (e.id === 'union') this.store.union(e.values['a'] ?? '', e.values['b'] ?? '');
-    else this.store.find(e.values['a'] ?? '');
+    const a = e.values['a'] ?? '';
+    if (e.id === 'union') this.ops.run('union', a, e.values['b'] ?? '');
+    else this.ops.run('find', a);
   }
 
   protected onSize(e: OpEvent): void {
-    if (e.id === 'resize') this.store.resize(e.values['n'] ?? '');
-    else this.store.reset();
+    this.ops.run(e.id, ...(e.id === 'resize' ? [e.values['n'] ?? ''] : []));
   }
 }

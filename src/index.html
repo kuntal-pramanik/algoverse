@@ -23,6 +23,12 @@
           var root = document.documentElement;
           if (light) root.classList.add('light');
           root.style.colorScheme = light ? 'light' : 'dark';
+          var contrast = localStorage.getItem('dsa-contrast');
+          if (
+            contrast ? contrast === 'high' : window.matchMedia('(prefers-contrast: more)').matches
+          )
+            root.classList.add('high-contrast');
+          if (localStorage.getItem('dsa-palette') === 'safe') root.classList.add('color-safe');
           if (localStorage.getItem('dsa-sidebar-collapsed') === '1')
             root.classList.add('sidebar-rail');
         } catch (e) {}
