@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  linkedSignal,
+  signal,
+  computed,
+} from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { MatrixGrid } from '../../../../ui/matrix-grid/matrix-grid';
@@ -15,6 +23,10 @@ import { WORD_LIMITS, WordSearchStore } from '../../state/word-search-store';
 })
 export class WordSearchPage {
   protected readonly store = inject(WordSearchStore);
+  protected readonly share = computed(() => ({
+    board: this.store.board().join(' '),
+    word: this.store.word(),
+  }));
   protected readonly code = PUZZLE_CODE.wordSearch;
   protected readonly L = WORD_LIMITS;
   protected readonly boardText = linkedSignal(() => this.store.board().join(' '));
@@ -28,6 +40,13 @@ export class WordSearchPage {
     { state: 'removed', label: 'Mismatch / dead end' },
     { state: 'found', label: 'Word found' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      const board = p['board'] ?? this.store.board().join(' ');
+      this.error.set(this.store.apply(board, p['word'] ?? this.store.word()) ?? '');
+    });
+  }
 
   protected apply(): void {
     this.error.set(this.store.apply(this.boardText(), this.wordText()) ?? '');

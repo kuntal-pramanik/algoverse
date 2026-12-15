@@ -2,6 +2,7 @@
 @let t = store.topic();
 <visualizer-template
   [player]="store.player"
+  [share]="share()"
   [code]="store.info().pseudocode"
   [legend]="legends[t]"
   [canvasMinHeight]="300"

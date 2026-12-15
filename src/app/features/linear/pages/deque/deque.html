@@ -1,5 +1,6 @@
 <visualizer-template
   [player]="store.player"
+  [share]="ops.share()"
   [code]="store.code()"
   [legend]="legend"
   [canvasMinHeight]="240"
@@ -33,32 +34,17 @@
         <button type="button" class="btn" [disabled]="store.full()" (click)="push('pushFront')">
           ⇤ Push front
         </button>
-        <button
-          type="button"
-          class="btn"
-          [disabled]="store.empty()"
-          (click)="store.run('popFront')"
-        >
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="ops.run('popFront')">
           Pop front
         </button>
-        <button
-          type="button"
-          class="btn"
-          [disabled]="store.empty()"
-          (click)="store.run('peekFront')"
-        >
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="ops.run('peekFront')">
           Peek front
         </button>
         <button type="submit" class="btn btn-primary" [disabled]="store.full()">Push back ⇥</button>
-        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.run('popBack')">
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="ops.run('popBack')">
           Pop back
         </button>
-        <button
-          type="button"
-          class="btn"
-          [disabled]="store.empty()"
-          (click)="store.run('peekBack')"
-        >
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="ops.run('peekBack')">
           Peek back
         </button>
       </div>

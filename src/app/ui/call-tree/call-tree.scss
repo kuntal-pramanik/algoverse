@@ -59,6 +59,10 @@
 
 svg {
   display: block;
+
+  /* shrink to fit (down to the inline min-width), then scroll */
+  max-width: 100%;
+  height: auto;
   font-family: var(--font-mono);
 }
 

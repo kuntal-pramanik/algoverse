@@ -26,6 +26,16 @@ const EMPTY_STATE: GraphState = {
   columns: ['node', 'value', 'parent'],
 };
 
+/** Reads `A:40:80,B:120:60` (vertex positions of a drawn graph); broken entries are skipped. */
+function parsePositions(text: string): Record<string, { x: number; y: number }> {
+  const out: Record<string, { x: number; y: number }> = {};
+  for (const part of text.split(',')) {
+    const m = /^([A-Z0-9]{1,4}):(-?\d{1,4}(?:\.\d+)?):(-?\d{1,4}(?:\.\d+)?)$/.exec(part);
+    if (m) out[m[1]] = { x: Number(m[2]), y: Number(m[3]) };
+  }
+  return out;
+}
+
 /** Page-scoped state for the graph algorithms visualizer. */
 @Injectable()
 export class GraphStore {
@@ -43,6 +53,9 @@ export class GraphStore {
   private readonly _error = signal('');
   /** "Watch it fail": run Dijkstra on a negative-weight graph on purpose. */
   private readonly _failDemo = signal(false);
+
+  /** The custom graph was drawn, so its vertex positions matter. */
+  private readonly _drawn = signal(false);
 
   readonly algorithm = this._algorithm.asReadonly();
   readonly presetId = this._presetId.asReadonly();
@@ -75,6 +88,19 @@ export class GraphStore {
 
   /** Edge list of the current graph, used to prefill the editor. */
   readonly edgeText = computed(() => this.parser.format(this.preset()));
+  /** Query parameters that recreate this run: a preset by name, or the learner's own graph. */
+  readonly share = computed(() => {
+    const p = this.preset();
+    const own = p.id === CUSTOM_PRESET_ID;
+    return {
+      graph: own ? '' : p.id,
+      edges: own ? this.edgeText() : '',
+      at: own && this._drawn() ? p.nodes.map((n) => `${n.id}:${n.x}:${n.y}`).join(',') : '',
+      start: this.needsStart() ? this._start() : '',
+      target: this.supportsTarget() ? (this._target() ?? '') : '',
+      fail: this._failDemo() ? '1' : '',
+    };
+  });
   readonly view = computed<GraphState>(() => this.player.current()?.state ?? EMPTY_STATE);
 
   constructor() {
@@ -102,6 +128,16 @@ export class GraphStore {
     this.endFailDemo();
     this.usePreset(id);
     this.rebuild(true);
+  }
+
+  /** Applies the parameters of a shared link; whatever does not fit the algorithm is ignored. */
+  restore(p: Readonly<Record<string, string | undefined>>): void {
+    const { graph, edges, start, target } = p;
+    if (edges && p['fail'] === '1') this.loadCounterexample(edges);
+    else if (edges) this.applyCustom(edges, p['at'] ? parsePositions(p['at']) : undefined);
+    else if (graph && this.presets().some((x) => x.id === graph)) this.selectPreset(graph);
+    if (start) this.setStart(start);
+    if (target) this.setTarget(target);
   }
 
   setStart(id: string): void {
@@ -155,6 +191,7 @@ export class GraphStore {
           nodes: result.preset.nodes.map((n) => ({ ...n, ...(positions[n.id] ?? {}) })),
         }
       : result.preset;
+    this._drawn.set(!!positions);
     this._custom.set(preset);
     this.usePreset(CUSTOM_PRESET_ID);
     this.rebuild(true);
@@ -177,6 +214,7 @@ export class GraphStore {
     }
     this._error.set('');
     this._failDemo.set(true);
+    this._drawn.set(false);
     this._custom.set(result.preset);
     this.usePreset(CUSTOM_PRESET_ID);
     this.rebuild(true);

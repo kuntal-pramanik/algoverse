@@ -7,6 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
@@ -85,6 +86,8 @@ const LEGENDS: Record<TechniqueMode, LegendItem[]> = {
 })
 export class TechniquePage {
   protected readonly store = inject(TechniquesStore);
+  /** Query params that recreate this run. */
+  protected readonly share = computed(() => ({ mode: this.store.mode(), ...this.store.form() }));
 
   /** Route data `technique`. */
   readonly technique = input<string>('two-pointers');
@@ -102,6 +105,16 @@ export class TechniquePage {
     effect(() => {
       const id = this.technique() as TechniqueId;
       if (TECHNIQUES[id]) this.store.selectTechnique(id);
+    });
+    restoreShared((p) => {
+      const mode = this.store.modes().find((m) => m.id === p['mode'])?.id;
+      if (mode) this.store.selectMode(mode);
+      const form = this.store.form();
+      this.store.apply({
+        input: p['input'] ?? form.input,
+        param: p['param'] ?? form.param,
+        extra: p['extra'] ?? form.extra,
+      });
     });
     // mirror the store's form (defaults, sorted input…) into the editable fields
     effect(() => {
