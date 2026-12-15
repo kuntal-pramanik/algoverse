@@ -34,7 +34,8 @@ engine (pure)  ──frames──▶  StepPlayer (signals)  ──current frame�
    └──── store (page scoped) ─────┴─────────── page + VisualizerTemplate ─┘
 ```
 
-- `shared/player` – `Frame<S>`, `FrameRecorder`, `StepPlayer`.
+- `shared/player` – `Frame<S>`, `FrameRecorder`, `StepPlayer`, timeline marks (`markers.ts`, derived from
+  the `swap` / `found` states, calls and lines of the frames – engines need no extra work).
 - `ui/` – `bar-chart`, `array-cells`, `graph-canvas`, `matrix-grid`, `player-controls`, `code-panel`,
   `vars-panel`, `legend`, `scene-view`, `plane-view`, `span-chart`, `segmented-control`, `complexity-badges`.
 - `layout/scenario-page` – one page for every topic that is described by a `Scenario` (see below).
@@ -43,6 +44,9 @@ engine (pure)  ──frames──▶  StepPlayer (signals)  ──current frame�
 - `data/mocks/catalog.ts` – the single source of truth for categories, topics and routes. Add a topic
   there first, then its route in the feature's `<feature>.routes.ts`, and its lesson in
   `data/mocks/lessons*.ts`.
+- Home cards draw a small preview: `data/mocks/thumbs.ts` picks the kind (category default or per topic).
+- Viewing aids are classes on `<html>` set by `ThemeService` (and the boot script in `index.html`):
+  `light`, `high-contrast`, `color-safe`. Colour only through the tokens and `vs-*` states.
 - Topics are a free-form catalog (no completion ticks or progress UI).
 
 ## Adding a visualizer

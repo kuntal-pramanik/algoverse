@@ -47,5 +47,6 @@ src/app/
   completion ticks, progress bars or "step N of the path" UI.
 - `CATEGORIES` order in `data/mocks/catalog.ts` only groups topics (sidebar, home explorer, Previous /
   Next topic links via `CatalogService.path()`).
-- `core/services/progress.ts` remembers opened topics privately (localStorage) only so the lesson panel
-  starts collapsed on a repeat visit – it is never shown to the user.
+- `core/services/progress.ts` remembers opened topics privately (localStorage): the lesson panel starts
+  collapsed on a repeat visit, and the search overlay lists the last few under "Recently opened". Never
+  turn it into progress UI.

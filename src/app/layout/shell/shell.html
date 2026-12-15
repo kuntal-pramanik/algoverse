@@ -5,7 +5,11 @@
   <div class="scrim lg:hidden" (click)="navOpen.set(false)" aria-hidden="true"></div>
 }
 <div class="main" [class.rail]="prefs.sidebarCollapsed()">
-  <topbar (menu)="navOpen.set(true)" (openSearch)="paletteOpen.set(true)" />
+  <topbar
+    (menu)="navOpen.set(true)"
+    (openSearch)="paletteOpen.set(true)"
+    (shortcuts)="shortcutsOpen.set(true)"
+  />
   <main id="main" class="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
     <router-outlet />
   </main>
@@ -14,5 +18,6 @@
     browser.
   </footer>
 </div>
-<command-palette [(open)]="paletteOpen" />
+<command-palette [(open)]="paletteOpen" (shortcuts)="shortcutsOpen.set(true)" />
+<shortcuts-dialog [(open)]="shortcutsOpen" />
 <snackbar-host />

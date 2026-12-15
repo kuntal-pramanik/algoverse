@@ -1,0 +1,49 @@
+<button
+  type="button"
+  class="btn btn-ghost btn-icon"
+  aria-label="Display options"
+  aria-haspopup="true"
+  [attr.aria-expanded]="open()"
+  [tooltip]="open() ? null : 'Display options'"
+  tooltipPlacement="bottom"
+  (click)="open.set(!open())"
+>
+  <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8">
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </svg>
+</button>
+@if (open()) {
+  <div class="menu glass" role="group" aria-label="Display options">
+    <button
+      type="button"
+      class="item"
+      role="switch"
+      [attr.aria-checked]="theme.highContrast()"
+      (click)="theme.setHighContrast(!theme.highContrast())"
+    >
+      <span>
+        <span class="name">High contrast</span>
+        <span class="text">Stronger text, borders and outlines</span>
+      </span>
+      <span class="switch" [class.on]="theme.highContrast()"></span>
+    </button>
+    <button
+      type="button"
+      class="item"
+      role="switch"
+      [attr.aria-checked]="theme.colorSafe()"
+      (click)="theme.setColorSafe(!theme.colorSafe())"
+    >
+      <span>
+        <span class="name">Colour-blind safe colours</span>
+        <span class="text">No red / green pairs; removed items are dashed</span>
+      </span>
+      <span class="switch" [class.on]="theme.colorSafe()"></span>
+    </button>
+    <button type="button" class="item" (click)="showShortcuts()">
+      <span class="name">Keyboard shortcuts</span>
+      <kbd class="chip">?</kbd>
+    </button>
+  </div>
+}

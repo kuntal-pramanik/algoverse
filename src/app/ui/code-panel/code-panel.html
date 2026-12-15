@@ -1,4 +1,4 @@
-<div class="mb-2 flex items-center justify-between gap-2">
+<div class="head mb-2 flex items-center justify-between gap-2">
   @if (tabs().length) {
     <div class="tabs" role="tablist" aria-label="Code language">
       <button
@@ -47,10 +47,23 @@
   @for (row of rows(); track $index) {
     <li class="line" [class.is-active]="row.on" [attr.aria-current]="row.on ? 'step' : null">
       <span class="ln">{{ $index + 1 }}</span>
-      <span class="txt" [style.padding-left.ch]="row.indent">{{ row.text }}</span>
+      @if (row.jump !== null) {
+        <button
+          type="button"
+          class="txt jump"
+          [style.padding-left.ch]="row.indent"
+          (click)="lineJump.emit(row.jump)"
+          [textContent]="row.text"
+        ></button>
+      } @else {
+        <span class="txt" [style.padding-left.ch]="row.indent">{{ row.text }}</span>
+      }
     </li>
   }
 </ol>
 @if (current()) {
   <p class="hint">Highlighted lines do what the current pseudocode step does.</p>
+}
+@if (runnable().size) {
+  <p class="hint">Click a line to jump to the next time it runs.</p>
 }

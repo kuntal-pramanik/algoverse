@@ -44,22 +44,38 @@ Every topic opens with a beginner lesson (concept, analogy, steps, worked exampl
 your own input, and narrates each step with the _what_ and the _why_. Browse freely from the sidebar,
 the searchable home explorer or `Ctrl+K`.
 
-Learning tools on the visualizer pages:
+Learning tools and display options:
 
 - **Playback** – play / pause / step / scrub / speed controls that stay in view, synced pseudocode
   (and Python, JavaScript, Java and C++ for some topics), live variables, colour legend, Big-O badges
 - **Shareable links** – "Copy link" keeps your input, the operations you ran and the current step
+- **Timeline marks & clickable pseudocode** – jump to swaps, recursive calls and results, or click a code
+  line to go to the next time it runs
+- **Your layout** – resize or hide the side column, fold its panels, zoom and pan large graphs and trees
+- **Search** – `Ctrl+K` forgives typos, lists recently opened topics and runs actions ("toggle theme")
+- **Accessibility** – high contrast, colour-blind safe colours, keyboard shortcuts
 - **Predict mode** – pauses at key moments and asks what happens next
 - **Call stack & recursion tree** – for recursive sorts, tree traversals, backtracking and memoized DP
+- **Sorting race, complexity lab and sandbox** – compare two sorts, measure Big-O, or write your own sort
 - **Watch it fail** – inputs that break an algorithm or hit its worst case, for some topics
 - **Draw your own graph**, and an optional **sound mode** for sorting
 
-Keyboard: `Space` play / pause, `←`/`→` step, `Home`/`End` jump, `Ctrl+K` search, `Ctrl+B` sidebar.
+Keyboard: `Space` play / pause, `←`/`→` step, `Shift`+`←`/`→` timeline marks, `Home`/`End` jump, `Ctrl+K`
+search, `Ctrl+B` sidebar, `?` all shortcuts.
+
+## Documentation
+
+Open these in a browser; they work offline:
+
+- [User guide](<docs/AlgoVerse - User Guide v1.0.html>) – getting around, every tool, input formats, glossary, FAQ
+- [Application & developer guide](<docs/AlgoVerse - Application & Developer Guide v1.0.html>) – how it works,
+  architecture, adding a topic, tests and CI
+- `CLAUDE.md` and `.claude/rules/` – the conventions in short form
 
 ## Development
 
 ```bash
-npm install              # also installs the git hooks (husky)
+npm install              # Node 24; also installs the git hooks (husky)
 npm start                # http://localhost:4200
 npm run check            # format check, lint, stylelint, typecheck, both test runners
 npm run build            # production build
@@ -68,4 +84,6 @@ npm run build            # production build
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix(ui): …`);
 the commit-msg hook and CI enforce it.
 
-Project structure and conventions: see `CLAUDE.md` and `.claude/rules/`.
+Most new topics need a single file: describe the inputs and the engine as a _scenario_
+(`src/app/features/<feature>/scenarios/`), then add the catalog entry, lesson and route. The developer guide
+shows a complete example.

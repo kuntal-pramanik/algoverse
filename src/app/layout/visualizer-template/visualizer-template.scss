@@ -2,6 +2,31 @@
   display: block;
 }
 
+/* desktop: canvas | divider | side column; below xl everything is one column */
+.split {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1rem min(var(--aside, 360px), 60%);
+    gap: 0;
+  }
+
+  .columns.solo {
+    grid-template-columns: minmax(0, 1fr) 1rem;
+
+    .side {
+      display: none;
+    }
+  }
+
+  .split {
+    display: block;
+  }
+}
+
 .narration {
   position: relative;
   display: flex;
