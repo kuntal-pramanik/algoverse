@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { GraphCanvas } from '../../../../ui/graph-canvas/graph-canvas';
@@ -16,6 +17,10 @@ import { MergeListsStore } from '../../state/list-algorithms-stores';
 })
 export class MergeListsPage {
   protected readonly store = inject(MergeListsStore);
+  protected readonly share = computed(() => ({
+    a: this.store.model().a.join(','),
+    b: this.store.model().b.join(','),
+  }));
   protected readonly max = MERGE_MAX;
   protected readonly aText = signal('1, 4, 7, 9');
   protected readonly bText = signal('2, 3, 8, 10, 12');
@@ -28,6 +33,15 @@ export class MergeListsPage {
     { state: 'active', label: 'tail' },
     { state: 'sorted', label: 'In the merged list' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      if (p['a'] === undefined && p['b'] === undefined) return;
+      this.aText.set(p['a'] ?? '');
+      this.bText.set(p['b'] ?? '');
+      this.load();
+    });
+  }
 
   protected load(): void {
     const a = listField(this.aText(), MERGE_MAX);

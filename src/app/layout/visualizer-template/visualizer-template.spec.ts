@@ -36,6 +36,17 @@ describe('VisualizerTemplate', () => {
     expect(el.textContent).toContain('ops');
   });
 
+  it('docks the playback bar only when there is a run to control', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const bar = (fixture.nativeElement as HTMLElement).querySelector('.transport')!;
+    expect(bar.querySelector('player-controls')).toBeTruthy();
+    expect(bar.classList).toContain('docked');
+    fixture.componentInstance.player.load([{ state: 1, note: 'idle' }]);
+    await fixture.whenStable();
+    expect(bar.classList).not.toContain('docked');
+  });
+
   it('steps with the keyboard', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();

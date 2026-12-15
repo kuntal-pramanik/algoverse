@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { GrowthChart, GrowthSeries } from '../../../../ui/growth-chart/growth-chart';
@@ -92,6 +93,13 @@ export class ComplexityLabPage {
       }),
     }));
   });
+
+  constructor() {
+    restoreShared((p) => {
+      this.sizesText.set(p['sizes'] ?? '');
+      this.error.set(this.store.restore(p));
+    });
+  }
 
   protected toggle(id: LabAlgorithmId): void {
     this.store.toggleAlgorithm(id);

@@ -80,9 +80,9 @@
           @if (pn.node.shape === 'rect') {
             <rect
               class="shape"
-              [attr.x]="-radius() * 1.25"
+              [attr.x]="-(pn.node.width ?? radius() * 2.5) / 2"
               [attr.y]="-radius() * 0.85"
-              [attr.width]="radius() * 2.5"
+              [attr.width]="pn.node.width ?? radius() * 2.5"
               [attr.height]="radius() * 1.7"
               rx="9"
             />

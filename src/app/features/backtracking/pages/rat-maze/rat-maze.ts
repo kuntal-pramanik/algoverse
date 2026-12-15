@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  linkedSignal,
+  signal,
+  computed,
+} from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { freshSeed } from '../../../../shared/random/seeded-random';
 import { LegendItem } from '../../../../shared/visual/visual-state';
@@ -16,6 +24,7 @@ import { MAZE_MAX, MAZE_MIN, MazePresetId, MazeStore } from '../../state/maze-st
 })
 export class RatMazePage {
   protected readonly store = inject(MazeStore);
+  protected readonly share = computed(() => ({ maze: this.store.text() }));
   protected readonly code = PUZZLE_CODE.ratMaze;
   protected readonly min = MAZE_MIN;
   protected readonly max = MAZE_MAX;
@@ -34,6 +43,12 @@ export class RatMazePage {
     { state: 'wall', label: 'Wall' },
     { state: 'path', label: 'Escape route' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      if (p['maze']) this.store.load(p['maze']);
+    });
+  }
 
   protected toggle(cell: CellRef): void {
     this.store.toggle(cell.row, cell.col);

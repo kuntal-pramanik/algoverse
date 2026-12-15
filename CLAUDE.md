@@ -36,7 +36,8 @@ engine (pure)  ──frames──▶  StepPlayer (signals)  ──current frame�
 
 - `shared/player` – `Frame<S>`, `FrameRecorder`, `StepPlayer`.
 - `ui/` – `bar-chart`, `array-cells`, `graph-canvas`, `matrix-grid`, `player-controls`, `code-panel`,
-  `vars-panel`, `legend`, `segmented-control`, `complexity-badges`.
+  `vars-panel`, `legend`, `scene-view`, `plane-view`, `span-chart`, `segmented-control`, `complexity-badges`.
+- `layout/scenario-page` – one page for every topic that is described by a `Scenario` (see below).
 - `layout/visualizer-template` – page chrome for every visualizer (header from catalog by URL, narration,
   canvas, transport, pseudocode, variables, keyboard shortcuts).
 - `data/mocks/catalog.ts` – the single source of truth for categories, topics and routes. Add a topic
@@ -46,7 +47,29 @@ engine (pure)  ──frames──▶  StepPlayer (signals)  ──current frame�
 
 ## Adding a visualizer
 
+Two ways; prefer the first for a new stand-alone topic.
+
+**A. Scenario (one file, no page)** – for topics that fit a small form or a few operation buttons:
+
+1. Add the topic to `data/mocks/catalog.ts` and its lesson to `data/mocks/lessons/`.
+2. Write `features/<feature>/scenarios/<topic>.ts`: a `Scenario` (`layout/scenario-page/scenario.ts`) with
+   fields, legend, pseudocode and a pure `run()` (algorithm) or `create()` (data structure with
+   operations). Draw with `SceneTracer` and the panel helpers in `ui/scene-view/scene.ts`; read input with
+   `shared/input/parse.ts` (throws `InputError`, shown next to the form).
+3. Route it in `<feature>.routes.ts` before any `:param` route: `loadComponent: scenarioPage` plus
+   `resolve: { scenario: () => import('./scenarios/<topic>').then((m) => m.X) }`.
+4. Add correctness checks to the folder's `scenarios.spec.ts`. Sharing, examples, errors and frame rules
+   come for free (`src/app/scenarios.spec.ts` checks every scenario).
+
+**B. Own page** – when it needs its own controls or renderer, or belongs to an existing engine:
+
 1. Add the topic to `data/mocks/catalog.ts`.
 2. In `features/<feature>/`: model types → engine that returns `Frame<State>[]` (with pseudocode) →
    page-scoped store owning a `StepPlayer` → page using `<visualizer-template>` and a ui renderer.
-3. Specs for engine (correctness on the final frame), store and page.
+3. Make its input shareable: bind `[share]` on `<visualizer-template>` and read it back with
+   `restoreShared()`; for data structures run every operation through an `OpHistory`
+   (`core/services/share-link.ts`). Add a non-default input to `src/app/share-links.spec.ts`, which
+   checks that a link restores exactly the same run.
+4. Specs for engine (correctness on the final frame), store and page.
+
+Browser title and description come from the catalog (`core/services/topic-title.ts`) – no route `title`.

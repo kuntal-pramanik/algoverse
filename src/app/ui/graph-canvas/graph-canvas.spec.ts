@@ -22,4 +22,18 @@ describe('GraphCanvas', () => {
     el.querySelectorAll('g.node')[1].dispatchEvent(new MouseEvent('click'));
     expect(clicks).toEqual(['B']);
   });
+
+  it('makes room for wide rectangular nodes', async () => {
+    const viewWidth = async (width?: number) => {
+      const fixture = TestBed.createComponent(GraphCanvas);
+      fixture.componentRef.setInput('nodes', [
+        { id: 'A', x: 0, y: 0, label: 'A', shape: 'rect', width },
+        { id: 'B', x: 300, y: 0, label: 'B' },
+      ]);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      return Number(el.querySelector('svg')!.getAttribute('viewBox')!.split(' ')[2]);
+    };
+    expect(await viewWidth(120)).toBeGreaterThan(await viewWidth());
+  });
 });

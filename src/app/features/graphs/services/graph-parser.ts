@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { GraphPreset, GraphPresetEdge } from '../../../data/mocks/graphs';
 import { circleLayout } from '../../../shared/geometry/tree-layout';
+import { moreIncompatibility } from './graph-engine-more';
 
 export const CUSTOM_PRESET_ID = 'custom';
 export const MAX_CUSTOM_NODES = 14;
@@ -110,6 +111,10 @@ export class GraphParser {
           'scc',
           'articulation',
           'max-flow',
+          'tarjan-scc',
+          'euler-path',
+          'zero-one-bfs',
+          'bipartite-matching',
         ],
         nodes: order.map((id, i) => ({ id, x: pts[i].x, y: pts[i].y })),
         edges,
@@ -166,6 +171,6 @@ export function incompatibility(algorithm: string, preset: GraphPreset): string 
         ? 'An undirected negative edge is a negative cycle by itself – make the graph directed.'
         : null;
     default:
-      return null;
+      return moreIncompatibility(algorithm, preset);
   }
 }

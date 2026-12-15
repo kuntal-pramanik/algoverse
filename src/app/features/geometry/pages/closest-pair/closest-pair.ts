@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, computed } from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { PointInput } from '../../components/point-input/point-input';
@@ -15,6 +16,7 @@ import { GeometryStore } from '../../state/geometry-store';
 })
 export class ClosestPairPage {
   protected readonly store = inject(GeometryStore);
+  protected readonly share = computed(() => ({ points: this.store.shareText() }));
 
   protected readonly legend: LegendItem[] = [
     { state: 'compare', label: 'Pair being measured' },
@@ -26,5 +28,8 @@ export class ClosestPairPage {
 
   constructor() {
     this.store.setAlgorithm('closest');
+    restoreShared((p) => {
+      if (p['points']) this.store.applyText(p['points']);
+    });
   }
 }

@@ -61,6 +61,18 @@ export class ComplexityLabStore {
     () => this._customSizes() ?? this.engine.sizesUpTo(this._maxN()),
   );
 
+  /** Query parameters that recreate the experiment. */
+  readonly share = computed(() => ({
+    family: this._family(),
+    algorithms: this._algorithms().join(','),
+    shape: this._shape(),
+    metric: this._metric(),
+    scale: this._scale(),
+    max: this._customSizes() ? '' : this._maxN(),
+    sizes: this._customSizes()?.join(',') ?? '',
+    seed: this._seed(),
+  }));
+
   readonly view = computed<LabState>(
     () =>
       this.player.current()?.state ?? {
@@ -79,6 +91,25 @@ export class ComplexityLabStore {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.player.dispose());
     this.rebuild();
+  }
+
+  /** Applies the parameters of a shared link; returns an error message, or ''. */
+  restore(p: Readonly<Record<string, string | undefined>>): string {
+    if (p['family'] === 'sorting' || p['family'] === 'searching') this.setFamily(p['family']);
+    const picked = (p['algorithms'] ?? '').split(',');
+    const algorithms = this.available().filter((a) => picked.includes(a));
+    if (algorithms.length) this._algorithms.set(algorithms);
+    const seed = Number(p['seed'] ?? NaN);
+    if (Number.isInteger(seed)) this._seed.set(seed);
+    if (p['shape']) this.setShape(p['shape'] as LabShape);
+    const metric = (['comparisons', 'writes', 'total'] as const).find((m) => m === p['metric']);
+    if (metric) this.setMetric(metric);
+    if (p['scale'] === 'linear' || p['scale'] === 'log') this.setScale(p['scale']);
+    if (p['sizes']) return this.setCustomSizes(p['sizes']);
+    const max = Number(p['max'] ?? NaN);
+    if (Number.isFinite(max)) this.setMaxN(max);
+    else this.rebuild();
+    return '';
   }
 
   setFamily(family: LabFamily): void {

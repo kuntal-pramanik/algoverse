@@ -14,6 +14,8 @@ export interface GraphNodeDatum {
   /** Small pill above the node (index, rank, colour tag…). */
   readonly badge?: string;
   readonly shape?: 'circle' | 'rect';
+  /** Width of a `rect` node in px (defaults to 2.5 × the radius). */
+  readonly width?: number;
   /** Fill override for structures with intrinsic colour (red-black trees). */
   readonly tint?: 'red' | 'black';
 }
@@ -64,7 +66,9 @@ export class GraphCanvas {
     const h = this.height();
     if (w !== undefined && h !== undefined) return { x: 0, y: 0, w, h };
     if (!ns.length) return { x: 0, y: 0, w: 400, h: 200 };
-    const xs = ns.map((n) => n.x);
+    // wide rectangular nodes reach further to the sides than a circle would
+    const half = Math.max(0, ...ns.map((n) => (n.width ?? 0) / 2 - this.radius()));
+    const xs = ns.flatMap((n) => [n.x - half, n.x + half]);
     const ys = ns.map((n) => n.y);
     const x = Math.min(...xs) - pad;
     const y = Math.min(...ys) - pad;

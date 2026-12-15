@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  computed,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { STRING_PRESETS, StringPreset } from '../../../../data/mocks/strings';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
@@ -23,6 +32,12 @@ import { StringsStore } from '../../state/strings-store';
 export class StringsPage {
   private readonly router = inject(Router);
   protected readonly store = inject(StringsStore);
+  /** Query params that recreate this run. */
+  protected readonly share = computed(() => ({
+    text: this.store.text(),
+    pattern: this.store.needsPattern() ? this.store.pattern() : '',
+    q: this.store.algorithm() === 'rabin-karp' ? this.store.modulus() : '',
+  }));
 
   /** Route param `:algo`. */
   readonly algo = input<string>('naive');
@@ -52,6 +67,12 @@ export class StringsPage {
         this.store.selectAlgorithm(id);
         this.textDraft.set(this.store.text());
       }
+    });
+    restoreShared((p) => {
+      if (p['text'] !== undefined) this.textDraft.set(p['text']);
+      if (p['pattern'] !== undefined) this.patternDraft.set(p['pattern']);
+      if (p['q'] !== undefined) this.modDraft.set(p['q']);
+      this.apply();
     });
   }
 
