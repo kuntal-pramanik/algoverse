@@ -1,4 +1,4 @@
-name: Angular CI/CD - Cloudflare Pages
+name: CD
 
 on:
   push:
@@ -26,14 +26,23 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
+      - name: Cache node_modules
+        id: npm-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-24-${{ hashFiles('package-lock.json', 'package.json') }}
+
       - name: Install dependencies
+        if: steps.npm-cache.outputs.cache-hit != 'true'
         run: npm ci
 
-      - name: Build Angular application
-        run: npm run build
+      # Build 1: Cloudflare Pages
+      - name: Build Angular for Cloudflare
+        run: npm run build -- --base-href /
 
       - name: Deploy to Cloudflare Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -43,3 +52,104 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
           command: pages deploy dist/${{ vars.PROJECT_NAME_GITHUB }}/browser --project-name=${{ vars.PROJECT_NAME_CLOUDFLARE }} --branch=main
+
+      # Build 2: GitHub Pages
+      - name: Configure GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Build Angular for GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npm run build -- --base-href "/${{ github.event.repository.name }}/"
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/${{ vars.PROJECT_NAME_GITHUB }}/browser
+
+  deploy-github-pages:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: build
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  cd-summary:
+    name: CD - Execution Summary
+    runs-on: ubuntu-latest
+
+    needs:
+      - build
+      - deploy-github-pages
+
+    if: always()
+
+    steps:
+      - name: Generate Detailed CD Summary
+        env:
+          BUILD: ${{ needs.build.result }}
+          GITHUB_PAGES: ${{ needs.deploy-github-pages.result }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        shell: bash
+        run: |
+          echo "# CD Execution Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| Job | Status | Description |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          get_status() {
+            case "$1" in
+              success) echo "🟢 SUCCESS" ;;
+              failure) echo "🔴 FAILURE" ;;
+              skipped) echo "⚪ SKIPPED" ;;
+              cancelled) echo "🟠 CANCELLED" ;;
+              *) echo "⚪ $1" ;;
+            esac
+          }
+
+          build_description="Angular build and Cloudflare deployment job completed."
+
+          if [ "$BUILD" = "failure" ]; then
+            build_description="Build or Cloudflare deployment failed. Check the job logs for details."
+          elif [ "$BUILD" = "skipped" ]; then
+            build_description="Build job was skipped."
+          elif [ "$BUILD" = "cancelled" ]; then
+            build_description="Build job was cancelled."
+          fi
+
+          pages_description="GitHub Pages artifact deployment completed."
+
+          if [ "$GITHUB_PAGES" = "failure" ]; then
+            pages_description="GitHub Pages deployment failed. Check deployment logs."
+          elif [ "$GITHUB_PAGES" = "skipped" ]; then
+            pages_description="Deployment skipped because this run was not a push to main, or an upstream job did not complete successfully."
+          elif [ "$GITHUB_PAGES" = "cancelled" ]; then
+            pages_description="GitHub Pages deployment was cancelled."
+          fi
+
+          echo "| Angular Build + Cloudflare Deploy | $(get_status "$BUILD") | $build_description |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| GitHub Pages Deploy | $(get_status "$GITHUB_PAGES") | $pages_description |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Trigger:** $EVENT_NAME" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Branch / Ref:** $REF" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "---" >> "$GITHUB_STEP_SUMMARY"
+          echo "Generated automatically by GitHub Actions." >> "$GITHUB_STEP_SUMMARY"
