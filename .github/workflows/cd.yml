@@ -56,15 +56,15 @@ jobs:
 
       # Build 2: GitHub Pages
       - name: Configure GitHub Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
         uses: actions/configure-pages@v5
 
       - name: Build Angular for GitHub Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
         run: npm run build -- --base-href "/${{ github.event.repository.name }}/"
 
       - name: Upload GitHub Pages artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist/${{ vars.PROJECT_NAME_GITHUB }}/browser
