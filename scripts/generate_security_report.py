@@ -1,13 +1,12 @@
 
 import argparse
 import json
-from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.enums import TA_LEFT, TA_CENTER
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
@@ -16,19 +15,29 @@ from reportlab.platypus import (
     Paragraph,
     Spacer,
     Table,
+    LongTable,
     TableStyle,
-    PageBreak,
-    KeepTogether,
 )
 
 
-NAVY = colors.HexColor("#17365D")
-BLUE = colors.HexColor("#2878B5")
-LIGHT_BLUE = colors.HexColor("#EAF2F8")
-LIGHT_GREY = colors.HexColor("#F3F5F7")
-DARK = colors.HexColor("#263238")
-GREY = colors.HexColor("#667085")
+# ---------------------------------------------------------
+# THEME
+# ---------------------------------------------------------
 
+NAVY = colors.HexColor("#142B45")
+BLUE = colors.HexColor("#2878B5")
+TEAL = colors.HexColor("#12A594")
+LIGHT_BLUE = colors.HexColor("#EAF2F8")
+LIGHT_GREY = colors.HexColor("#F4F6F8")
+BORDER = colors.HexColor("#E1E6EB")
+DARK = colors.HexColor("#263445")
+MUTED = colors.HexColor("#718096")
+WHITE = colors.white
+
+
+# ---------------------------------------------------------
+# HELPERS
+# ---------------------------------------------------------
 
 def safe(value):
     if value is None or value == "":
@@ -40,7 +49,7 @@ def safe(value):
     return str(value)
 
 
-def paragraph(value, style):
+def para(value, style):
     return Paragraph(escape(safe(value)), style)
 
 
@@ -49,22 +58,22 @@ def get_components(data):
 
 
 def get_licenses(component):
-    licenses = []
+    result = []
 
     for item in component.get("licenses", []) or []:
         license_data = item.get("license", {})
         expression = item.get("expression")
 
         if expression:
-            licenses.append(expression)
+            result.append(expression)
         elif license_data:
-            licenses.append(
+            result.append(
                 license_data.get("name")
                 or license_data.get("id")
                 or "Unknown"
             )
 
-    return ", ".join(licenses) or "N/A"
+    return ", ".join(result) or "N/A"
 
 
 def get_dependency_count(data):
@@ -81,7 +90,6 @@ def get_component_rows(components):
             component.get("type", "N/A"),
             get_licenses(component),
             component.get("purl", "N/A"),
-            component.get("scope", "N/A"),
         ])
 
     return rows
@@ -90,6 +98,8 @@ def get_component_rows(components):
 def get_crypto_assets(data):
     assets = list(data.get("cryptoAssets", []) or [])
 
+    # CycloneDX crypto properties may also be attached
+    # to components in the BOM.
     for component in get_components(data):
         crypto = component.get("cryptoProperties")
 
@@ -113,7 +123,7 @@ def get_crypto_rows(assets):
         algorithm = crypto.get("algorithmProperties", {}) or {}
         protocol = crypto.get("protocolProperties", {}) or {}
         certificate = crypto.get("certificateProperties", {}) or {}
-        related_material = (
+        material = (
             crypto.get("relatedCryptoMaterialProperties", {}) or {}
         )
 
@@ -122,12 +132,11 @@ def get_crypto_rows(assets):
         if isinstance(asset_type, dict):
             asset_type = asset_type.get("value", asset_type)
 
-        algorithms = algorithm.get("primitive")
         algorithm_name = (
-            algorithm.get("parameterSetIdentifier")
+            algorithm.get("primitive")
+            or algorithm.get("parameterSetIdentifier")
             or algorithm.get("curve")
             or algorithm.get("executionEnvironment")
-            or algorithms
             or "N/A"
         )
 
@@ -145,8 +154,8 @@ def get_crypto_rows(assets):
         )
 
         material_name = (
-            related_material.get("id")
-            or related_material.get("type")
+            material.get("id")
+            or material.get("type")
             or "N/A"
         )
 
@@ -162,29 +171,163 @@ def get_crypto_rows(assets):
     return rows
 
 
-def make_table(headers, rows, widths, styles):
-    cell_style = styles["TableCell"]
-    header_style = styles["TableHeader"]
+# ---------------------------------------------------------
+# STYLES
+# ---------------------------------------------------------
 
-    table_data = [
-        [paragraph(header, header_style) for header in headers]
-    ]
+def create_styles():
+    styles = getSampleStyleSheet()
+
+    styles.add(ParagraphStyle(
+        name="ReportTitleCustom",
+        fontName="Helvetica-Bold",
+        fontSize=21,
+        leading=24,
+        textColor=WHITE,
+        alignment=TA_LEFT,
+    ))
+
+    styles.add(ParagraphStyle(
+        name="ReportSubtitleCustom",
+        fontName="Helvetica",
+        fontSize=8,
+        leading=10,
+        textColor=colors.HexColor("#C5D4E2"),
+    ))
+
+    styles.add(ParagraphStyle(
+        name="SectionCustom",
+        fontName="Helvetica-Bold",
+        fontSize=10,
+        leading=13,
+        textColor=NAVY,
+        spaceBefore=5,
+        spaceAfter=5,
+    ))
+
+    styles.add(ParagraphStyle(
+        name="TableHeaderCustom",
+        fontName="Helvetica-Bold",
+        fontSize=7,
+        leading=8,
+        textColor=WHITE,
+    ))
+
+    styles.add(ParagraphStyle(
+        name="TableCellCustom",
+        fontName="Helvetica",
+        fontSize=6.8,
+        leading=8.5,
+        textColor=DARK,
+        splitLongWords=1,
+    ))
+
+    styles.add(ParagraphStyle(
+        name="MetaCustom",
+        fontName="Helvetica",
+        fontSize=7,
+        leading=9,
+        textColor=MUTED,
+    ))
+
+    styles.add(ParagraphStyle(
+        name="MetricValueCustom",
+        fontName="Helvetica-Bold",
+        fontSize=16,
+        leading=18,
+        textColor=NAVY,
+        alignment=TA_CENTER,
+    ))
+
+    styles.add(ParagraphStyle(
+        name="MetricLabelCustom",
+        fontName="Helvetica",
+        fontSize=7,
+        leading=9,
+        textColor=MUTED,
+        alignment=TA_CENTER,
+    ))
+
+    return styles
+
+
+# ---------------------------------------------------------
+# HEADER / FOOTER
+# ---------------------------------------------------------
+
+def make_page_callback(report_type, project_name):
+    report_label = f"{report_type} SECURITY REPORT"
+
+    def draw_page(canvas, document):
+        canvas.saveState()
+
+        page_width, page_height = landscape(A4)
+
+        # Top accent line
+        canvas.setFillColor(TEAL)
+        canvas.rect(
+            0,
+            page_height - 3 * mm,
+            page_width,
+            3 * mm,
+            fill=1,
+            stroke=0,
+        )
+
+        # Footer separator
+        canvas.setStrokeColor(BORDER)
+        canvas.setLineWidth(0.5)
+        canvas.line(
+            12 * mm,
+            12 * mm,
+            page_width - 12 * mm,
+            12 * mm,
+        )
+
+        canvas.setFont("Helvetica-Bold", 7)
+        canvas.setFillColor(NAVY)
+        canvas.drawString(
+            12 * mm,
+            7.5 * mm,
+            f"ALGOVERSE  |  {report_label}",
+        )
+
+        canvas.setFont("Helvetica", 7)
+        canvas.setFillColor(MUTED)
+        canvas.drawRightString(
+            page_width - 12 * mm,
+            7.5 * mm,
+            f"{project_name}  |  Page {document.page}",
+        )
+
+        canvas.restoreState()
+
+    return draw_page
+
+
+# ---------------------------------------------------------
+# TABLE GENERATOR
+# ---------------------------------------------------------
+
+def make_data_table(headers, rows, widths, styles):
+    header_style = styles["TableHeaderCustom"]
+    cell_style = styles["TableCellCustom"]
+
+    data = [[para(header, header_style) for header in headers]]
 
     if rows:
         for row in rows:
-            table_data.append([
-                paragraph(value, cell_style) for value in row
-            ])
+            data.append([para(value, cell_style) for value in row])
     else:
-        table_data.append([
-            paragraph("No records detected in the generated BOM.", cell_style)
+        data.append([
+            para("No matching records detected.", cell_style)
         ] + [
-            paragraph("", cell_style)
+            para("", cell_style)
             for _ in range(len(headers) - 1)
         ])
 
-    table = Table(
-        table_data,
+    table = LongTable(
+        data,
         colWidths=widths,
         repeatRows=1,
         hAlign="LEFT",
@@ -192,85 +335,132 @@ def make_table(headers, rows, widths, styles):
 
     table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), NAVY),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+        ("TEXTCOLOR", (0, 0), (-1, 0), WHITE),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
-            colors.white,
-            LIGHT_GREY
+            WHITE,
+            LIGHT_GREY,
         ]),
-        ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#D7DDE3")),
+        ("GRID", (0, 0), (-1, -1), 0.35, BORDER),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 6),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-        ("TOPPADDING", (0, 0), (-1, -1), 7),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
     ]))
 
     return table
 
 
-def draw_page(canvas, document):
-    canvas.saveState()
+# ---------------------------------------------------------
+# SUMMARY CARDS
+# ---------------------------------------------------------
 
-    width, height = landscape(A4)
+def make_metrics(metrics, styles):
+    cards = []
 
-    canvas.setStrokeColor(colors.HexColor("#D7DDE3"))
-    canvas.line(
-        15 * mm,
-        13 * mm,
-        width - 15 * mm,
-        13 * mm
+    for label, value in metrics:
+        card = Table(
+            [[para(value, styles["MetricValueCustom"])],
+             [para(label.upper(), styles["MetricLabelCustom"])]],
+            colWidths=[42 * mm],
+        )
+
+        card.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), LIGHT_BLUE),
+            ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
+            ("LINEBELOW", (0, 0), (-1, 0), 1.5, TEAL),
+            ("TOPPADDING", (0, 0), (-1, 0), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 2),
+            ("TOPPADDING", (0, 1), (-1, 1), 2),
+            ("BOTTOMPADDING", (0, 1), (-1, 1), 7),
+        ]))
+
+        cards.append(card)
+
+    return Table(
+        [cards],
+        colWidths=[44 * mm] * len(cards),
+        hAlign="LEFT",
+        style=TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ]),
     )
 
-    canvas.setFont("Helvetica", 8)
-    canvas.setFillColor(GREY)
 
-    canvas.drawString(
-        15 * mm,
-        8 * mm,
-        "AlgoVerse | Security Inventory Report"
-    )
-
-    canvas.drawRightString(
-        width - 15 * mm,
-        8 * mm,
-        f"Page {document.page}"
-    )
-
-    canvas.restoreState()
-
+# ---------------------------------------------------------
+# REPORT GENERATION
+# ---------------------------------------------------------
 
 def generate_report(input_file, output_file, report_type):
     with open(input_file, "r", encoding="utf-8") as file:
         data = json.load(file)
 
-    is_sbom = report_type.upper() == "SBOM"
+    is_sbom = report_type == "SBOM"
 
     components = get_components(data)
     crypto_assets = get_crypto_assets(data)
 
+    metadata = data.get("metadata", {}) or {}
+    metadata_component = metadata.get("component", {}) or {}
+
+    project_name = (
+        metadata_component.get("name")
+        or "AlgoVerse"
+    )
+
+    spec_version = data.get("specVersion", "N/A")
+    bom_version = data.get("version", "N/A")
+
+    generated_at = datetime.now(timezone.utc).strftime(
+        "%d %b %Y, %H:%M UTC"
+    )
+
+    styles = create_styles()
+
     if is_sbom:
-        records = components
-        report_title = "Software Bill of Materials"
-        subtitle = "Software Component Inventory"
+        report_title = "SBOM REPORT"
+        report_subtitle = "SOFTWARE BILL OF MATERIALS"
+        section_title = "SOFTWARE COMPONENT INVENTORY"
+
         headers = [
             "Component",
             "Version",
             "Type",
             "License",
             "Package URL",
-            "Scope",
         ]
+
         rows = get_component_rows(components)
+
         table_widths = [
-            42 * mm, 22 * mm, 23 * mm,
-            30 * mm, 90 * mm, 20 * mm
+            48 * mm,
+            23 * mm,
+            25 * mm,
+            30 * mm,
+            140 * mm,
         ]
-        record_label = "Software Components"
+
+        metrics = [
+            ("Components", len(components)),
+            ("Dependencies", get_dependency_count(data)),
+            (
+                "Licenses",
+                len({
+                    license_name
+                    for component in components
+                    for license_name in get_licenses(component).split(", ")
+                    if license_name != "N/A"
+                }),
+            ),
+        ]
+
     else:
-        records = crypto_assets
-        report_title = "Cryptography Bill of Materials"
-        subtitle = "Cryptographic Asset Inventory"
+        report_title = "CBOM REPORT"
+        report_subtitle = "CRYPTOGRAPHY BILL OF MATERIALS"
+        section_title = "CRYPTOGRAPHIC ASSET INVENTORY"
+
         headers = [
             "Asset",
             "Asset Type",
@@ -279,227 +469,193 @@ def generate_report(input_file, output_file, report_type):
             "Certificate",
             "Related Material",
         ]
+
         rows = get_crypto_rows(crypto_assets)
+
         table_widths = [
-            45 * mm, 30 * mm, 38 * mm,
-            35 * mm, 55 * mm, 35 * mm
-        ]
-        record_label = "Cryptographic Assets"
-
-    metadata = data.get("metadata", {}) or {}
-    tool_info = metadata.get("tools", {}) or {}
-
-    if isinstance(tool_info, dict):
-        tool_names = [
-            item.get("name", "Unknown")
-            for item in tool_info.get("components", []) or []
-        ]
-    else:
-        tool_names = [
-            item.get("name", "Unknown")
-            for item in tool_info or []
+            45 * mm,
+            34 * mm,
+            38 * mm,
+            35 * mm,
+            60 * mm,
+            54 * mm,
         ]
 
-    project_name = (
-        metadata.get("component", {}).get("name")
-        if isinstance(metadata.get("component"), dict)
-        else None
-    ) or "AlgoVerse"
-
-    spec_version = data.get("specVersion", "N/A")
-    bom_version = data.get("version", "N/A")
-    serial_number = data.get("serialNumber", "N/A")
-
-    styles = getSampleStyleSheet()
-
-    styles.add(ParagraphStyle(
-        name="ReportTitle",
-        parent=styles["Title"],
-        fontName="Helvetica-Bold",
-        fontSize=23,
-        leading=28,
-        textColor=NAVY,
-        alignment=TA_CENTER,
-        spaceAfter=8,
-    ))
-
-    styles.add(ParagraphStyle(
-        name="Subtitle",
-        parent=styles["Normal"],
-        fontSize=11,
-        textColor=GREY,
-        alignment=TA_CENTER,
-        spaceAfter=18,
-    ))
-
-    styles.add(ParagraphStyle(
-        name="SectionHeading",
-        parent=styles["Heading2"],
-        fontName="Helvetica-Bold",
-        fontSize=13,
-        textColor=NAVY,
-        spaceBefore=12,
-        spaceAfter=8,
-    ))
-
-    styles.add(ParagraphStyle(
-        name="TableHeader",
-        parent=styles["Normal"],
-        fontName="Helvetica-Bold",
-        fontSize=7,
-        leading=9,
-        textColor=colors.white,
-    ))
-
-    styles.add(ParagraphStyle(
-        name="TableCell",
-        parent=styles["Normal"],
-        fontName="Helvetica",
-        fontSize=6.5,
-        leading=8,
-        textColor=DARK,
-        splitLongWords=1,
-    ))
-
-    styles.add(ParagraphStyle(
-        name="SmallInfo",
-        parent=styles["Normal"],
-        fontSize=8,
-        leading=11,
-        textColor=GREY,
-    ))
+        metrics = [
+            ("Crypto Assets", len(crypto_assets)),
+            (
+                "Algorithms",
+                len({
+                    row[2]
+                    for row in rows
+                    if row[2] != "N/A"
+                }),
+            ),
+            (
+                "Protocols",
+                len({
+                    row[3]
+                    for row in rows
+                    if row[3] != "N/A"
+                }),
+            ),
+        ]
 
     document = SimpleDocTemplate(
         output_file,
         pagesize=landscape(A4),
-        rightMargin=15 * mm,
-        leftMargin=15 * mm,
-        topMargin=17 * mm,
-        bottomMargin=20 * mm,
-        title=f"{report_type} Report - {project_name}",
+        rightMargin=12 * mm,
+        leftMargin=12 * mm,
+        topMargin=10 * mm,
+        bottomMargin=18 * mm,
+        title=f"{report_title} - {project_name}",
         author="AlgoVerse CI Pipeline",
     )
 
-    generated_at = datetime.now(timezone.utc).strftime(
-        "%d %B %Y, %H:%M UTC"
+    # Compact report header
+    header = Table(
+        [[
+            [
+                Paragraph(
+                    escape(report_title),
+                    styles["ReportTitleCustom"],
+                ),
+                Spacer(1, 2),
+                Paragraph(
+                    escape(report_subtitle),
+                    styles["ReportSubtitleCustom"],
+                ),
+            ],
+            [
+                Paragraph(
+                    "<b>ALGOVERSE</b>",
+                    ParagraphStyle(
+                        "Brand",
+                        fontName="Helvetica-Bold",
+                        fontSize=10,
+                        textColor=TEAL,
+                        alignment=TA_CENTER,
+                    ),
+                ),
+                Spacer(1, 4),
+                Paragraph(
+                    "SECURITY INVENTORY",
+                    ParagraphStyle(
+                        "BrandSmall",
+                        fontName="Helvetica",
+                        fontSize=6,
+                        textColor=colors.HexColor("#C5D4E2"),
+                        alignment=TA_CENTER,
+                    ),
+                ),
+            ],
+        ]],
+        colWidths=[190 * mm, 75 * mm],
     )
 
-    summary_items = [
-        ("Project", project_name),
-        ("BOM Standard", f"CycloneDX {spec_version}"),
-        ("BOM Version", bom_version),
-        (record_label, len(records)),
-    ]
+    header.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), NAVY),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+        ("TOPPADDING", (0, 0), (-1, -1), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+        ("LINEBEFORE", (1, 0), (1, 0), 1, BLUE),
+    ]))
 
-    if is_sbom:
-        summary_items.extend([
-            ("Dependencies", get_dependency_count(data)),
-            (
-                "Unique Component Types",
-                len(set(c.get("type", "Unknown") for c in components))
-            ),
-        ])
-
-    story = [
-        Spacer(1, 15 * mm),
-        Paragraph(escape(report_title), styles["ReportTitle"]),
-        Paragraph(escape(subtitle), styles["Subtitle"]),
-        Spacer(1, 5 * mm),
-    ]
-
+    # Metadata table
     metadata_rows = [
-        [paragraph("Project", styles["TableHeader"]),
-         paragraph(project_name, styles["TableCell"]),
-         paragraph("Generated", styles["TableHeader"]),
-         paragraph(generated_at, styles["TableCell"])],
-        [paragraph("CycloneDX Version", styles["TableHeader"]),
-         paragraph(spec_version, styles["TableCell"]),
-         paragraph("BOM Version", styles["TableHeader"]),
-         paragraph(bom_version, styles["TableCell"])],
+        [
+            para("PROJECT", styles["TableHeaderCustom"]),
+            para(project_name, styles["TableCellCustom"]),
+            para("GENERATED", styles["TableHeaderCustom"]),
+            para(generated_at, styles["TableCellCustom"]),
+            para("CYCLONEDX", styles["TableHeaderCustom"]),
+            para(spec_version, styles["TableCellCustom"]),
+        ],
+        [
+            para("BOM VERSION", styles["TableHeaderCustom"]),
+            para(bom_version, styles["TableCellCustom"]),
+            para("REPORT TYPE", styles["TableHeaderCustom"]),
+            para(report_type, styles["TableCellCustom"]),
+            para("SERIAL NUMBER", styles["TableHeaderCustom"]),
+            para(data.get("serialNumber", "N/A"),
+                 styles["TableCellCustom"]),
+        ],
     ]
 
     metadata_table = Table(
         metadata_rows,
-        colWidths=[35 * mm, 65 * mm, 35 * mm, 85 * mm],
+        colWidths=[
+            25 * mm, 60 * mm,
+            25 * mm, 55 * mm,
+            25 * mm, 75 * mm,
+        ],
     )
 
     metadata_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (0, -1), NAVY),
         ("BACKGROUND", (2, 0), (2, -1), NAVY),
+        ("BACKGROUND", (4, 0), (4, -1), NAVY),
         ("BACKGROUND", (1, 0), (1, -1), LIGHT_BLUE),
         ("BACKGROUND", (3, 0), (3, -1), LIGHT_BLUE),
-        ("GRID", (0, 0), (-1, -1), 0.4, colors.white),
+        ("BACKGROUND", (5, 0), (5, -1), LIGHT_BLUE),
+        ("GRID", (0, 0), (-1, -1), 0.4, BORDER),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 7),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 7),
-        ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
     ]))
 
-    story.extend([
+    story = [
+        header,
+        Spacer(1, 4 * mm),
         metadata_table,
-        Spacer(1, 8 * mm),
-        Paragraph("Executive Summary", styles["SectionHeading"]),
-    ])
-
-    summary_rows = []
-
-    for label, value in summary_items:
-        summary_rows.append([
-            paragraph(label, styles["TableCell"]),
-            paragraph(value, styles["TableCell"]),
-        ])
-
-    summary_table = Table(
-        summary_rows,
-        colWidths=[65 * mm, 65 * mm],
-    )
-
-    summary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), LIGHT_BLUE),
-        ("ROWBACKGROUNDS", (1, 0), (1, -1), [
-            colors.white,
-            LIGHT_GREY
-        ]),
-        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#D7DDE3")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ("TOPPADDING", (0, 0), (-1, -1), 7),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-    ]))
-
-    story.extend([
-        summary_table,
-        Spacer(1, 6 * mm),
-        Paragraph("Inventory Details", styles["SectionHeading"]),
-        make_table(headers, rows, table_widths, styles),
-        Spacer(1, 8 * mm),
+        Spacer(1, 4 * mm),
+        Paragraph("EXECUTIVE SUMMARY", styles["SectionCustom"]),
+        make_metrics(metrics, styles),
+        Spacer(1, 3 * mm),
+        Paragraph(section_title, styles["SectionCustom"]),
+        make_data_table(headers, rows, table_widths, styles),
+        Spacer(1, 3 * mm),
         Paragraph(
-            "Report notes: This report reflects the assets detected "
-            "in the generated CycloneDX document. Missing fields are "
-            "shown as N/A. Detection completeness depends on the "
-            "available source files, manifests, lockfiles and scanner "
-            "capabilities. This report is an inventory, not a "
-            "vulnerability assessment.",
-            styles["SmallInfo"],
+            "NOTE: This report represents assets detected in the "
+            "generated CycloneDX document. N/A indicates unavailable "
+            "or undetected information. Inventory completeness depends "
+            "on scanner capabilities and available project files. "
+            "This report is not a vulnerability assessment.",
+            styles["MetaCustom"],
         ),
-    ])
+    ]
+
+    page_callback = make_page_callback(report_type, project_name)
 
     document.build(
         story,
-        onFirstPage=draw_page,
-        onLaterPages=draw_page,
+        onFirstPage=page_callback,
+        onLaterPages=page_callback,
     )
 
-    print(f"{report_type} PDF generated: {output_file}")
+    print(f"Generated {report_type} report: {output_file}")
 
+
+# ---------------------------------------------------------
+# CLI
+# ---------------------------------------------------------
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Generate professional SBOM and CBOM PDF reports."
+    )
 
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--type", required=True, choices=["SBOM", "CBOM"])
+    parser.add_argument(
+        "--type",
+        required=True,
+        choices=["SBOM", "CBOM"],
+    )
 
     args = parser.parse_args()
 
