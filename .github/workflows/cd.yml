@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
 
     permissions:
       pages: write
