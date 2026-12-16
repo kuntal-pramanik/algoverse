@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - develop
       - feature-cd-implementation-for-cloudflare
 
   pull_request:
