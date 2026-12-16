@@ -36,6 +36,7 @@ export class ShortcutsDialog {
         { keys: ['←', '→'], text: 'Previous / next step' },
         { keys: ['Shift', '← →'], text: 'Previous / next mark on the timeline' },
         { keys: ['Home', 'End'], text: 'First / last step' },
+        { keys: ['F'], text: 'Presentation mode on / off' },
         { keys: ['1', '2', '3'], text: 'Answer a prediction' },
         { keys: ['Enter'], text: 'Continue after a prediction' },
       ],

@@ -5,16 +5,15 @@
   [code]="store.code()"
   [legend]="s.legend"
   [canvasMinHeight]="320"
+  [predictable]="s.predictable ?? true"
+  [wide]="!!store.view().lanes"
 >
-  @if (choice(); as c) {
-    <segmented-control
-      toolbar
-      [label]="c.label"
-      [options]="choices()"
-      [value]="store.values()[c.id]"
-      (valueChange)="choose($event)"
-    />
-  }
+  <scenario-toolbar
+    toolbar
+    [fields]="s.fields"
+    [values]="store.values()"
+    (pick)="choose($event.id, $event.value)"
+  />
 
   <scene-view [scene]="store.view()" />
 
@@ -50,25 +49,13 @@
       </form>
     }
 
-    @if (inputs().length || !structure()) {
+    @if (hasInputs() || !structure()) {
       <form class="flex flex-wrap items-end gap-4" (submit)="$event.preventDefault(); store.run()">
-        @for (f of inputs(); track f.id) {
-          <label
-            class="flex flex-col gap-1.5"
-            [class]="f.kind === 'number' ? 'w-36' : 'min-w-60 flex-1'"
-          >
-            <span class="panel-title">{{ f.label }}</span>
-            <input
-              class="field font-mono"
-              [type]="f.kind === 'number' ? 'number' : 'text'"
-              [attr.min]="f.min"
-              [attr.max]="f.max"
-              [placeholder]="f.placeholder ?? f.default"
-              [value]="store.values()[f.id] ?? ''"
-              (input)="store.setField(f.id, $any($event.target).value)"
-            />
-          </label>
-        }
+        <scenario-fields
+          [fields]="s.fields"
+          [values]="store.values()"
+          (edit)="store.setField($event.id, $event.value)"
+        />
         <div class="flex flex-wrap gap-2">
           <button type="submit" class="btn" [class.btn-primary]="!structure()">
             {{ structure() ? 'Apply settings' : 'Run' }}

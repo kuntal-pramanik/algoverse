@@ -418,6 +418,24 @@ export const TOPICS: readonly TopicDto[] = [
     complexity: ops(['Time', 'O(n log range)'], ['Space', 'O(1)']),
     tags: ['minimise the maximum', 'feasibility check', 'interview'],
   },
+  {
+    id: 'search-race',
+    category: 'searching',
+    title: 'Search Race',
+    route: 'searching/search-race',
+    summary: 'Two searches look for the same number, side by side – count the looks.',
+    complexity: ops(['Linear', 'O(n)'], ['Binary', 'O(log n)']),
+    tags: ['compare', 'side by side'],
+  },
+  {
+    id: 'search-sandbox',
+    category: 'searching',
+    title: 'Write Your Own Search',
+    route: 'searching/search-sandbox',
+    summary: 'Write a search in JavaScript and watch every look your code makes.',
+    complexity: ops(['Your code', 'you decide']),
+    tags: ['sandbox', 'javascript', 'practice'],
+  },
 
   // ── Linear structures ────────────────────────────────────
   {
@@ -892,6 +910,24 @@ export const TOPICS: readonly TopicDto[] = [
     complexity: ops(['Time', 'O(n)'], ['Space', 'O(n)']),
     tags: ['recursion', 'traversal', 'interview'],
   },
+  {
+    id: 'tree-race',
+    category: 'trees',
+    title: 'Search Tree Race',
+    route: 'trees/tree-race',
+    summary: 'Insert the same keys into two search trees and compare how tall they get.',
+    complexity: ops(['Plain BST', 'O(n) worst'], ['Balanced', 'O(log n)']),
+    tags: ['compare', 'side by side', 'balance'],
+  },
+  {
+    id: 'tree-practice',
+    category: 'trees',
+    title: 'Practice: Traversals',
+    route: 'trees/practice',
+    summary: 'Click the nodes in inorder, preorder, postorder or level order.',
+    complexity: ops(['You', 'one click per node']),
+    tags: ['practice', 'exercise', 'quiz'],
+  },
 
   // ── Hashing ───────────────────────────────────────────────
   {
@@ -1110,6 +1146,42 @@ export const TOPICS: readonly TopicDto[] = [
     complexity: ops(['Time', 'O(V · E)'], ['Space', 'O(V)']),
     tags: ['assignment', 'augmenting path'],
   },
+  {
+    id: 'path-race',
+    category: 'graphs',
+    title: 'Pathfinding Race',
+    route: 'graphs/path-race',
+    summary: 'Dijkstra, A* and other searches explore the same grid, side by side.',
+    complexity: ops(['Dijkstra', 'O(E log V)'], ['A*', 'O(E log V)']),
+    tags: ['compare', 'side by side', 'grid'],
+  },
+  {
+    id: 'graph-race',
+    category: 'graphs',
+    title: 'Graph Algorithm Race',
+    route: 'graphs/graph-race',
+    summary: 'Prim vs Kruskal, Dijkstra vs Bellman-Ford, BFS vs DFS on the same map.',
+    complexity: ops(['Prim', 'O(E log V)'], ['Bellman-Ford', 'O(V · E)']),
+    tags: ['compare', 'side by side'],
+  },
+  {
+    id: 'graph-practice',
+    category: 'graphs',
+    title: 'Practice: Graph Order',
+    route: 'graphs/practice',
+    summary: 'You are the algorithm: click the vertex BFS, DFS, Dijkstra or Prim takes next.',
+    complexity: ops(['You', 'one click per step']),
+    tags: ['practice', 'exercise', 'quiz'],
+  },
+  {
+    id: 'graph-sandbox',
+    category: 'graphs',
+    title: 'Write Your Own Traversal',
+    route: 'graphs/sandbox',
+    summary: 'Write a graph traversal in JavaScript and see in which order it visits.',
+    complexity: ops(['Your code', 'you decide']),
+    tags: ['sandbox', 'javascript', 'practice'],
+  },
 
   // ── Greedy ────────────────────────────────────────────────
   {
@@ -1312,6 +1384,24 @@ export const TOPICS: readonly TopicDto[] = [
     summary: 'Interval DP: decide which balloon of a range bursts last.',
     complexity: ops(['Time', 'O(n³)'], ['Space', 'O(n²)']),
     tags: ['interval dp', 'interview'],
+  },
+  {
+    id: 'dp-practice',
+    category: 'dp',
+    title: 'Practice: Fill the Table',
+    route: 'dp/practice',
+    summary: 'Fill a dynamic programming table cell by cell and learn the rule behind it.',
+    complexity: ops(['You', 'one value per cell']),
+    tags: ['practice', 'exercise', 'quiz'],
+  },
+  {
+    id: 'dp-sandbox',
+    category: 'dp',
+    title: 'Write Your Own DP',
+    route: 'dp/sandbox',
+    summary: 'Write the code that fills a table; the first wrong cell is pointed out.',
+    complexity: ops(['Your code', 'you decide']),
+    tags: ['sandbox', 'javascript', 'practice'],
   },
 
   // ── Backtracking ─────────────────────────────────────────

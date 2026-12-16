@@ -79,4 +79,25 @@ describe('GraphCanvas', () => {
     await fixture.whenStable();
     expect([box()[0], box()[2]]).toEqual([x, w]);
   });
+
+  it('scrolls to the highlighted node where the drawing is wider than the screen', async () => {
+    const fixture = TestBed.createComponent(GraphCanvas);
+    const at = (state?: 'active') => [
+      { id: 1, x: 0, y: 0, label: 'a' },
+      { id: 2, x: 600, y: 50, label: 'b', state },
+    ];
+    fixture.componentRef.setInput('nodes', at());
+    await fixture.whenStable();
+    const pane = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.pane')!;
+    const scrolls: number[] = [];
+    Object.defineProperties(pane, {
+      scrollWidth: { value: 700 },
+      clientWidth: { value: 300 },
+      scrollTo: { value: (o: ScrollToOptions) => scrolls.push(o.left!) },
+    });
+    fixture.componentRef.setInput('nodes', at('active'));
+    await fixture.whenStable();
+    expect(scrolls.length).toBe(1);
+    expect(scrolls[0]).toBeGreaterThan(400);
+  });
 });

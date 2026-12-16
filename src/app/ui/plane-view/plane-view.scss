@@ -64,3 +64,11 @@
   stroke: var(--vs-stroke);
   stroke-width: 2;
 }
+
+/* phones: the drawing shrinks, its labels must not */
+@media (max-width: 639.98px) {
+  .tick,
+  .lbl {
+    font-size: 17px;
+  }
+}

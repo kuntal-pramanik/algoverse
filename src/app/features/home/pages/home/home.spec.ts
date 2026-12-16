@@ -46,7 +46,7 @@ describe('HomePage', () => {
 
     chips[0].click();
     const input = el.querySelector('input[type="search"]') as HTMLInputElement;
-    input.value = 'bellman';
+    input.value = 'manacher';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(el.querySelectorAll('a.card').length).toBe(1);

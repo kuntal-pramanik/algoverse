@@ -8,6 +8,20 @@
     }
   </div>
 }
+@if (s.lanes; as lanes) {
+  <div class="lanes">
+    @for (l of lanes; track $index) {
+      <section class="lane" [class.best]="l.best" [attr.aria-label]="l.title">
+        <header class="flex flex-wrap items-center gap-2">
+          <h3 class="text-sm font-semibold">{{ l.title }}</h3>
+          <span class="chip" [class.done]="l.done">{{ l.badge }}</span>
+        </header>
+        <p class="why">{{ l.note }}</p>
+        <scene-view [scene]="l.scene" />
+      </section>
+    }
+  </div>
+}
 @for (p of s.panels; track p.label) {
   <section class="block">
     <h3 class="panel-title mb-2">{{ p.label }}</h3>
@@ -32,12 +46,14 @@
           <div class="stage">
             <graph-canvas
               class="mx-auto"
-              [style.min-width.px]="graphWidth(p) * 0.62"
+              [style.--min-scale]="0.62"
               [style.max-width.px]="graphWidth(p) * 1.2"
               [nodes]="p.nodes"
               [edges]="p.edges"
               [radius]="p.radius ?? 22"
               [minHeight]="0"
+              [interactive]="interactive()"
+              (nodeClick)="pick.emit('' + $event)"
             />
           </div>
         } @else {
@@ -51,6 +67,7 @@
           [colHeaders]="p.colHeaders"
           [cellSize]="p.cellSize ?? 44"
           [rowHeight]="rowHeight(p)"
+          [fit]="(p.cellSize ?? 44) < 28"
         />
       }
       @case ('spans') {

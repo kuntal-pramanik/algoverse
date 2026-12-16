@@ -17,7 +17,7 @@
         </svg>
       </button>
       <a routerLink="/sorting/quick" class="btn">Open Quick Sort</a>
-      <a routerLink="/graphs/pathfinding" class="btn btn-ghost">Try pathfinding →</a>
+      <a routerLink="/patterns" class="btn btn-ghost">Which technique fits? →</a>
     </div>
     <div class="stats mt-5">
       @for (s of stats(); track s.label) {
@@ -70,6 +70,20 @@
     </div>
   }
 </section>
+
+@if (favourites().length) {
+  <section class="mt-8" aria-label="Your favourites">
+    <h2 class="mb-3 text-xl font-semibold tracking-tight">Your favourites</h2>
+    <div class="flex flex-wrap gap-2.5">
+      @for (f of favourites(); track f.t.id) {
+        <a [routerLink]="'/' + f.t.route" class="fav panel" [style.--acc]="f.accent">
+          <topic-thumb class="mini" [kind]="thumbKind(f.t)" [topic]="f.t.id" />
+          {{ f.t.title }}
+        </a>
+      }
+    </div>
+  </section>
+}
 
 <section id="topics" class="mt-10 scroll-mt-20">
   <div class="mb-4 flex flex-wrap items-end justify-between gap-3">

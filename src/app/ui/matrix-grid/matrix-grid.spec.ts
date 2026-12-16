@@ -55,4 +55,25 @@ describe('MatrixGrid', () => {
     await fixture.whenStable();
     expect(style.getPropertyValue('--row')).toBe('40px');
   });
+
+  it('tells the style sheet how far cells may shrink on narrow screens', async () => {
+    const fixture = TestBed.createComponent(MatrixGrid);
+    const wrap = () =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.grid-wrap')!.style;
+    fixture.componentRef.setInput('rows', [[{ value: 7 }, { value: 12 }, { value: 9 }]]);
+    fixture.componentRef.setInput('rowHeaders', ['CAT']);
+    await fixture.whenStable();
+    expect([wrap().getPropertyValue('--cols'), wrap().getPropertyValue('--min')]).toEqual([
+      '3',
+      '28px',
+    ]);
+    // padding 8 + two gaps of 4 + header (3 letters, padding, gap)
+    expect(wrap().getPropertyValue('--taken')).toBe('54px');
+    fixture.componentRef.setInput('rows', [[{ value: 'k=1234' }]]);
+    await fixture.whenStable();
+    expect(wrap().getPropertyValue('--min')).toBe('44px'); // long text keeps the full size
+    fixture.componentRef.setInput('fit', true);
+    await fixture.whenStable();
+    expect(wrap().getPropertyValue('--min')).toBe('6px');
+  });
 });

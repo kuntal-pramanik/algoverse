@@ -26,6 +26,11 @@
     background-color 0.25s;
 }
 
+/* labels wider than their bar grow towards the middle of the chart */
+.late {
+  justify-items: end;
+}
+
 .txt {
   padding: 0 6px;
   color: var(--vs-text);

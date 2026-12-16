@@ -1,0 +1,23 @@
+@for (c of choices(); track c.id) {
+  <segmented-control
+    [label]="c.label"
+    [options]="c.segments"
+    [value]="values()[c.id]"
+    (valueChange)="choose(c.id, $event)"
+  />
+}
+@if (selects().length) {
+  <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+    @for (s of selects(); track s.id) {
+      <label class="flex flex-col gap-1.5">
+        <span class="panel-title">{{ s.label }}</span>
+        <dropdown
+          [label]="s.label"
+          [options]="s.items"
+          [value]="values()[s.id]"
+          (valueChange)="choose(s.id, $event)"
+        />
+      </label>
+    }
+  </div>
+}

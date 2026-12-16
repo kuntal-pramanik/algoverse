@@ -1,7 +1,13 @@
 <div class="chart" role="img" [attr.aria-label]="'Intervals: ' + spans().length">
   @for (p of placed(); track p.s.id) {
     <div class="lane">
-      <span class="bar" [class]="p.cls" [style.left.%]="p.left" [style.width.%]="p.width">
+      <span
+        class="bar"
+        [class]="p.cls"
+        [class.late]="p.left > 60"
+        [style.left.%]="p.left"
+        [style.width.%]="p.width"
+      >
         <span class="txt">{{ p.s.label }}</span>
       </span>
     </div>

@@ -1,0 +1,15 @@
+<div class="box">
+  <code class="sig">{{ signature() }}</code>
+  <textarea
+    class="code"
+    spellcheck="false"
+    autocomplete="off"
+    autocapitalize="off"
+    [attr.aria-label]="label()"
+    [attr.maxlength]="maxLength()"
+    [value]="code()"
+    (input)="code.set($any($event.target).value)"
+    (keydown)="onKey($event)"
+  ></textarea>
+  <code class="sig">{{ '}' }}</code>
+</div>

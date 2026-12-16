@@ -4,7 +4,7 @@ import { InputError } from '../../shared/input/parse';
 import { StepPlayer } from '../../shared/player/step-player';
 import { freshSeed, seededRandom } from '../../shared/random/seeded-random';
 import { Scene } from '../../ui/scene-view/scene';
-import { FieldValues, Machine, Scenario, defaultsOf } from './scenario';
+import { FieldValues, Machine, Scenario, defaultsOf, fieldsFrom } from './scenario';
 
 type Op = readonly [id: string, value: string];
 
@@ -109,12 +109,6 @@ export class ScenarioStore {
   restore(params: SharedParams): void {
     const s = this._scenario();
     if (!s) return;
-    const values: Record<string, string> = { ...defaultsOf(s) };
-    for (const f of s.fields) {
-      const v = params[f.id];
-      if (v !== undefined && (f.kind !== 'choice' || f.options?.some((o) => o.id === v)))
-        values[f.id] = v;
-    }
     let ops: readonly Op[] = s.kind === 'structure' ? s.initial : [];
     if (params['ops'] && s.kind === 'structure')
       ops = params['ops']
@@ -124,7 +118,7 @@ export class ScenarioStore {
           const at = t.indexOf(':');
           return at < 0 ? [t, ''] : [t.slice(0, at), decode(t.slice(at + 1))];
         });
-    this.apply(values, ops);
+    this.apply(fieldsFrom(s, params), ops);
   }
 
   private apply(values: FieldValues, ops: readonly Op[]): boolean {
