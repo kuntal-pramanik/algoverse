@@ -6,6 +6,8 @@
   --c: #a4acd0;
 
   display: inline-flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   overflow: hidden;
   border-radius: 0.55rem;

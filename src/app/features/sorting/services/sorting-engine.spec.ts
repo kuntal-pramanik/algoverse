@@ -57,4 +57,21 @@ describe('SortingEngine', () => {
     expect(rev).toEqual([...rev].sort((a, b) => b - a));
     expect(new Set(engine.createInput('few-unique', 20)).size).toBeLessThanOrEqual(4);
   });
+
+  it('merge and quick sort record a complete recursion tree', () => {
+    for (const id of ['merge', 'quick'] as const) {
+      const frames = engine.generate(id, input);
+      const last = frames.at(-1)!.calls!;
+      expect(last.stack).toEqual([]);
+      expect(last.nodes[0].label).toBe(`${id}Sort(0, ${input.length - 1})`);
+      expect(last.nodes[0].result).toContain('sorted');
+      // every call returned, and every non-root call has a parent recorded earlier
+      for (const n of last.nodes.slice(1, last.size)) expect(n.parent).toBeLessThan(n.id);
+      const deepest = Math.max(...frames.map((f) => f.calls!.stack.length));
+      expect(deepest).toBeGreaterThan(2);
+    }
+    // merge sort on n items makes 2n − 1 calls
+    expect(engine.generate('merge', input).at(-1)!.calls!.size).toBe(2 * input.length - 1);
+    expect(engine.generate('bubble', input).at(-1)!.calls).toBeUndefined();
+  });
 });

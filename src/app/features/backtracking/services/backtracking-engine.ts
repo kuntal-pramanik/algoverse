@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { CallTracker } from '../../../shared/player/calls';
 import { Frame, FrameRecorder, VarValue } from '../../../shared/player/frame';
 import { layoutTree } from '../../../shared/geometry/tree-layout';
 import { VisualState } from '../../../shared/visual/visual-state';
@@ -88,6 +89,7 @@ export class BacktrackingEngine {
     const n = Math.min(8, Math.max(4, Math.round(nIn)));
     const rec = new FrameRecorder<QueensState>();
     const queens = new Array<number>(n).fill(-1);
+    const calls = new CallTracker();
     let tries = 0;
     let backtracks = 0;
     const snap = (
@@ -113,6 +115,7 @@ export class BacktrackingEngine {
         note,
         line,
         vars: { N: n, tries, backtracks, ...vars },
+        calls: calls.snapshot(),
       };
     };
     const attacker = (row: number, col: number): number => {
@@ -129,6 +132,12 @@ export class BacktrackingEngine {
       ),
     );
     const solve = (row: number): boolean => {
+      calls.enter(`solve(row ${row})`, `r${row}`);
+      const ok = place(row);
+      calls.exit(row === n ? 'true – all queens placed' : ok ? 'true' : 'false – dead end');
+      return ok;
+    };
+    const place = (row: number): boolean => {
       if (row === n) return true;
       for (let col = 0; col < n; col++) {
         tries++;
@@ -192,6 +201,7 @@ export class BacktrackingEngine {
     const rec = new FrameRecorder<HanoiState>();
     const pegs: number[][] = [Array.from({ length: n }, (_, i) => n - i), [], []];
     const stack: string[] = [];
+    const calls = new CallTracker();
     let moves = 0;
     const total = 2 ** n - 1;
     const snap = (
@@ -204,6 +214,7 @@ export class BacktrackingEngine {
       note,
       line,
       vars: { n, moves, 'minimum 2ⁿ − 1': total, ...vars },
+      calls: calls.snapshot(),
     });
     rec.add(
       snap(
@@ -214,6 +225,7 @@ export class BacktrackingEngine {
     const solve = (k: number, from: Peg, to: Peg, via: Peg) => {
       if (k === 0) return;
       stack.push(`hanoi(${k}, ${PEG_NAMES[from]}, ${PEG_NAMES[to]}, ${PEG_NAMES[via]})`);
+      calls.enter(stack[stack.length - 1], `${k}:${PEG_NAMES[from]}${PEG_NAMES[to]}`);
       rec.add(
         snap(
           k > 1
@@ -237,6 +249,7 @@ export class BacktrackingEngine {
       );
       solve(k - 1, via, to, from);
       stack.pop();
+      calls.exit(`${2 ** k - 1} move${k > 1 ? 's' : ''}`);
     };
     solve(n, 0, 2, 1);
     return finish(

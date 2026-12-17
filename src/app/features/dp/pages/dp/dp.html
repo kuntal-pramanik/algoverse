@@ -4,6 +4,7 @@
   [code]="store.info().pseudocode"
   [legend]="legend"
   [canvasMinHeight]="320"
+  [share]="store.share()"
 >
   <segmented-control
     toolbar
@@ -12,6 +13,16 @@
     [value]="store.algorithm()"
     (valueChange)="choose($event)"
   />
+
+  @if (store.canMemo()) {
+    <segmented-control
+      class="self-start"
+      label="Approach"
+      [options]="approaches"
+      [value]="store.approach()"
+      (valueChange)="store.setApproach($event)"
+    />
+  }
 
   @if (view.table.length) {
     <matrix-grid

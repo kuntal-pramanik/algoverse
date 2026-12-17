@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells, CellPointer } from '../../../../ui/array-cells/array-cells';
@@ -8,7 +9,7 @@ import {
 } from '../../../../ui/segmented-control/segmented-control';
 import { OpLog } from '../../components/op-log/op-log';
 import { RingBuffer } from '../../components/ring-buffer/ring-buffer';
-import { intField, listField } from '../../models/form';
+import { intField, listField, withInt } from '../../models/form';
 import { QueueMode } from '../../models/linear';
 import { QueueStore } from '../../state/queue-store';
 
@@ -22,6 +23,25 @@ import { QueueStore } from '../../state/queue-store';
 })
 export class QueuePage {
   protected readonly store = inject(QueueStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      mode: (m) => {
+        const mode = this.modes.find((x) => x.id === m)?.id;
+        return mode ? this.store.setMode(mode) : false;
+      },
+      enqueue: (v) => withInt(v, (x) => this.store.enqueue(x)),
+      dequeue: () => !this.store.empty() && this.store.dequeue(),
+      peek: () => !this.store.empty() && this.store.peek(),
+      load: (list, capacity) => {
+        const cap = intField(capacity ?? '');
+        if (cap === null || cap < 3 || cap > 12) return false;
+        const { values, error } = listField(list ?? '', cap);
+        return error ? false : this.store.load(values, cap);
+      },
+    },
+    { reads: ['peek'], fresh: ['load'], settings: ['mode'] },
+  );
   protected readonly valueText = signal('33');
   protected readonly listText = signal('');
   protected readonly capText = signal('8');
@@ -49,7 +69,7 @@ export class QueuePage {
     const v = intField(this.valueText());
     if (v === null) return this.error.set('Enter a whole number to enqueue (e.g. 33).');
     this.error.set('');
-    this.store.enqueue(v);
+    this.ops.run('enqueue', String(v));
   }
 
   protected load(): void {
@@ -59,6 +79,6 @@ export class QueuePage {
     const { values, error } = listField(this.listText(), cap);
     if (error) return this.error.set(error);
     this.error.set('');
-    this.store.load(values, cap);
+    this.ops.run('load', values.join(','), String(cap));
   }
 }

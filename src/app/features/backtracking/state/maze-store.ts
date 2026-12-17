@@ -18,6 +18,12 @@ export class MazeStore {
   readonly player = new StepPlayer<GridSearchState>();
   private readonly _maze = signal<number[][]>(copy(MAZE_PRESETS.classic));
   readonly maze = this._maze.asReadonly();
+  /** Maze as text: one group of digits per row (1 = open, 0 = wall). */
+  readonly text = computed(() =>
+    this._maze()
+      .map((r) => r.join(''))
+      .join(','),
+  );
   readonly size = computed(() => this._maze().length);
   readonly view = computed<GridSearchState | undefined>(() => this.player.current()?.state);
 
@@ -29,6 +35,19 @@ export class MazeStore {
   preset(id: MazePresetId): void {
     this._maze.set(copy(MAZE_PRESETS[id]));
     this.rebuild(true);
+  }
+
+  /** Loads a maze written like {@link text}; false when it is not a valid one. */
+  load(text: string): boolean {
+    const rows = text.split(',');
+    const n = rows.length;
+    if (n < MAZE_MIN || n > MAZE_MAX) return false;
+    if (rows.some((r) => r.length !== n || !/^[01]+$/.test(r))) return false;
+    const m = rows.map((r) => [...r].map(Number));
+    if (!m[0][0] || !m[n - 1][n - 1]) return false;
+    this._maze.set(m);
+    this.rebuild(true);
+    return true;
   }
 
   /** Flips a cell between wall and open (start and exit stay open). */

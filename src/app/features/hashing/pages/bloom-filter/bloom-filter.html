@@ -1,6 +1,7 @@
 @let v = store.view();
 <visualizer-template
   [player]="store.player"
+  [share]="ops.share()"
   [code]="store.code()"
   [legend]="legend"
   [canvasMinHeight]="300"
@@ -56,7 +57,7 @@
   <div controls class="flex flex-col gap-3">
     <form
       class="flex flex-wrap items-end gap-3"
-      (submit)="$event.preventDefault(); store.query(wordText())"
+      (submit)="$event.preventDefault(); ops.run('query', wordText())"
     >
       <label class="flex flex-col gap-1.5">
         <span class="panel-title">Word</span>
@@ -74,17 +75,17 @@
         type="button"
         class="btn"
         [disabled]="!wordText().trim() || store.n() >= limits.items"
-        (click)="store.insert(wordText())"
+        (click)="ops.run('insert', wordText())"
       >
         Add word
       </button>
-      <button type="button" class="btn" [disabled]="!store.n()" (click)="store.demoFalsePositive()">
+      <button type="button" class="btn" [disabled]="!store.n()" (click)="ops.run('falsePositive')">
         Show a false positive
       </button>
     </form>
     <form
       class="flex flex-wrap items-end gap-3"
-      (submit)="$event.preventDefault(); store.configure(mText(), kText())"
+      (submit)="$event.preventDefault(); ops.run('configure', mText(), kText())"
     >
       <label class="flex flex-col gap-1.5">
         <span class="panel-title">Bits m ({{ limits.mMin }}–{{ limits.mMax }})</span>
@@ -107,7 +108,7 @@
         />
       </label>
       <button type="submit" class="btn">Rebuild filter</button>
-      <button type="button" class="btn btn-ghost" (click)="store.reset()">Empty filter</button>
+      <button type="button" class="btn btn-ghost" (click)="ops.run('reset')">Empty filter</button>
     </form>
     @if (store.error()) {
       <p class="text-xs text-danger" role="alert">{{ store.error() }}</p>

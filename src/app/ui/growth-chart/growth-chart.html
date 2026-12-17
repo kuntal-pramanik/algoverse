@@ -1,0 +1,107 @@
+<div class="frame">
+  <svg
+    [attr.viewBox]="'0 0 ' + W() + ' ' + H"
+    role="img"
+    [attr.aria-label]="'Chart of ' + yLabel() + ' against ' + xLabel()"
+  >
+    <defs>
+      <clipPath id="growth-plot">
+        <rect
+          [attr.x]="pad.left"
+          [attr.y]="pad.top - 4"
+          [attr.width]="plotRight() - pad.left + 4"
+          [attr.height]="plotBottom - pad.top + 8"
+        />
+      </clipPath>
+    </defs>
+
+    @for (t of yTicks(); track t.v) {
+      <line
+        class="grid"
+        [attr.x1]="pad.left"
+        [attr.x2]="plotRight()"
+        [attr.y1]="t.pos"
+        [attr.y2]="t.pos"
+      />
+      <text class="tick" [attr.x]="pad.left - 8" [attr.y]="t.pos + 3.5" text-anchor="end">
+        {{ t.text }}
+      </text>
+    }
+    @for (t of xTicks(); track t.v) {
+      <line
+        class="grid"
+        [attr.x1]="t.pos"
+        [attr.x2]="t.pos"
+        [attr.y1]="pad.top"
+        [attr.y2]="plotBottom"
+      />
+      <text class="tick" [attr.x]="t.pos" [attr.y]="plotBottom + 15" text-anchor="middle">
+        {{ t.text }}
+      </text>
+    }
+    <line
+      class="axis"
+      [attr.x1]="pad.left"
+      [attr.x2]="plotRight()"
+      [attr.y1]="plotBottom"
+      [attr.y2]="plotBottom"
+    />
+    <line
+      class="axis"
+      [attr.x1]="pad.left"
+      [attr.x2]="pad.left"
+      [attr.y1]="pad.top"
+      [attr.y2]="plotBottom"
+    />
+    <text
+      class="axis-label"
+      [attr.x]="(pad.left + plotRight()) / 2"
+      [attr.y]="H - 6"
+      text-anchor="middle"
+    >
+      {{ xLabel() }}
+    </text>
+    <text
+      class="axis-label"
+      text-anchor="middle"
+      [attr.transform]="'translate(13 ' + (pad.top + plotBottom) / 2 + ') rotate(-90)'"
+    >
+      {{ yLabel() }}
+    </text>
+
+    @if (marker(); as m) {
+      <line class="marker" [attr.x1]="m" [attr.x2]="m" [attr.y1]="pad.top" [attr.y2]="plotBottom" />
+    }
+
+    <g clip-path="url(#growth-plot)">
+      @for (g of guides(); track g.label) {
+        <path class="guide" [attr.d]="g.d" />
+      }
+      @for (s of lines(); track s.id) {
+        <g [class]="s.cls">
+          <path class="line" [attr.d]="s.d" />
+          @for (p of s.pts; track p.key) {
+            <circle
+              class="dot"
+              r="3.6"
+              [style.transform]="'translate(' + p.x + 'px,' + p.y + 'px)'"
+            >
+              <title>{{ s.label }} · n = {{ p.raw.x }} → {{ p.raw.y }}</title>
+            </circle>
+          }
+        </g>
+      }
+    </g>
+
+    @for (g of guides(); track g.label) {
+      <text class="guide-label" [attr.x]="g.lx - 4" [attr.y]="g.ly - 6" text-anchor="end">
+        O({{ g.label }})
+      </text>
+    }
+    @for (l of endLabels(); track l.id) {
+      <text class="end-label" [class]="l.cls" [attr.x]="l.x" [attr.y]="l.y">
+        {{ l.label }}
+      </text>
+    }
+  </svg>
+</div>

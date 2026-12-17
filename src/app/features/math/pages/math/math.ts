@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  computed,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { BASE_PRESETS, GCD_PRESETS } from '../../../../data/mocks/math';
+import { SharedParams, restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { freshSeed, randomInt, seededRandom } from '../../../../shared/random/seeded-random';
 import { LegendItem } from '../../../../shared/visual/visual-state';
@@ -58,6 +67,22 @@ const BASE_NAMES: Record<number, string> = { 2: 'binary', 8: 'octal', 10: 'decim
 export class MathPage {
   private readonly router = inject(Router);
   protected readonly store = inject(MathStore);
+  /** Query params that recreate this run. */
+  protected readonly share = computed((): Record<string, string | number> => {
+    const s = this.store;
+    switch (s.topic()) {
+      case 'sieve':
+        return { n: s.sieveN() };
+      case 'gcd':
+        return { a: s.gcdA(), b: s.gcdB() };
+      case 'fast-power':
+        return { a: s.powA(), n: s.powN(), m: s.powM() };
+      case 'bits':
+        return { op: s.bitOp(), a: s.bitA(), b: s.bitB(), k: s.bitK(), width: s.bitWidth() };
+      case 'base-conversion':
+        return { value: s.baseValue(), from: s.baseFrom(), to: s.baseTo() };
+    }
+  });
 
   /** Route param `:topic`. */
   readonly topic = input<string>('sieve');
@@ -108,6 +133,43 @@ export class MathPage {
         this.error.set('');
       }
     });
+    restoreShared((p) => this.restore(p));
+  }
+
+  private restore(p: SharedParams): void {
+    const d = this.d;
+    const put = (to: { set(v: string): void }, v: string | undefined) => {
+      if (v !== undefined) to.set(v);
+    };
+    switch (this.store.topic()) {
+      case 'sieve':
+        put(d.n, p['n']);
+        break;
+      case 'gcd':
+        put(d.a, p['a']);
+        put(d.b, p['b']);
+        break;
+      case 'fast-power':
+        put(d.pa, p['a']);
+        put(d.pn, p['n']);
+        put(d.pm, p['m']);
+        break;
+      case 'bits': {
+        const op = BIT_OPS.find((o) => o.id === p['op']);
+        if (op) d.op.set(op.id);
+        if (p['width']) d.bw.set(p['width'] === '16' ? 16 : 8);
+        put(d.ba, p['a']);
+        put(d.bb, p['b']);
+        put(d.bk, p['k']);
+        break;
+      }
+      case 'base-conversion':
+        put(d.value, p['value']);
+        if (p['from']) d.from.set(Number(p['from']));
+        if (p['to']) d.to.set(Number(p['to']));
+        break;
+    }
+    this.apply();
   }
 
   protected choose(id: MathTopic): void {

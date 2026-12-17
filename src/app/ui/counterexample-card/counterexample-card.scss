@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--vs-stroke) 35%, transparent);
+  background: color-mix(in srgb, var(--vs-stroke) 7%, var(--surface));
+}
+
+.ico {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.1rem;
+  color: var(--vs-stroke);
+}
+
+.body {
+  flex: 1 1 16rem;
+  min-width: 0;
+
+  h3 {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin-top: 0.2rem;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+}
+
+.btn {
+  flex: none;
+  align-self: center;
+}
