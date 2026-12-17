@@ -11,11 +11,15 @@ on:
     branches:
       - main
 
+# Global permissions
 permissions:
   contents: read
   deployments: write
 
 jobs:
+  # ==========================================
+  # JOB 1: BUILD ANGULAR
+  # ==========================================
   build:
     name: Build Angular
     runs-on: ubuntu-latest
@@ -24,37 +28,42 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v6
 
+      # Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: npm
 
+      # Single optimized dependency cache
       - name: Cache node_modules
         id: npm-cache
         uses: actions/cache@v4
         with:
           path: node_modules
-          key: ${{ runner.os }}-node-24-${{ hashFiles('package-lock.json', 'package.json') }}
+          key: ${{ runner.os }}-node-24-${{ hashFiles('package.json', 'package-lock.json') }}
 
+      # Install only when dependency cache misses
       - name: Install dependencies
         if: steps.npm-cache.outputs.cache-hit != 'true'
         run: npm ci
 
+      # ------------------------------------------
       # Build 1: Cloudflare Pages
+      # ------------------------------------------
       - name: Build Angular for Cloudflare
         run: npm run build -- --base-href /
 
-      - name: Deploy to Cloudflare Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: cloudflare/wrangler-action@v4
+      - name: Upload Cloudflare build artifact
+        uses: actions/upload-artifact@v4
         with:
-          apiToken: ${{ secrets.ALGOVERSE_CLOUDFLARE_CD_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          command: pages deploy dist/${{ vars.PROJECT_NAME_GITHUB }}/browser --project-name=${{ vars.PROJECT_NAME_CLOUDFLARE }} --branch=main
+          name: cloudflare-build
+          path: dist/${{ vars.PROJECT_NAME_GITHUB }}/browser
+          if-no-files-found: error
+          retention-days: 1
 
+      # ------------------------------------------
       # Build 2: GitHub Pages
+      # ------------------------------------------
       - name: Configure GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
         uses: actions/configure-pages@v5
@@ -69,14 +78,46 @@ jobs:
         with:
           path: dist/${{ vars.PROJECT_NAME_GITHUB }}/browser
 
+  # ==========================================
+  # JOB 2: DEPLOY TO CLOUDFLARE
+  # ==========================================
+  deploy-cloudflare:
+    name: Deploy to Cloudflare Pages
+    runs-on: ubuntu-latest
+
+    needs: build
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Download Cloudflare build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-build
+          path: dist/${{ vars.PROJECT_NAME_GITHUB }}/browser
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.ALGOVERSE_CLOUDFLARE_CD_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy dist/${{ vars.PROJECT_NAME_GITHUB }}/browser --project-name=${{ vars.PROJECT_NAME_CLOUDFLARE }} --branch=main
+
+  # ==========================================
+  # JOB 3: DEPLOY TO GITHUB PAGES
+  # ==========================================
   deploy-github-pages:
     name: Deploy to GitHub Pages
     runs-on: ubuntu-latest
+
     needs: build
 
     if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
 
     permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
 
@@ -89,12 +130,16 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+  # ==========================================
+  # JOB 4: CD EXECUTION SUMMARY
+  # ==========================================
   cd-summary:
     name: CD - Execution Summary
     runs-on: ubuntu-latest
 
     needs:
       - build
+      - deploy-cloudflare
       - deploy-github-pages
 
     if: always()
@@ -103,10 +148,12 @@ jobs:
       - name: Generate Detailed CD Summary
         env:
           BUILD: ${{ needs.build.result }}
+          CLOUDFLARE: ${{ needs.deploy-cloudflare.result }}
           GITHUB_PAGES: ${{ needs.deploy-github-pages.result }}
           EVENT_NAME: ${{ github.event_name }}
           REF: ${{ github.ref }}
         shell: bash
+
         run: |
           echo "# CD Execution Summary" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -124,33 +171,51 @@ jobs:
             esac
           }
 
-          build_description="Angular build and Cloudflare deployment job completed."
+          # Build description
+          build_description="Angular application builds completed successfully."
 
           if [ "$BUILD" = "failure" ]; then
-            build_description="Build or Cloudflare deployment failed. Check the job logs for details."
+            build_description="Angular build or artifact upload failed. Check build logs."
           elif [ "$BUILD" = "skipped" ]; then
-            build_description="Build job was skipped."
+            build_description="Angular build was skipped."
           elif [ "$BUILD" = "cancelled" ]; then
-            build_description="Build job was cancelled."
+            build_description="Angular build was cancelled."
           fi
 
-          pages_description="GitHub Pages artifact deployment completed."
+          # Cloudflare description
+          cloudflare_description="Cloudflare deployment completed successfully."
+
+          if [ "$CLOUDFLARE" = "failure" ]; then
+            cloudflare_description="Cloudflare deployment failed. Check deployment logs."
+          elif [ "$CLOUDFLARE" = "skipped" ]; then
+            cloudflare_description="Cloudflare deployment skipped because this was not a push to main, or an upstream job did not complete successfully."
+          elif [ "$CLOUDFLARE" = "cancelled" ]; then
+            cloudflare_description="Cloudflare deployment was cancelled."
+          fi
+
+          # GitHub Pages description
+          pages_description="GitHub Pages deployment completed successfully."
 
           if [ "$GITHUB_PAGES" = "failure" ]; then
             pages_description="GitHub Pages deployment failed. Check deployment logs."
           elif [ "$GITHUB_PAGES" = "skipped" ]; then
-            pages_description="Deployment skipped because this run was not a push to main, or an upstream job did not complete successfully."
+            pages_description="GitHub Pages deployment skipped because this was not a push to the configured feature branch, or an upstream job did not complete successfully."
           elif [ "$GITHUB_PAGES" = "cancelled" ]; then
             pages_description="GitHub Pages deployment was cancelled."
           fi
 
-          echo "| Angular Build + Cloudflare Deploy | $(get_status "$BUILD") | $build_description |" >> "$GITHUB_STEP_SUMMARY"
+          # Generate summary table
+          echo "| Angular Build | $(get_status "$BUILD") | $build_description |" >> "$GITHUB_STEP_SUMMARY"
 
-          echo "| GitHub Pages Deploy | $(get_status "$GITHUB_PAGES") | $pages_description |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Cloudflare Pages | $(get_status "$CLOUDFLARE") | $cloudflare_description |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| GitHub Pages | $(get_status "$GITHUB_PAGES") | $pages_description |" >> "$GITHUB_STEP_SUMMARY"
 
           echo "" >> "$GITHUB_STEP_SUMMARY"
+
           echo "**Trigger:** $EVENT_NAME" >> "$GITHUB_STEP_SUMMARY"
           echo "**Branch / Ref:** $REF" >> "$GITHUB_STEP_SUMMARY"
+
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "---" >> "$GITHUB_STEP_SUMMARY"
           echo "Generated automatically by GitHub Actions." >> "$GITHUB_STEP_SUMMARY"
