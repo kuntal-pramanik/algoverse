@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import {
+  TitleStrategy,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
@@ -13,6 +14,7 @@ import {
 } from '@angular/router';
 
 import { routes } from './app.routes';
+import { TopicTitleStrategy } from './core/services/topic-title';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -29,6 +31,7 @@ export const appConfig: ApplicationConfig = {
       }),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
+    { provide: TitleStrategy, useExisting: TopicTitleStrategy },
     provideClientHydration(withEventReplay()),
   ],
 };

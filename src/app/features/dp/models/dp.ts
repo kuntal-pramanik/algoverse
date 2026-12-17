@@ -4,6 +4,10 @@ export type CoreDpAlgorithmId =
   'fibonacci' | 'lcs' | 'knapsack' | 'edit-distance' | 'coin-change' | 'lis';
 export type ExtraDpAlgorithmId =
   'matrix-chain' | 'rod-cutting' | 'subset-sum' | 'min-path-sum' | 'lps' | 'word-break';
+/** Algorithms that can also run top-down (recursion + memo). */
+export type MemoDpAlgorithmId = 'fibonacci' | 'lcs';
+/** Bottom-up table filling, or top-down recursion with a memo. */
+export type DpApproach = 'table' | 'memo';
 export type DpAlgorithmId = CoreDpAlgorithmId | ExtraDpAlgorithmId;
 
 export const EXTRA_DP_ALGORITHMS: readonly ExtraDpAlgorithmId[] = [

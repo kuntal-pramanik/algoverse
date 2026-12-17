@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  linkedSignal,
+  signal,
+  computed,
+} from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { MatrixGrid } from '../../../../ui/matrix-grid/matrix-grid';
@@ -15,6 +23,7 @@ import { QUEENS_MAX, QUEENS_MIN, QueensStore } from '../../state/queens-store';
 })
 export class NQueensPage {
   protected readonly store = inject(QueensStore);
+  protected readonly share = computed(() => ({ n: this.store.n() }));
   protected readonly code = PSEUDOCODE.queens;
   protected readonly min = QUEENS_MIN;
   protected readonly max = QUEENS_MAX;
@@ -26,6 +35,12 @@ export class NQueensPage {
     { state: 'swap', label: 'Attacking queen' },
     { state: 'found', label: 'Final solution' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      if (p['n']) this.error.set(this.store.setN(p['n']) ?? '');
+    });
+  }
 
   protected solve(): void {
     this.error.set(this.store.setN(this.nText()) ?? '');

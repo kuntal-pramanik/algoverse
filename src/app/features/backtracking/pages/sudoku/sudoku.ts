@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  linkedSignal,
+  signal,
+  computed,
+} from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { MatrixGrid } from '../../../../ui/matrix-grid/matrix-grid';
@@ -20,6 +28,9 @@ import { SudokuStore } from '../../state/sudoku-store';
 })
 export class SudokuPage {
   protected readonly store = inject(SudokuStore);
+  protected readonly share = computed(() => ({
+    puzzle: this.store.text().replace(/[\s|]/g, ''),
+  }));
   protected readonly code = PSEUDOCODE.sudoku;
   protected readonly text = linkedSignal(() => this.store.text());
   protected readonly error = signal('');
@@ -35,6 +46,12 @@ export class SudokuPage {
     { state: 'removed', label: 'Dead end → backtrack' },
     { state: 'sorted', label: 'Solved' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      if (p['puzzle']) this.error.set(this.store.setCustom(p['puzzle']) ?? '');
+    });
+  }
 
   protected choose(id: SudokuPresetId | 'custom'): void {
     this.error.set('');

@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
 import { OpLog } from '../../components/op-log/op-log';
-import { intField, listField } from '../../models/form';
+import { indexField, intField, listField, withInt } from '../../models/form';
 import { ARRAY_CAPACITY } from '../../services/array-engine';
 import { ArrayStore } from '../../state/array-store';
 
@@ -17,6 +18,23 @@ import { ArrayStore } from '../../state/array-store';
 })
 export class ArrayPage {
   protected readonly store = inject(ArrayStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      access: (i) => this.at(i, 1, (k) => this.store.access(k)),
+      search: (v) => withInt(v, (x) => this.store.search(x)),
+      insert: (i, v) =>
+        !this.store.full() && this.at(i, 0, (k) => withInt(v, (x) => this.store.insert(k, x))),
+      update: (i, v) => this.at(i, 1, (k) => withInt(v, (x) => this.store.update(k, x))),
+      delete: (i) => this.at(i, 1, (k) => this.store.delete(k)),
+      reverse: () => this.store.reverse(),
+      load: (list) => {
+        const { values, error } = listField(list ?? '', ARRAY_CAPACITY);
+        return error || !values.length ? false : this.store.load(values);
+      },
+    },
+    { reads: ['access', 'search'], fresh: ['load'] },
+  );
   protected readonly capacity = ARRAY_CAPACITY;
   protected readonly valueText = signal('50');
   protected readonly indexText = signal('1');
@@ -31,6 +49,12 @@ export class ArrayPage {
     { state: 'removed', label: 'Removed' },
     { state: 'found', label: 'Result' },
   ];
+
+  /** Calls `use` with a valid index; `gap` 1 = existing items only, 0 = also the free end. */
+  private at(text: string | undefined, gap: 0 | 1, use: (i: number) => unknown): unknown {
+    const i = indexField(text, this.store.size() - gap);
+    return i === null ? false : use(i);
+  }
 
   private value(): number | null {
     const v = intField(this.valueText());
@@ -55,34 +79,34 @@ export class ArrayPage {
     switch (op) {
       case 'access': {
         const i = this.index(n - 1);
-        if (i !== null) this.store.access(i);
+        if (i !== null) this.ops.run('access', String(i));
         break;
       }
       case 'search': {
         const v = this.value();
-        if (v !== null) this.store.search(v);
+        if (v !== null) this.ops.run('search', String(v));
         break;
       }
       case 'insert': {
         const i = this.index(n);
         const v = i === null ? null : this.value();
-        if (i !== null && v !== null) this.store.insert(i, v);
+        if (i !== null && v !== null) this.ops.run('insert', String(i), String(v));
         break;
       }
       case 'update': {
         const i = this.index(n - 1);
         const v = i === null ? null : this.value();
-        if (i !== null && v !== null) this.store.update(i, v);
+        if (i !== null && v !== null) this.ops.run('update', String(i), String(v));
         break;
       }
       case 'delete': {
         const i = this.index(n - 1);
-        if (i !== null) this.store.delete(i);
+        if (i !== null) this.ops.run('delete', String(i));
         break;
       }
       case 'reverse':
         this.error.set('');
-        this.store.reverse();
+        this.ops.run('reverse');
     }
   }
 
@@ -93,6 +117,6 @@ export class ArrayPage {
       return;
     }
     this.error.set('');
-    this.store.load(values);
+    this.ops.run('load', values.join(','));
   }
 }

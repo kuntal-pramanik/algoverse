@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
+import { freshSeed } from '../../../../shared/random/seeded-random';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { OpAction, OpEvent, OpField, TreeOps } from '../../components/tree-ops/tree-ops';
 import { TreeStage } from '../../components/tree-stage/tree-stage';
@@ -16,6 +18,18 @@ import { AvlStore } from '../../state/avl-store';
 })
 export class AvlPage {
   protected readonly store = inject(AvlStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      insert: (key) => this.store.insert(key ?? ''),
+      delete: (key) => this.store.remove(key ?? ''),
+      build: (list) => this.store.build(list ?? ''),
+      random: (seed) => this.store.random(Number(seed)),
+      reset: () => this.store.reset(),
+      clear: () => this.store.clear(),
+    },
+    { fresh: ['build', 'random', 'reset', 'clear'] },
+  );
 
   protected readonly stats = computed(() => {
     const root = this.store.model().root;
@@ -55,15 +69,12 @@ export class AvlPage {
   ];
 
   protected onOp(e: OpEvent): void {
-    const v = e.values['key'] ?? '';
-    if (e.id === 'insert') this.store.insert(v);
-    else this.store.remove(v);
+    this.ops.run(e.id, e.values['key'] ?? '');
   }
 
   protected onBuild(e: OpEvent): void {
-    if (e.id === 'build') this.store.build(e.values['list'] ?? '');
-    else if (e.id === 'random') this.store.random();
-    else if (e.id === 'reset') this.store.reset();
-    else this.store.clear();
+    if (e.id === 'build') this.ops.run('build', e.values['list'] ?? '');
+    else if (e.id === 'random') this.ops.run('random', String(freshSeed()));
+    else this.ops.run(e.id);
   }
 }

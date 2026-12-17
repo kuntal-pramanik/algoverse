@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { KNAPSACK_PRESETS } from '../../../../data/mocks/greedy';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { KnapsackBag } from '../../components/knapsack-bag/knapsack-bag';
@@ -17,6 +18,11 @@ import { KnapsackStore } from '../../state/knapsack-store';
 })
 export class FractionalKnapsackPage {
   protected readonly store = inject(KnapsackStore);
+
+  constructor() {
+    restoreShared((p) => this.store.restore(p));
+  }
+
   protected readonly code = KNAPSACK_CODE;
   protected readonly presets = KNAPSACK_PRESETS;
   protected readonly legend: LegendItem[] = [

@@ -14,6 +14,16 @@ export const BTREE_CODE = {
     '    split: left keys | median | right keys',
     '    push median up into the parent (new root if none)',
   ],
+  delete: [
+    'delete(key):',
+    '  node ← find(key)',
+    '  if node is not a leaf: swap key with its predecessor (largest key on its left)',
+    '  remove key from the leaf',
+    '  while node ≠ root has fewer than ⌈m / 2⌉ − 1 keys (underflow):',
+    '    if a sibling has a spare key: rotate it through the parent – done',
+    '    else merge node + parent key + sibling; node ← parent',
+    '  if the root has no keys left: its only child becomes the root',
+  ],
   search: [
     'search(node, key):',
     '  i ← first index with key ≤ keys[i]',
@@ -270,6 +280,196 @@ export class BTreeEngine {
       });
     }
     return { frames: rec.frames(), model: result, code: BTREE_CODE.insert, ok: true };
+  }
+
+  /** Fewest keys a node other than the root may hold. */
+  minKeys(order: number): number {
+    return Math.ceil(order / 2) - 1;
+  }
+
+  delete(model: BTreeModel, key: number): BTreeResult {
+    const { order, nextId } = model;
+    const min = this.minKeys(order);
+    let top = clone(model.root);
+    const rec = new FrameRecorder<BTreeState>();
+    const snap = (
+      note: string,
+      line: number,
+      marks: [number, VisualState][],
+      vars: Vars,
+      hot?: { id: number; index: number },
+      edge?: number,
+    ) =>
+      rec.add({
+        state: this.view(
+          { root: top, order, nextId },
+          new Map(marks),
+          hot,
+          new Set(edge === undefined ? [] : [edge]),
+        ),
+        note,
+        line,
+        vars,
+      });
+    const list = (n: BTNode) => `[${n.keys.join(', ') || 'empty'}]`;
+    const many = (n: number) => `${n} key${n === 1 ? '' : 's'}`;
+    snap(
+      `Goal: delete ${key}. Every node except the root must keep at least ⌈${order}/2⌉ − 1 = ${many(min)}, and all leaves must stay on one level. If a node gets too small, it borrows a key or merges with a sibling.`,
+      0,
+      [],
+      { key, m: order, 'min keys': min },
+    );
+
+    // find the key
+    const path: { node: BTNode; child: number }[] = [];
+    let node = top;
+    let at: number;
+    for (;;) {
+      const i = node.keys.filter((k) => k < key).length;
+      at = i;
+      if (node.keys[i] === key) break;
+      if (!node.children.length) {
+        snap(
+          `${key} is not in the leaf ${list(node)} – it is not in the tree, so nothing changes.`,
+          1,
+          [[node.id, 'removed']],
+          { key },
+        );
+        return { frames: rec.frames(), model, code: BTREE_CODE.delete, ok: false };
+      }
+      snap(
+        `${key} is not in ${list(node)}; it falls into gap ${i} → go to child ${i}.`,
+        1,
+        [[node.id, 'active']],
+        { key, child: i },
+        undefined,
+        node.children[i].id,
+      );
+      path.push({ node, child: i });
+      node = node.children[i];
+    }
+    snap(
+      `Found ${key} in ${list(node)}${node.children.length ? ' – not a leaf, so it separates two children and cannot just disappear' : ', which is a leaf'}.`,
+      1,
+      [[node.id, 'found']],
+      { key, position: at },
+      { id: node.id, index: at },
+    );
+
+    if (node.children.length) {
+      const inner = node;
+      const slot = at;
+      path.push({ node, child: at });
+      node = node.children[at];
+      while (node.children.length) {
+        path.push({ node, child: node.children.length - 1 });
+        node = node.children[node.children.length - 1];
+      }
+      at = node.keys.length - 1;
+      const pred = node.keys[at];
+      inner.keys[slot] = pred;
+      node.keys[at] = key;
+      snap(
+        `Swap ${key} with its predecessor ${pred}, the largest key to its left. ${pred} keeps the order intact, and ${key} now sits in a leaf.`,
+        2,
+        [
+          [inner.id, 'new'],
+          [node.id, 'active'],
+        ],
+        { key, predecessor: pred },
+        { id: node.id, index: at },
+      );
+    }
+
+    node.keys.splice(at, 1);
+    const enough = !path.length || node.keys.length >= min;
+    snap(
+      `Remove ${key} from the leaf → ${list(node)}. ${
+        !path.length
+          ? 'The root may hold any number of keys, so we are done.'
+          : enough
+            ? `It still has ${many(node.keys.length)} (minimum ${min}), so we are done.`
+            : `It has ${many(node.keys.length)} but needs at least ${min} – underflow.`
+      }`,
+      3,
+      [[node.id, enough ? 'found' : 'swap']],
+      { key, keys: node.keys.length, 'min keys': min },
+    );
+
+    let borrows = 0;
+    let merges = 0;
+    while (path.length && node.keys.length < min) {
+      const { node: parent, child } = path.pop()!;
+      const left = parent.children[child - 1] as BTNode | undefined;
+      const right = parent.children[child + 1] as BTNode | undefined;
+      const donor = left && left.keys.length > min ? left : right;
+      if (donor && donor.keys.length > min) {
+        const fromLeft = donor === left;
+        const sep = fromLeft ? child - 1 : child;
+        const down = parent.keys[sep];
+        const up = fromLeft ? donor.keys.pop()! : donor.keys.shift()!;
+        parent.keys[sep] = up;
+        if (fromLeft) {
+          node.keys.unshift(down);
+          if (donor.children.length) node.children.unshift(donor.children.pop()!);
+        } else {
+          node.keys.push(down);
+          if (donor.children.length) node.children.push(donor.children.shift()!);
+        }
+        borrows++;
+        snap(
+          `Borrow: the ${fromLeft ? 'left' : 'right'} sibling has a key to spare. ${up} moves up into the parent and ${down} moves down → ${list(node)}. Going through the parent keeps everything sorted.`,
+          5,
+          [
+            [donor.id, 'visited'],
+            [parent.id, 'active'],
+            [node.id, 'new'],
+          ],
+          { down, up },
+          { id: parent.id, index: sep },
+        );
+        break;
+      }
+      // merge the right one of the pair into the left one
+      const sep = left ? child - 1 : child;
+      const keep = left ?? node;
+      const gone = left ? node : right!;
+      const down = parent.keys[sep];
+      keep.keys.push(down, ...gone.keys);
+      keep.children.push(...gone.children);
+      parent.keys.splice(sep, 1);
+      parent.children.splice(sep + 1, 1);
+      merges++;
+      const short = path.length > 0 && parent.keys.length < min;
+      snap(
+        `Merge: no sibling can spare a key, so the node, the parent key ${down} and the ${left ? 'left' : 'right'} sibling become one node ${list(keep)}. The parent is left with ${many(parent.keys.length)}${short ? ` – fewer than ${min}, so it underflows next` : ''}.`,
+        6,
+        [
+          [keep.id, 'new'],
+          [parent.id, short ? 'swap' : 'active'],
+        ],
+        { down, 'parent keys': parent.keys.length },
+      );
+      node = parent;
+    }
+    if (!top.keys.length && top.children.length) {
+      top = top.children[0];
+      snap(
+        `The root has no keys left, so its only child ${list(top)} becomes the root – the tree gets one level shorter.`,
+        7,
+        [[top.id, 'new']],
+        { height: '−1' },
+      );
+    }
+    const result: BTreeModel = { root: top, order, nextId };
+    const times = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
+    rec.add({
+      state: this.view(result),
+      note: `Deleted ${key}${borrows || merges ? ` with ${[borrows && times(borrows, 'borrow'), merges && times(merges, 'merge')].filter(Boolean).join(' and ')}` : ' without any repair'}. Every node is within limits and all leaves are on the same level. Cost: O(log n).`,
+      line: -1,
+      vars: { key, borrows, merges },
+    });
+    return { frames: rec.frames(), model: result, code: BTREE_CODE.delete, ok: true };
   }
 
   search(model: BTreeModel, key: number): BTreeResult {

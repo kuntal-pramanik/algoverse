@@ -1,0 +1,133 @@
+<div class="flex flex-col gap-3">
+  <div class="flex flex-wrap items-center gap-3">
+    <segmented-control
+      label="Drawing tool"
+      [options]="tools"
+      [value]="tool()"
+      (valueChange)="tool.set($event)"
+    />
+    <label class="check">
+      <input
+        type="checkbox"
+        [checked]="directed()"
+        (change)="setDirected($any($event.target).checked)"
+      />
+      One-way edges
+    </label>
+    <label class="check">
+      <input
+        type="checkbox"
+        [checked]="weighted()"
+        (change)="weighted.set($any($event.target).checked)"
+      />
+      Weights
+    </label>
+    <span class="ml-auto text-xs text-dim">{{ nodes().length }} / {{ maxNodes }} vertices</span>
+  </div>
+
+  <div class="board-wrap">
+    <svg
+      #board
+      class="board"
+      [class]="'tool-' + tool()"
+      [attr.viewBox]="'0 0 ' + W + ' ' + H"
+      role="application"
+      aria-label="Graph drawing board"
+      (pointerdown)="onDown($event)"
+      (pointermove)="onMove($event)"
+      (pointerup)="onUp($event)"
+      (pointercancel)="onUp($event)"
+    >
+      <defs>
+        <marker
+          id="builder-arrow"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0 0L10 5L0 10z" class="arrow" />
+        </marker>
+      </defs>
+      @for (e of drawnEdges(); track e.i) {
+        <line
+          class="edge"
+          [class.on]="e.on"
+          [attr.x1]="e.x1"
+          [attr.y1]="e.y1"
+          [attr.x2]="e.x2"
+          [attr.y2]="e.y2"
+          [attr.marker-end]="directed() ? 'url(#builder-arrow)' : null"
+        />
+        @if (weighted()) {
+          <g
+            class="weight"
+            [class.on]="e.on"
+            [attr.transform]="'translate(' + e.lx + ' ' + e.ly + ')'"
+          >
+            <rect x="-13" y="-10" width="26" height="20" rx="6" />
+            <text text-anchor="middle" dy="4">{{ e.label }}</text>
+          </g>
+        }
+      }
+      @if (rubber(); as r) {
+        <line class="rubber" [attr.x1]="r.x1" [attr.y1]="r.y1" [attr.x2]="r.x2" [attr.y2]="r.y2" />
+      }
+      @for (n of nodes(); track n.id) {
+        <g class="node" [attr.transform]="'translate(' + n.x + ' ' + n.y + ')'">
+          <circle [attr.r]="R" />
+          <text text-anchor="middle" dy="5">{{ n.id }}</text>
+        </g>
+      }
+      @if (!nodes().length) {
+        <text class="empty" [attr.x]="W / 2" [attr.y]="H / 2" text-anchor="middle">
+          Click to add a vertex
+        </text>
+      }
+    </svg>
+  </div>
+
+  @if (selectedEdge(); as e) {
+    <div class="edge-form">
+      <span class="text-sm"
+        >Edge <b class="font-mono">{{ e.name }}</b></span
+      >
+      @if (weighted()) {
+        <label class="flex items-center gap-2 text-sm">
+          weight
+          <input
+            class="field w-24 font-mono"
+            type="number"
+            min="-999"
+            max="999"
+            aria-label="Edge weight"
+            [value]="e.label"
+            (input)="setWeight(e.i, $any($event.target).value)"
+          />
+        </label>
+      }
+      <button type="button" class="btn h-8! text-xs!" (click)="removeEdge(e.i)">Delete edge</button>
+    </div>
+  }
+
+  <p class="text-xs text-muted">
+    <b>Add vertex</b>: click the board · <b>Connect</b>: drag from one vertex to another ·
+    <b>Move</b>: drag a vertex · <b>Erase</b>: click a vertex or edge · click an edge to set its
+    weight.
+  </p>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="btn btn-primary" (click)="submit()">Use this graph</button>
+    @if (initial(); as p) {
+      <button type="button" class="btn" (click)="load(p)">Reset to current graph</button>
+    }
+    <button type="button" class="btn btn-ghost" (click)="clear()">Clear board</button>
+  </div>
+  @if (error()) {
+    <p class="text-xs text-danger" role="alert">{{ error() }}</p>
+  } @else if (hint()) {
+    <p class="text-xs text-dim" aria-live="polite">{{ hint() }}</p>
+  }
+</div>

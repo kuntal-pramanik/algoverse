@@ -23,8 +23,17 @@ export interface PlaybackControls {
 /** What page templates need: controls plus the current frame. */
 export interface FramePlayer extends PlaybackControls {
   readonly current: Signal<Frame<unknown> | undefined>;
+  readonly frames: Signal<readonly Frame<unknown>[]>;
   readonly transitionMs: Signal<number>;
+  /** See {@link StepPlayer.setGate}. */
+  setGate(gate: StepGate | null): void;
 }
+
+/**
+ * Returns true when moving forward from frame `index` must wait (e.g. an unanswered
+ * "predict the next step" question). Playback pauses there and `next()` does nothing.
+ */
+export type StepGate = (index: number) => boolean;
 
 /**
  * Signal based frame player. Owns no DOM and starts timers only on `play()`,
@@ -36,6 +45,7 @@ export class StepPlayer<S> implements FramePlayer {
   private readonly _playing = signal(false);
   private readonly _speed = signal(1);
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private gate: StepGate | null = null;
 
   readonly frames = this._frames.asReadonly();
   readonly index = this._index.asReadonly();
@@ -89,7 +99,16 @@ export class StepPlayer<S> implements FramePlayer {
 
   next(): void {
     this.pause();
+    if (this.blocked()) return;
     this.seek(this._index() + 1);
+  }
+
+  /**
+   * Installs a gate consulted before every forward step made by `next()` or playback.
+   * Explicit jumps (`seek`, `last`, scrubbing) are the user's choice and are not gated.
+   */
+  setGate(gate: StepGate | null): void {
+    this.gate = gate;
   }
 
   prev(): void {
@@ -128,15 +147,23 @@ export class StepPlayer<S> implements FramePlayer {
     this.clearTimer();
     this.timer = setTimeout(() => {
       if (!this._playing()) return;
+      if (this.blocked()) {
+        this.pause();
+        return;
+      }
       if (this._index() < this.total() - 1) {
         this._index.update((i) => i + 1);
-        if (this._index() < this.total() - 1) {
+        if (this._index() < this.total() - 1 && !this.blocked()) {
           this.schedule();
           return;
         }
       }
       this.pause();
     }, BASE_DELAY_MS / this._speed());
+  }
+
+  private blocked(): boolean {
+    return this.gate?.(this._index()) ?? false;
   }
 
   private clearTimer(): void {

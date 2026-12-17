@@ -4,6 +4,17 @@ import { BST_CODE, BST_SEED, BstEngine } from './bst-engine';
 import { expectValidFrames, isBst } from './tree-invariants.spec-helpers';
 
 describe('BstEngine', () => {
+  it('shows the recursion of depth-first traversals, but not of level-order', () => {
+    const e = TestBed.inject(BstEngine);
+    const m = e.seed([4, 2, 6, 1, 3]);
+    for (const kind of ['inorder', 'preorder', 'postorder'] as const) {
+      const { frames } = e.traverse(m, kind);
+      expect(frames.at(-1)!.calls).toMatchObject({ size: 5, stack: [] });
+      expect(Math.max(...frames.map((f) => f.calls!.stack.length))).toBe(3);
+    }
+    expect(e.traverse(m, 'levelorder').frames.every((f) => !f.calls)).toBe(true);
+  });
+
   let engine: BstEngine;
   beforeEach(() => (engine = TestBed.inject(BstEngine)));
 

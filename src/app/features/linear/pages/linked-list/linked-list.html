@@ -1,5 +1,6 @@
 <visualizer-template
   [player]="store.player"
+  [share]="ops.share()"
   [code]="store.code()"
   [legend]="legend"
   [canvasMinHeight]="320"
@@ -9,7 +10,7 @@
     label="List type"
     [options]="modes"
     [value]="store.mode()"
-    (valueChange)="store.setMode($event)"
+    (valueChange)="ops.run('mode', $event)"
   />
 
   <div class="flex flex-wrap gap-2">
@@ -65,7 +66,12 @@
         <button type="button" class="btn" [disabled]="store.empty()" (click)="run('search')">
           Search
         </button>
-        <button type="button" class="btn" [disabled]="store.size() < 2" (click)="store.reverse()">
+        <button
+          type="button"
+          class="btn"
+          [disabled]="store.size() < 2"
+          (click)="ops.run('reverse')"
+        >
           Reverse
         </button>
       </div>

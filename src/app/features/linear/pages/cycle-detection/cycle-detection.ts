@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { GraphCanvas } from '../../../../ui/graph-canvas/graph-canvas';
@@ -17,6 +18,10 @@ import { CycleStore } from '../../state/list-algorithms-stores';
 })
 export class CycleDetectionPage {
   protected readonly store = inject(CycleStore);
+  protected readonly share = computed(() => {
+    const { values, loopAt } = this.store.model();
+    return { list: values.join(','), loop: loopAt };
+  });
   protected readonly max = CYCLE_MAX;
   protected readonly listText = signal('3, 8, 1, 9, 4, 7, 2, 6');
   protected readonly loopText = signal('3');
@@ -29,6 +34,15 @@ export class CycleDetectionPage {
     { state: 'path', label: 'Nodes inside the loop' },
     { state: 'pivot', label: 'Back-edge (tail → loop entry)' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      if (p['list'] === undefined) return;
+      this.listText.set(p['list']);
+      this.loopText.set(p['loop'] ?? '');
+      this.load();
+    });
+  }
 
   protected load(): void {
     const { values, error } = listField(this.listText(), CYCLE_MAX);

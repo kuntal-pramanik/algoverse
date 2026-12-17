@@ -32,4 +32,18 @@ describe('CoinChangePage', () => {
     expect(el.textContent).toContain('Make change');
     fixture.destroy();
   });
+
+  it('loads the coins where greedy is not optimal', async () => {
+    const fixture = TestBed.createComponent(CoinChangePage);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('counterexample-card button')!.click();
+    await fixture.whenStable();
+    const page = fixture.componentInstance as unknown as {
+      store: { text(): string; number(): number };
+    };
+    expect(page.store.text()).toBe('1, 3, 4');
+    expect(page.store.number()).toBe(6);
+    fixture.destroy();
+  });
 });

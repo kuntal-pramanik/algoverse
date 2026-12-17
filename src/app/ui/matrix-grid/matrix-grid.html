@@ -4,6 +4,7 @@
     [class.checker]="checker()"
     [class.interactive]="interactive()"
     [style.grid-template-columns]="template()"
+    [style.--block-gap.px]="blockGap()"
   >
     @if (colHeaders(); as ch) {
       @if (rowHeaders()) {

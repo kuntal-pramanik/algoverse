@@ -1,6 +1,7 @@
 @let view = store.view();
 <visualizer-template
   [player]="store.player"
+  [share]="ops.share()"
   [code]="store.code()"
   [legend]="legend"
   [canvasMinHeight]="460"
@@ -28,13 +29,13 @@
         >
           Push
         </button>
-        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.pop()">
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="ops.run('pop')">
           Pop
         </button>
-        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.peek()">
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="ops.run('peek')">
           Peek
         </button>
-        <button type="button" class="btn" [disabled]="store.empty()" (click)="store.clear()">
+        <button type="button" class="btn" [disabled]="store.empty()" (click)="ops.run('clear')">
           Clear
         </button>
       </div>

@@ -22,4 +22,44 @@ describe('CodePanel', () => {
     ((fixture.nativeElement as HTMLElement).querySelector('.copy') as HTMLButtonElement).click();
     expect(copied).toBe('x\n  y');
   });
+
+  it('switches to a real-code tab and highlights the lines of the active step', async () => {
+    const fixture = TestBed.createComponent(CodePanel);
+    fixture.componentRef.setInput('lines', ['loop', '  swap']);
+    fixture.componentRef.setInput('active', 1);
+    fixture.componentRef.setInput('tabs', [
+      {
+        id: 'python',
+        label: 'Python',
+        lines: [
+          { text: 'for i in x:', step: 0 },
+          { text: '    a, b = b, a', step: 1 },
+          { text: '    done = True', step: 1 },
+        ],
+      },
+    ]);
+    let copied = '';
+    fixture.componentInstance.copyCode.subscribe((t) => (copied = t));
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const tabs = el.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    expect([...tabs].map((t) => t.textContent?.trim())).toEqual(['Pseudocode', 'Python']);
+    tabs[1].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.tab()).toBe('python');
+    const active = [...el.querySelectorAll('.is-active .txt')].map((x) => x.textContent);
+    expect(active).toEqual(['a, b = b, a', 'done = True']);
+    (el.querySelector('.copy') as HTMLButtonElement).click();
+    expect(copied).toContain('for i in x:');
+  });
+
+  it('falls back to pseudocode when the chosen language is not available', async () => {
+    const fixture = TestBed.createComponent(CodePanel);
+    fixture.componentRef.setInput('lines', ['only pseudo']);
+    fixture.componentRef.setInput('tab', 'java');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[role="tab"]')).toBeNull();
+    expect(el.textContent).toContain('only pseudo');
+  });
 });

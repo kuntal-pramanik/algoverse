@@ -8,10 +8,11 @@
         />
       </svg>
     </span>
-    <span class="flex-1 text-left">
+    <!-- min-w-0 lets the preview shrink and clamp instead of pushing the chevron out of the card -->
+    <span class="min-w-0 flex-1 text-left">
       <span class="block text-sm font-semibold">{{ title() }}</span>
       @if (!open()) {
-        <span class="block truncate text-xs text-dim">{{ l.concept }}</span>
+        <span class="line-clamp-2 text-xs text-dim sm:line-clamp-1">{{ l.concept }}</span>
       }
     </span>
     <svg
