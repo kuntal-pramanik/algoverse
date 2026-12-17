@@ -1,14 +1,14 @@
 <!-- relative z-20: the fade-in animation makes the header a stacking context; keep it (and any
      toolbar dropdown opened from it) above the lesson card and panels that follow -->
-<header class="relative z-20 mb-5 animate-fade-in">
-  <nav class="mb-2 flex items-center gap-2 text-xs text-dim" aria-label="Breadcrumb">
+<header class="relative z-20 mb-3 animate-fade-in">
+  <nav class="mb-1 flex items-center gap-2 text-xs text-dim" aria-label="Breadcrumb">
     <a routerLink="/" class="hover:text-(--text)">Home</a>
     @if (category(); as c) {
       <span>/</span>
       <span>{{ c.title }}</span>
     }
   </nav>
-  <div class="flex flex-wrap items-end justify-between gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
     <div class="min-w-0">
       <h1 class="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
         <span class="gradient-text">{{ heading() ?? topic()?.title ?? 'Visualizer' }}</span>
@@ -17,15 +17,17 @@
         <p class="mt-1 max-w-2xl text-sm text-muted">{{ t.summary }}</p>
       }
     </div>
-    <div class="flex flex-wrap items-center gap-3">
+    <!-- phones: one row – the badges scroll sideways, the buttons shrink to icons -->
+    <div class="flex w-full items-center gap-1 sm:w-auto sm:flex-wrap sm:gap-3">
       @if (topic(); as t) {
-        <complexity-badges [items]="t.complexity" />
+        <complexity-badges class="badges" [items]="t.complexity" />
       }
       @if (tone()) {
         <button
           type="button"
           class="btn btn-ghost predict-toggle"
           [class.on]="soundOn()"
+          aria-label="Sound"
           [attr.aria-pressed]="soundOn()"
           tooltip="Play a tone for every comparison and swap"
           tooltipPlacement="bottom"
@@ -48,7 +50,7 @@
               <path d="m16 9.5 5 5m0-5-5 5" />
             }
           </svg>
-          Sound
+          <span class="hidden sm:inline">Sound</span>
         </button>
       }
       @if (predictable()) {
@@ -56,6 +58,7 @@
           type="button"
           class="btn btn-ghost predict-toggle"
           [class.on]="predictOn()"
+          aria-label="Predict"
           [attr.aria-pressed]="predictOn()"
           tooltip="Pause at key moments and guess what happens next"
           tooltipPlacement="bottom"
@@ -72,12 +75,12 @@
             <circle cx="12" cy="12" r="9" />
             <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17h.01" />
           </svg>
-          Predict
+          <span class="hidden sm:inline">Predict</span>
         </button>
       }
       <button
         type="button"
-        class="btn btn-ghost btn-icon"
+        class="btn btn-ghost btn-icon shrink-0"
         aria-label="Copy link to this step"
         tooltip="Copy a link to this exact run and step"
         tooltipPlacement="bottom"
@@ -97,17 +100,19 @@
       </button>
     </div>
   </div>
-  <div class="mt-4">
+  <div class="mt-3">
     <ng-content select="[toolbar]" />
   </div>
 </header>
 
 @if (lesson(); as l) {
-  <lesson-card class="mb-4 block" [lesson]="l" [(open)]="lessonOpen" />
+  <lesson-card class="mb-3 block" [lesson]="l" [(open)]="lessonOpen" />
 }
 
-<div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-  <section class="flex min-w-0 flex-col gap-4">
+<!-- below xl both columns dissolve into one flex column (display: contents), so the transport can stay
+     docked while the code and variables scroll by -->
+<div class="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_360px]">
+  <section class="contents min-w-0 flex-col gap-4 xl:flex">
     <div class="panel overflow-hidden">
       <div class="narration">
         <span class="step">{{ stepLabel() }}</span>
@@ -137,7 +142,10 @@
       }
     </div>
 
-    <div class="panel px-4 py-3">
+    <div
+      class="transport panel order-last px-3 py-2 sm:px-4 xl:order-none"
+      [class.docked]="player().total() > 1"
+    >
       <player-controls [player]="player()" />
     </div>
 
@@ -146,7 +154,7 @@
     </div>
   </section>
 
-  <aside class="flex min-w-0 flex-col gap-4">
+  <aside class="contents min-w-0 flex-col gap-4 xl:flex">
     @if (code().length) {
       <div class="panel p-4">
         <code-panel

@@ -121,6 +121,17 @@ body {
   height: 100%;
 }
 
+/* Pages with a docked playback bar: keep focused fields and toasts clear of it */
+html:has(.transport.docked) {
+  --dock-space: 4.75rem;
+
+  scroll-padding-bottom: calc(var(--dock-space) + 1rem);
+
+  @media (max-width: 639.98px) {
+    --dock-space: 6.5rem;
+  }
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);

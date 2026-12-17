@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
@@ -15,6 +16,17 @@ import { BloomStore } from '../../state/cache-stores';
 })
 export class BloomFilterPage {
   protected readonly store = inject(BloomStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      insert: (w) => this.store.insert(w ?? ''),
+      query: (w) => this.store.query(w ?? ''),
+      falsePositive: () => this.store.demoFalsePositive(),
+      configure: (m, k) => this.store.configure(m ?? '', k ?? ''),
+      reset: () => this.store.reset(),
+    },
+    { reads: ['query', 'falsePositive'], fresh: ['reset'], settings: ['configure'] },
+  );
   protected readonly limits = BLOOM_LIMITS;
   protected readonly wordText = signal('cow');
   protected readonly mText = signal(String(BLOOM_DEFAULTS.m));

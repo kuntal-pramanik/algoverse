@@ -16,6 +16,8 @@ export const MAX_TREE_NODES = 160;
 const X_GAP = 50;
 const Y_GAP = 46;
 const PAD = 26;
+/** A tree slightly wider than its panel shrinks down to this scale before it starts to scroll. */
+const MIN_SCALE = 0.75;
 
 /**
  * Call stack + recursion tree for recursive algorithms. Presentational: the snapshot of the
@@ -83,9 +85,9 @@ export class CallTree {
         to: pos.get(n.id)!,
         live: s.stack.includes(n.id),
       }));
-    const width = Math.max(...placed.map((p) => p.x)) + PAD + 20;
+    const width = Math.max(...placed.map((p) => p.x)) + PAD;
     const height = Math.max(...placed.map((p) => p.y)) + PAD;
-    return { placed, edges, width, height };
+    return { placed, edges, width, height, minWidth: Math.round(width * MIN_SCALE) };
   });
 
   constructor() {
@@ -95,7 +97,8 @@ export class CallTree {
       const el = this.scroller()?.nativeElement;
       const running = t?.placed.find((p) => p.status === 'running');
       if (!el || !running || el.scrollWidth <= el.clientWidth) return;
-      const target = running.x - el.clientWidth / 2;
+      const scale = el.scrollWidth / t!.width;
+      const target = running.x * scale - el.clientWidth / 2;
       if (Math.abs(el.scrollLeft - target) > el.clientWidth / 3)
         el.scrollLeft = Math.max(0, target);
     });

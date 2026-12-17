@@ -13,7 +13,18 @@
   border: 1px solid var(--border);
 }
 
+/* phones: one swipeable row instead of a tall stack of wrapped rows */
+@media (max-width: 639.98px) {
+  .seg {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+}
+
 .opt {
+  flex: none;
   padding: 0.35rem 0.75rem;
   border-radius: 0.6rem;
   font-size: 0.8rem;

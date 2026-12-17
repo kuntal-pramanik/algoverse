@@ -658,8 +658,14 @@ export const TOPICS: readonly TopicDto[] = [
     category: 'trees',
     title: 'B-Tree',
     route: 'trees/b-tree',
-    summary: 'Multi-key nodes that split when full – the index structure behind databases.',
-    complexity: ops(['Search', 'O(log n)'], ['Insert', 'O(log n)'], ['Space', 'O(n)']),
+    summary:
+      'Multi-key nodes that split when full and merge when sparse – the index structure behind databases.',
+    complexity: ops(
+      ['Search', 'O(log n)'],
+      ['Insert', 'O(log n)'],
+      ['Delete', 'O(log n)'],
+      ['Space', 'O(n)'],
+    ),
     tags: ['balanced', 'disk friendly'],
   },
   {

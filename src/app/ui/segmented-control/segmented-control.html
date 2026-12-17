@@ -1,4 +1,4 @@
-<div class="seg" role="radiogroup" [attr.aria-label]="label()">
+<div #row class="seg" role="radiogroup" [attr.aria-label]="label()">
   @for (o of options(); track o.id) {
     <button
       type="button"

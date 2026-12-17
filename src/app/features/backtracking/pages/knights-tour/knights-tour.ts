@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  linkedSignal,
+  signal,
+  computed,
+} from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { MatrixGrid } from '../../../../ui/matrix-grid/matrix-grid';
@@ -20,6 +28,10 @@ import { KNIGHT_MAX, KNIGHT_MIN, KNIGHT_PLAIN_MAX, KnightStore } from '../../sta
 })
 export class KnightsTourPage {
   protected readonly store = inject(KnightStore);
+  protected readonly share = computed(() => ({
+    n: this.store.n(),
+    strategy: this.store.strategy(),
+  }));
   protected readonly code = PUZZLE_CODE.knight;
   protected readonly min = KNIGHT_MIN;
   protected readonly max = KNIGHT_MAX;
@@ -36,6 +48,14 @@ export class KnightsTourPage {
     { state: 'compare', label: 'Possible next jump (onward moves)' },
     { state: 'found', label: 'Completed tour' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      const strategy = this.strategies.find((s) => s.id === p['strategy'])?.id;
+      const n = p['n'] ?? this.store.n();
+      this.error.set(this.store.configure(n, strategy ?? this.store.strategy()) ?? '');
+    });
+  }
 
   protected setStrategy(s: KnightStrategy): void {
     this.error.set(this.store.configure(this.nText(), s) ?? '');

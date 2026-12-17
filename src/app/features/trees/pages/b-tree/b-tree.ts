@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import {
@@ -22,6 +23,19 @@ type OrderId = '3' | '4' | '5';
 })
 export class BTreePage {
   protected readonly store = inject(BTreeStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      order: (m) => this.store.setOrder(Number(m)),
+      // a duplicate is refused but still animated, so it belongs in the link
+      insert: (key) => this.store.insert(key ?? '') || this.store.error().includes('already'),
+      search: (key) => this.store.search(key ?? ''),
+      delete: (key) => this.store.remove(key ?? ''),
+      build: (list) => this.store.build(list ?? ''),
+      reset: () => this.store.reset(),
+    },
+    { reads: ['search'], fresh: ['build', 'reset'], settings: ['order'] },
+  );
 
   protected readonly orders: SegmentOption<OrderId>[] = [
     { id: '3', label: 'Order 3 (2-3 tree)' },
@@ -33,6 +47,7 @@ export class BTreePage {
   protected readonly keyOps: OpAction[] = [
     { id: 'insert', label: 'Insert', primary: true, needs: ['k'] },
     { id: 'search', label: 'Search', needs: ['k'] },
+    { id: 'delete', label: 'Delete', needs: ['k'] },
   ];
   protected readonly buildField: OpField[] = [
     {
@@ -50,22 +65,20 @@ export class BTreePage {
   protected readonly legend: LegendItem[] = [
     { state: 'active', label: 'Current node' },
     { state: 'new', label: 'Changed / created' },
-    { state: 'swap', label: 'Overflowing – will split' },
+    { state: 'swap', label: 'Too many / too few keys' },
     { state: 'found', label: 'Found' },
     { state: 'removed', label: 'Not found / duplicate' },
   ];
 
   protected setOrder(id: OrderId): void {
-    this.store.setOrder(Number(id));
+    this.ops.run('order', id);
   }
 
   protected onKey(e: OpEvent): void {
-    if (e.id === 'insert') this.store.insert(e.values['k'] ?? '');
-    else this.store.search(e.values['k'] ?? '');
+    this.ops.run(e.id, e.values['k'] ?? '');
   }
 
   protected onBuild(e: OpEvent): void {
-    if (e.id === 'build') this.store.build(e.values['list'] ?? '');
-    else this.store.reset();
+    this.ops.run(e.id, ...(e.id === 'build' ? [e.values['list'] ?? ''] : []));
   }
 }

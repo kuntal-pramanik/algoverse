@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CatalogService } from '../../../../core/services/catalog';
 import { COIN_PRESETS } from '../../../../data/mocks/greedy';
 import { CounterexampleDto } from '../../../../data/models/counterexample';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
@@ -21,6 +22,11 @@ import { CoinStore } from '../../state/coin-store';
 })
 export class CoinChangePage {
   protected readonly store = inject(CoinStore);
+
+  constructor() {
+    restoreShared((p) => this.store.restore(p));
+  }
+
   /** "Watch it fail" input: coins where greedy is not optimal. */
   protected readonly counter = () => this.catalog.counterexample('greedy-coin');
   private readonly catalog = inject(CatalogService);
