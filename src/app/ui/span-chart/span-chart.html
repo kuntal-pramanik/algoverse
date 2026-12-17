@@ -1,0 +1,22 @@
+<div class="chart" role="img" [attr.aria-label]="'Intervals: ' + spans().length">
+  @for (p of placed(); track p.s.id) {
+    <div class="lane">
+      <span
+        class="bar"
+        [class]="p.cls"
+        [class.late]="p.left > 60"
+        [style.left.%]="p.left"
+        [style.width.%]="p.width"
+      >
+        <span class="txt">{{ p.s.label }}</span>
+      </span>
+    </div>
+  } @empty {
+    <p class="text-xs text-dim">none yet</p>
+  }
+  <div class="axis">
+    @for (t of ticks(); track t.at) {
+      <span class="tick" [style.left.%]="t.left">{{ t.at }}</span>
+    }
+  </div>
+</div>

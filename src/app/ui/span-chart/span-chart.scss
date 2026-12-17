@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+.chart {
+  padding: 0 1rem;
+}
+
+.lane {
+  position: relative;
+  height: 28px;
+}
+
+.bar {
+  position: absolute;
+  top: 3px;
+  display: grid;
+  place-items: center start;
+  height: 22px;
+  border: 1.5px solid var(--vs-stroke);
+  border-radius: 6px;
+  background: var(--vs-fill);
+  transition:
+    left var(--vz-dur, 500ms) ease,
+    width var(--vz-dur, 500ms) ease,
+    background-color 0.25s;
+}
+
+/* labels wider than their bar grow towards the middle of the chart */
+.late {
+  justify-items: end;
+}
+
+.txt {
+  padding: 0 6px;
+  color: var(--vs-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.axis {
+  position: relative;
+  height: 20px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border-strong);
+}
+
+.tick {
+  position: absolute;
+  top: 3px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  transform: translateX(-50%);
+}

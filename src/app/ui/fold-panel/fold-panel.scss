@@ -1,0 +1,59 @@
+/* the content keeps its own header; --fold-space tells it to leave room for the arrow */
+:host {
+  --fold-space: 1.9rem;
+
+  position: relative;
+  display: block;
+}
+
+.toggle {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.45rem;
+  color: var(--text-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    transform: rotate(180deg);
+    transition: transform 0.2s;
+  }
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+}
+
+:host(.folded) {
+  padding: 0;
+
+  .toggle {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+    padding: 0.7rem 1rem;
+    border-radius: inherit;
+  }
+
+  svg {
+    transform: none;
+  }
+}

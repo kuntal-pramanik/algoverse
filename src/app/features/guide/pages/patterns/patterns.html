@@ -1,0 +1,80 @@
+<header class="mb-5">
+  <nav class="mb-1 flex items-center gap-2 text-xs text-dim" aria-label="Breadcrumb">
+    <a routerLink="/" class="hover:text-(--text)">Home</a>
+    <span>/</span>
+    <span>Guide</span>
+  </nav>
+  <h1 class="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
+    <span class="gradient-text">Problem patterns</span>
+  </h1>
+  <p class="mt-1 max-w-2xl text-sm text-muted">
+    Most problems are old friends in new clothes. Describe yours in a sentence, and get pointed to
+    the technique and the topics that help.
+  </p>
+</header>
+
+<section class="panel p-4 sm:p-5">
+  <label class="panel-title" for="problem">Describe your problem</label>
+  <textarea
+    id="problem"
+    class="ask"
+    rows="2"
+    placeholder="e.g. Find the cheapest route between two cities"
+    [value]="text()"
+    (input)="text.set($any($event.target).value)"
+  ></textarea>
+  <div class="flex flex-wrap gap-1.5">
+    @for (s of samples; track s) {
+      <button type="button" class="sample" (click)="text.set(s)">{{ s }}</button>
+    }
+  </div>
+</section>
+
+<p class="mt-5 mb-3 text-sm text-muted" aria-live="polite">
+  @if (!text().trim()) {
+    All {{ cards().length }} patterns:
+  } @else if (cards().length) {
+    {{ cards().length === 1 ? 'This pattern fits' : 'These patterns could fit, the best first' }}:
+    <button type="button" class="link" (click)="text.set('')">show all</button>
+  } @else {
+    No pattern recognised. Try words from the task, such as “shortest”, “overlap” or “all
+    combinations” –
+    <button type="button" class="link" (click)="text.set('')">or show all patterns</button>.
+  }
+</p>
+
+<div class="grid gap-4 lg:grid-cols-2">
+  @for (c of cards(); track c.pattern.id) {
+    <article class="card panel" [class.best]="c.best">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-semibold">{{ c.pattern.title }}</h2>
+        <span class="chip font-mono">{{ c.pattern.cost }}</span>
+      </div>
+      <p class="mt-1 text-sm text-dim italic">“{{ c.pattern.sounds }}”</p>
+      @if (c.because.length) {
+        <p class="mt-2 text-xs text-muted">
+          Because you wrote:
+          @for (w of c.because; track w) {
+            <mark>{{ w }}</mark>
+          }
+        </p>
+      }
+      <p class="mt-2.5 text-sm leading-relaxed">{{ c.pattern.idea }}</p>
+      <h3 class="panel-title mt-3 mb-1">How to spot it</h3>
+      <ul class="signs">
+        @for (s of c.pattern.signs; track s) {
+          <li>{{ s }}</li>
+        }
+      </ul>
+      <h3 class="panel-title mt-3 mb-1.5">See it work</h3>
+      <div class="flex flex-wrap gap-2">
+        @for (t of topics(c.pattern); track t.id) {
+          <a class="topic" [routerLink]="'/' + t.route" [style.--acc]="accent(t)">
+            <topic-thumb class="thumb" [kind]="thumbKind(t)" [topic]="t.id" />
+            {{ t.title }}
+          </a>
+        }
+      </div>
+    </article>
+  }
+</div>

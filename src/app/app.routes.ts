@@ -23,5 +23,7 @@ export const routes: Routes = [
   { path: 'math', loadChildren: () => import('./features/math/math.routes') },
   { path: 'analysis', loadChildren: () => import('./features/analysis/analysis.routes') },
   { path: 'geometry', loadChildren: () => import('./features/geometry/geometry.routes') },
+  { path: 'systems', loadChildren: () => import('./features/systems/systems.routes') },
+  { path: 'patterns', loadChildren: () => import('./features/guide/guide.routes') },
   { path: '**', redirectTo: '' },
 ];

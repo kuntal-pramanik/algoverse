@@ -15,7 +15,11 @@ export type GraphAlgorithmId =
   | 'floyd-warshall'
   | 'scc'
   | 'articulation'
-  | 'max-flow';
+  | 'max-flow'
+  | 'tarjan-scc'
+  | 'euler-path'
+  | 'zero-one-bfs'
+  | 'bipartite-matching';
 
 export const GRAPH_ALGORITHMS: readonly GraphAlgorithmId[] = [
   'bfs',
@@ -32,6 +36,10 @@ export const GRAPH_ALGORITHMS: readonly GraphAlgorithmId[] = [
   'scc',
   'articulation',
   'max-flow',
+  'tarjan-scc',
+  'euler-path',
+  'zero-one-bfs',
+  'bipartite-matching',
 ];
 
 /** Preset shown first when an algorithm is opened. */
@@ -50,6 +58,10 @@ export const DEFAULT_PRESET: Record<GraphAlgorithmId, string> = {
   scc: 'scc',
   articulation: 'bridges',
   'max-flow': 'flow',
+  'tarjan-scc': 'scc',
+  'euler-path': 'house',
+  'zero-one-bfs': 'toll',
+  'bipartite-matching': 'jobs',
 };
 
 /** Algorithms that run from a chosen start vertex. */
@@ -60,6 +72,7 @@ export const NEEDS_START: readonly GraphAlgorithmId[] = [
   'bellman-ford',
   'prim',
   'max-flow',
+  'zero-one-bfs',
 ];
 
 /** One element of the auxiliary data structure (queue, stack, priority queue, edge list). */

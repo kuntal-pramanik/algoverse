@@ -48,6 +48,10 @@ const SHORT: Record<GraphAlgorithmId, string> = {
   scc: 'SCC',
   articulation: 'Bridges',
   'max-flow': 'Max flow',
+  'tarjan-scc': 'Tarjan SCC',
+  'euler-path': 'Euler path',
+  'zero-one-bfs': '0-1 BFS',
+  'bipartite-matching': 'Matching',
 };
 
 @Component({

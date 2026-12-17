@@ -5,57 +5,97 @@ Tailwind CSS v4. Everything runs in the browser; there is no backend.
 
 ## Features
 
-107 topics in 14 categories:
+159 topics in 15 categories:
 
 - **Linear structures** – array, stack, queue / circular queue, deque, linked lists (singly, doubly,
-  circular), cycle detection, merging sorted lists
-- **Searching** – linear, binary, lower & upper bound, jump, interpolation, exponential, ternary, Fibonacci
+  circular), cycle detection, merging sorted lists, reversing in k-groups
+- **Searching** – linear, binary, lower & upper bound, jump, interpolation, exponential, ternary, Fibonacci,
+  quickselect, binary search on the answer; a search race and a sandbox
 - **Sorting** – bubble, selection, insertion, cocktail, shell, merge, quick, heap, counting, radix, comb,
-  gnome, odd-even, cycle, pancake, bucket; plus a **sorting race** and a **write-your-own-sort** sandbox
+  gnome, odd-even, cycle, pancake, bucket, 3-way and dual-pivot quick sort, introsort, Timsort; plus a **sorting race** and a **write-your-own-sort** sandbox
 - **Algorithm analysis** – complexity lab: measure operation counts and watch Big-O appear on a chart
 - **Array techniques** – two pointers, sliding window, prefix sums, Kadane, Dutch national flag,
-  monotonic stack
-- **Strings** – naive matching, KMP, Rabin-Karp, Boyer-Moore, Z-algorithm, Manacher
+  monotonic stack, merge intervals, trapping rain water
+- **Strings** – naive matching, KMP, Rabin-Karp, Boyer-Moore, Z-algorithm, Manacher, Aho-Corasick,
+  suffix array, string hashing
 - **Trees** – BST (with traversals), AVL, red-black, B-tree, binary heap, trie, segment tree, Fenwick tree,
-  union-find, lowest common ancestor
-- **Hashing** – hash table (chaining, linear / quadratic probing, double hashing), LRU cache, Bloom filter
+  union-find, lowest common ancestor, skip list, treap, splay tree, B+ tree, lazy propagation, sparse
+  table, building a tree from traversals, running median, top K; a search tree race and traversal practice
+- **Hashing** – hash table (chaining, linear / quadratic probing, double hashing), LRU and LFU
+  cache, Bloom filter
 - **Graphs** – BFS, DFS, Dijkstra, Bellman-Ford, Floyd-Warshall, Prim, Kruskal, topological sort, connected
   and strongly connected components, cycle detection, bipartite check, bridges & articulation points,
-  maximum flow, grid pathfinding (A\*, …)
+  maximum flow, Tarjan's SCC, Euler path, 0-1 BFS, bipartite matching, grid pathfinding (A\*,
+  bidirectional, jump point search, …); races, practice and a traversal sandbox
 - **Greedy** – activity selection, fractional knapsack, Huffman coding, job sequencing, coin change
 - **Dynamic programming** – Fibonacci and LCS (table or recursion + memo), 0/1 knapsack, edit distance, coin
-  change, LIS, matrix chain, rod cutting, subset sum, minimum path sum, palindromic subsequence, word break
+  change, LIS, matrix chain, rod cutting, subset sum, minimum path sum, palindromic subsequence, word break,
+  travelling salesman (bitmask), tree DP, digit DP, egg drop, burst balloons; practice tables and a sandbox
 - **Recursion & backtracking** – N-Queens, Tower of Hanoi, Sudoku, subsets & permutations, rat in a maze,
   graph colouring, knight's tour, combination sum, word search
-- **Math & bits** – sieve, GCD & LCM, fast exponentiation, bit manipulation, base conversion
-- **Computational geometry** – convex hull, closest pair of points
+- **Math & bits** – sieve, GCD & LCM, fast exponentiation, bit manipulation, base conversion,
+  modular inverse, FFT
+- **Computational geometry** – convex hull, closest pair of points, segment intersection, sweep
+  line, Voronoi diagram
+- **Algorithms in real systems** – consistent hashing, rate limiting, LSM tree, Merkle tree, PageRank,
+  LZ77 compression
 
 Every topic opens with a beginner lesson (concept, analogy, steps, worked example, pitfalls), accepts
 your own input, and narrates each step with the _what_ and the _why_. Browse freely from the sidebar,
 the searchable home explorer or `Ctrl+K`.
 
-Learning tools on the visualizer pages:
+Learning tools and display options:
 
 - **Playback** – play / pause / step / scrub / speed controls that stay in view, synced pseudocode
   (and Python, JavaScript, Java and C++ for some topics), live variables, colour legend, Big-O badges
 - **Shareable links** – "Copy link" keeps your input, the operations you ran and the current step
+- **Timeline marks & clickable pseudocode** – jump to swaps, recursive calls and results, or click a code
+  line to go to the next time it runs
+- **Your layout** – resize or hide the side column, fold its panels, zoom and pan large graphs and trees
+- **Search** – `Ctrl+K` forgives typos, lists recently opened topics and runs actions ("toggle theme")
+- **Accessibility** – high contrast, colour-blind safe colours, keyboard shortcuts
 - **Predict mode** – pauses at key moments and asks what happens next
 - **Call stack & recursion tree** – for recursive sorts, tree traversals, backtracking and memoized DP
+- **Races** – two sorts, searches, path searches, graph algorithms or search trees side by side on the same input
+- **Practice** – play the algorithm: click the next node, or fill in the next table cell
+- **Sandboxes** – write your own sort, search, graph traversal or DP table in JavaScript and watch it run
+- **Complexity lab** – measure Big-O instead of believing it
+- **Problem patterns** – describe a problem in a sentence and get pointed to the technique and its topics
+- **Favourites, notes and saved inputs** – kept in your browser only
+- **Export** – a step as PNG or SVG, a whole run as an animated GIF
+- **Presentation mode** – full screen with larger text, for teaching
+- **Works offline** – installable as an app; fonts are included, nothing is loaded from other sites
 - **Watch it fail** – inputs that break an algorithm or hit its worst case, for some topics
 - **Draw your own graph**, and an optional **sound mode** for sorting
 
-Keyboard: `Space` play / pause, `←`/`→` step, `Home`/`End` jump, `Ctrl+K` search, `Ctrl+B` sidebar.
+Keyboard: `Space` play / pause, `←`/`→` step, `Shift`+`←`/`→` timeline marks, `Home`/`End` jump, `F`
+presentation mode, `Ctrl+K` search, `Ctrl+B` sidebar, `?` all shortcuts.
+
+## Documentation
+
+Open these in a browser; they work offline:
+
+- [User guide](<docs/AlgoVerse - User Guide v1.0.html>) – getting around, every tool, input formats, glossary, FAQ
+- [Application & developer guide](<docs/AlgoVerse - Application & Developer Guide v1.0.html>) – how it works,
+  architecture, adding a topic, tests and CI
+- [Roadmap & to-do](<docs/AlgoVerse - Roadmap & To-do v1.0.html>) – what is built and what is planned
+- `CLAUDE.md` and `.claude/rules/` – the conventions in short form
 
 ## Development
 
 ```bash
-npm install              # also installs the git hooks (husky)
+npm install              # Node 24; also installs the git hooks (husky)
 npm start                # http://localhost:4200
 npm run check            # format check, lint, stylelint, typecheck, both test runners
-npm run build            # production build
+npm run build            # production build (with the offline service worker)
 ```
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix(ui): …`);
 the commit-msg hook and CI enforce it.
 
-Project structure and conventions: see `CLAUDE.md` and `.claude/rules/`.
+Most new topics need a single file: describe the inputs and the engine as a _scenario_
+(`src/app/features/<feature>/scenarios/`), then add the catalog entry, lesson and route. The developer guide
+shows a complete example.
+
+The service worker only exists in production builds. To try it, build and start the server, then open
+http://localhost:4000 (PowerShell: `$env:NG_ALLOWED_HOSTS='localhost'; npm run serve:ssr:dsa-visualizer`).
