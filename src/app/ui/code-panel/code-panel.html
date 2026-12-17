@@ -1,11 +1,38 @@
-<div class="mb-2 flex items-center justify-between">
-  <h3 class="panel-title">{{ title() }}</h3>
+<div class="mb-2 flex items-center justify-between gap-2">
+  @if (tabs().length) {
+    <div class="tabs" role="tablist" aria-label="Code language">
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.on]="!current()"
+        [attr.aria-selected]="!current()"
+        (click)="tab.set(pseudo)"
+      >
+        {{ title() }}
+      </button>
+      @for (t of tabs(); track t.id) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.on]="current()?.id === t.id"
+          [attr.aria-selected]="current()?.id === t.id"
+          (click)="tab.set(t.id)"
+        >
+          {{ t.label }}
+        </button>
+      }
+    </div>
+  } @else {
+    <h3 class="panel-title">{{ title() }}</h3>
+  }
   @if (copyable()) {
     <button
       type="button"
       class="copy"
-      aria-label="Copy pseudocode"
-      tooltip="Copy pseudocode"
+      [attr.aria-label]="current() ? 'Copy ' + current()!.label + ' code' : 'Copy pseudocode'"
+      [tooltip]="current() ? 'Copy ' + current()!.label + ' code' : 'Copy pseudocode'"
       tooltipPlacement="left"
       (click)="onCopy()"
     >
@@ -16,15 +43,14 @@
     </button>
   }
 </div>
-<ol class="code font-mono text-[0.78rem] leading-relaxed">
+<ol class="code font-mono text-[0.78rem] leading-relaxed" [class.real]="!!current()">
   @for (row of rows(); track $index) {
-    <li
-      class="line"
-      [class.is-active]="$index === active()"
-      [attr.aria-current]="$index === active() ? 'step' : null"
-    >
+    <li class="line" [class.is-active]="row.on" [attr.aria-current]="row.on ? 'step' : null">
       <span class="ln">{{ $index + 1 }}</span>
       <span class="txt" [style.padding-left.ch]="row.indent">{{ row.text }}</span>
     </li>
   }
 </ol>
+@if (current()) {
+  <p class="hint">Highlighted lines do what the current pseudocode step does.</p>
+}

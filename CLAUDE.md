@@ -49,4 +49,10 @@ engine (pure)  ──frames──▶  StepPlayer (signals)  ──current frame�
 1. Add the topic to `data/mocks/catalog.ts`.
 2. In `features/<feature>/`: model types → engine that returns `Frame<State>[]` (with pseudocode) →
    page-scoped store owning a `StepPlayer` → page using `<visualizer-template>` and a ui renderer.
-3. Specs for engine (correctness on the final frame), store and page.
+3. Make its input shareable: bind `[share]` on `<visualizer-template>` and read it back with
+   `restoreShared()`; for data structures run every operation through an `OpHistory`
+   (`core/services/share-link.ts`). Add a non-default input to `src/app/share-links.spec.ts`, which
+   checks that a link restores exactly the same run.
+4. Specs for engine (correctness on the final frame), store and page.
+
+Browser title and description come from the catalog (`core/services/topic-title.ts`) – no route `title`.

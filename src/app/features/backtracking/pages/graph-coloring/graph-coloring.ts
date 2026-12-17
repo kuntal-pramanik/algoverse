@@ -6,6 +6,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { GraphCanvas } from '../../../../ui/graph-canvas/graph-canvas';
@@ -28,6 +29,17 @@ type PresetChoice = Exclude<ColoringPresetId, 'custom'>;
 })
 export class GraphColoringPage {
   protected readonly store = inject(ColoringStore);
+  protected readonly share = computed(() => ({
+    colors: this.store.m(),
+    graph: this.store.preset() === 'custom' ? '' : this.store.preset(),
+    edges:
+      this.store.preset() === 'custom'
+        ? this.store
+            .graph()
+            .edges.map((e) => e.join('-'))
+            .join(',')
+        : '',
+  }));
   protected readonly code = PUZZLE_CODE.coloring;
   protected readonly mText = linkedSignal(() => String(this.store.m()));
   protected readonly edgesText = signal('A-B, B-C, C-D, D-A, A-C, C-E, D-E');
@@ -49,6 +61,19 @@ export class GraphColoringPage {
     { state: 'removed', label: 'Conflicting neighbour' },
     { state: 'default', label: 'Not coloured yet' },
   ]);
+
+  constructor() {
+    restoreShared((p) => {
+      const preset = this.presets.find((x) => x.id === p['graph'])?.id;
+      let error: string | null = null;
+      if (p['edges']) {
+        this.edgesText.set(p['edges']);
+        error = this.store.setCustom(p['edges']);
+      } else if (preset) this.store.setPreset(preset);
+      if (p['colors']) error = this.store.setColors(p['colors']) ?? error;
+      this.error.set(error ?? '');
+    });
+  }
 
   protected applyColors(): void {
     this.error.set(this.store.setColors(this.mText()) ?? '');

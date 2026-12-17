@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { MatrixGrid } from '../../../../ui/matrix-grid/matrix-grid';
@@ -9,7 +10,7 @@ import {
   SegmentedControl,
 } from '../../../../ui/segmented-control/segmented-control';
 import { DpInputForm } from '../../components/dp-input/dp-input';
-import { DP_ALGORITHMS, DpAlgorithmId } from '../../models/dp';
+import { DP_ALGORITHMS, DpAlgorithmId, DpApproach } from '../../models/dp';
 import { DpStore } from '../../state/dp-store';
 
 const SHORT: Record<DpAlgorithmId, string> = {
@@ -48,6 +49,11 @@ export class DpPage {
     label: SHORT[id] ?? this.catalog.byId(id)?.title ?? id,
   }));
 
+  protected readonly approaches: SegmentOption<DpApproach>[] = [
+    { id: 'table', label: 'Table (bottom-up)' },
+    { id: 'memo', label: 'Recursion + memo (top-down)' },
+  ];
+
   protected readonly legend: LegendItem[] = [
     { state: 'active', label: 'Computing' },
     { state: 'compare', label: 'Depends on' },
@@ -61,6 +67,7 @@ export class DpPage {
       const id = this.algo() as DpAlgorithmId;
       if (DP_ALGORITHMS.includes(id)) this.store.selectAlgorithm(id);
     });
+    restoreShared((p) => this.store.restore(p));
   }
 
   protected choose(id: DpAlgorithmId): void {

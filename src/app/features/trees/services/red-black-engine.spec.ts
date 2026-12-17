@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { shuffle } from '../../../shared/random/seeded-random';
 import { BNode } from '../models/tree';
+import { inorderKeys } from './binary-tree';
 import { RB_CODE, RedBlackEngine } from './red-black-engine';
 import { expectValidFrames, isBst } from './tree-invariants.spec-helpers';
 
@@ -27,6 +29,38 @@ describe('RedBlackEngine', () => {
       expect(blackHeight(m.root)).toBeGreaterThan(0);
       expect(isBst(m.root)).toBe(true);
     }
+  });
+
+  it('keeps every red-black property while deleting in many different orders', () => {
+    const keys = Array.from({ length: 24 }, (_, i) => i * 3 + 1);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 25; seed++) {
+      let m = engine.seed(shuffle(keys, seed));
+      const left = new Set(keys);
+      for (const k of shuffle(keys, seed * 7)) {
+        const r = engine.delete(m, k);
+        expect(r.ok).toBe(true);
+        expectValidFrames(r.frames, RB_CODE.delete.length);
+        for (const f of r.frames) {
+          const c = /^Case (\d)/.exec(f.note);
+          if (c) seen.add(c[1]);
+        }
+        m = r.model;
+        left.delete(k);
+        expect(inorderKeys(m.root)).toEqual([...left].sort((a, b) => a - b));
+        expect(m.root?.color ?? 'black').toBe('black');
+        expect(blackHeight(m.root)).toBeGreaterThan(0);
+      }
+      expect(m.root).toBeNull();
+    }
+    expect([...seen].sort()).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('leaves the tree alone when the key to delete is absent', () => {
+    const m = engine.seed();
+    const r = engine.delete(m, 999);
+    expect(r.ok).toBe(false);
+    expect(inorderKeys(r.model.root)).toEqual(inorderKeys(m.root));
   });
 
   it('explains the fix-up cases', () => {

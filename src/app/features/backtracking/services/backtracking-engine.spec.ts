@@ -63,4 +63,15 @@ describe('BacktrackingEngine', () => {
     expect(perms.results.length).toBe(24);
     expect(new Set(perms.results).size).toBe(24);
   });
+
+  it('hanoi and n-queens record their recursion', () => {
+    const hanoi = engine.hanoi(4).at(-1)!.calls!;
+    expect(hanoi.size).toBe(2 ** 4 - 1);
+    expect(hanoi.stack).toEqual([]);
+    expect(hanoi.nodes[0].result).toBe('15 moves');
+    const queens = engine.queens(5);
+    const deepest = Math.max(...queens.map((f) => f.calls!.stack.length));
+    expect(deepest).toBe(5); // solve(row 0) … solve(row 4); solve(row 5) returns at once
+    expect(queens.at(-1)!.calls!.nodes[0].result).toBe('true');
+  });
 });

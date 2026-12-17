@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { OpAction, OpEvent, OpField, TreeOps } from '../../components/tree-ops/tree-ops';
@@ -16,6 +17,18 @@ import { TrieStore } from '../../state/trie-store';
 })
 export class TriePage {
   protected readonly store = inject(TrieStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      insert: (w) => this.store.insert(w ?? ''),
+      search: (w) => this.store.search(w ?? ''),
+      prefix: (w) => this.store.prefix(w ?? ''),
+      delete: (w) => this.store.remove(w ?? ''),
+      build: (list) => this.store.build(list ?? ''),
+      reset: () => this.store.reset(),
+    },
+    { reads: ['search', 'prefix'], fresh: ['build', 'reset'] },
+  );
 
   protected readonly wordField: OpField[] = [
     {
@@ -55,15 +68,10 @@ export class TriePage {
   ];
 
   protected onOp(e: OpEvent): void {
-    const w = e.values['w'] ?? '';
-    if (e.id === 'insert') this.store.insert(w);
-    else if (e.id === 'search') this.store.search(w);
-    else if (e.id === 'prefix') this.store.prefix(w);
-    else this.store.remove(w);
+    this.ops.run(e.id, e.values['w'] ?? '');
   }
 
   protected onBuild(e: OpEvent): void {
-    if (e.id === 'build') this.store.build(e.values['list'] ?? '');
-    else this.store.reset();
+    this.ops.run(e.id, ...(e.id === 'build' ? [e.values['list'] ?? ''] : []));
   }
 }

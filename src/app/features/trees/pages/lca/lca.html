@@ -1,10 +1,15 @@
-<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+<visualizer-template
+  [player]="store.player"
+  [share]="ops.share()"
+  [code]="store.code()"
+  [legend]="legend"
+>
   <segmented-control
     toolbar
     label="LCA method"
     [options]="methods"
     [value]="store.method()"
-    (valueChange)="store.setMethod($event)"
+    (valueChange)="ops.run('method', $event)"
   />
 
   <tree-stage [state]="store.view()" [radius]="19" [minHeight]="300" [cellSize]="36" />

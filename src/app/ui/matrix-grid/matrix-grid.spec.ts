@@ -21,4 +21,26 @@ describe('MatrixGrid', () => {
     cells[3].dispatchEvent(new Event('pointerdown'));
     expect(clicks).toEqual([{ row: 1, col: 1 }]);
   });
+
+  it('builds block gaps into the grid tracks so every cell keeps its size', async () => {
+    const fixture = TestBed.createComponent(MatrixGrid);
+    const row = Array.from({ length: 6 }, (_, c) => ({ value: c }));
+    fixture.componentRef.setInput(
+      'rows',
+      Array.from({ length: 6 }, () => row),
+    );
+    fixture.componentRef.setInput('block', 3);
+    fixture.componentRef.setInput('blockGap', 8);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const wrap = el.querySelector('.grid-wrap') as HTMLElement;
+    expect(wrap.style.gridTemplateColumns).toBe(
+      'var(--size) var(--size) var(--size) calc(var(--size) + 8px) var(--size) var(--size)',
+    );
+    const cells = el.querySelectorAll('.cell');
+    expect(cells[3].classList.contains('block-col')).toBe(true);
+    expect(cells[2].classList.contains('block-col')).toBe(false);
+    expect(cells[18].classList.contains('block-row')).toBe(true);
+    expect(cells[17].classList.contains('block-row')).toBe(false);
+  });
 });

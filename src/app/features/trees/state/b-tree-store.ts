@@ -58,6 +58,14 @@ export class BTreeStore {
     return r.ok;
   }
 
+  remove(text: string): boolean {
+    const key = this.parse(text);
+    if (key === null) return false;
+    if (!this.count()) return this.fail('The tree is empty – insert something first.');
+    this.run(this.engine.delete(this._model(), key));
+    return true;
+  }
+
   search(text: string): boolean {
     const key = this.parse(text);
     if (key === null) return false;

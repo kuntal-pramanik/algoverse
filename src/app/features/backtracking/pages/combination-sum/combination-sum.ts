@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  linkedSignal,
+  signal,
+  computed,
+} from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
@@ -16,6 +24,10 @@ import { COMBO_LIMITS, CombinationStore } from '../../state/combination-store';
 })
 export class CombinationSumPage {
   protected readonly store = inject(CombinationStore);
+  protected readonly share = computed(() => ({
+    candidates: this.store.candidates().join(','),
+    target: this.store.target(),
+  }));
   protected readonly code = PUZZLE_CODE.combination;
   protected readonly L = COMBO_LIMITS;
   protected readonly candText = linkedSignal(() => this.store.candidates().join(', '));
@@ -28,6 +40,13 @@ export class CombinationSumPage {
     { state: 'removed', label: 'Pruned branch' },
     { state: 'visited', label: 'Explored' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      const candidates = p['candidates'] ?? this.candText();
+      this.error.set(this.store.apply(candidates, p['target'] ?? this.targetText()) ?? '');
+    });
+  }
 
   protected apply(): void {
     this.error.set(this.store.apply(this.candText(), this.targetText()) ?? '');

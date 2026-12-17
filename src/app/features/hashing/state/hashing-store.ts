@@ -81,8 +81,8 @@ export class HashingStore {
     return null;
   }
 
-  insertRandom(): void {
-    const rand = seededRandom(freshSeed());
+  insertRandom(seed = freshSeed()): void {
+    const rand = seededRandom(seed);
     const existing = new Set(this.engine.keys(this._model()));
     let k = randomInt(rand, 1, 99);
     for (let tries = 0; existing.has(k) && tries < 50; tries++) k = randomInt(rand, 1, 99);

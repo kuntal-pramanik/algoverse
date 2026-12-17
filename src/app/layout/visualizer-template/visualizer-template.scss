@@ -32,6 +32,29 @@
   line-height: 1.45;
 }
 
+/* playback bar: docked to the bottom of the window while its own place is off screen
+   (only when there is a run to control, so an idle bar never covers the canvas) */
+.transport.docked {
+  position: sticky;
+  z-index: 10;
+  bottom: 0.75rem;
+  background: var(--glass-strong);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--shadow-md);
+}
+
+.badges {
+  min-width: 0;
+
+  @media (max-width: 639.98px) {
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
 .canvas {
   position: relative;
   display: flex;
@@ -93,5 +116,17 @@ kbd {
     );
     box-shadow: 0 0 8px rgb(99 102 241 / 0.5);
     transition: width var(--vz-dur, 400ms) ease;
+  }
+}
+
+.predict-toggle {
+  flex: none;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+
+  &.on {
+    color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    background: var(--primary-soft);
   }
 }

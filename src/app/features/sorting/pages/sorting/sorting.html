@@ -4,6 +4,8 @@
   [code]="store.info().pseudocode"
   [legend]="legend"
   [canvasMinHeight]="380"
+  [share]="share()"
+  [tone]="tone"
 >
   <segmented-control
     toolbar
@@ -42,4 +44,13 @@
     (shuffle)="store.shuffle()"
     (run)="store.run()"
   />
+  @if (counter(); as c) {
+    <counterexample-card
+      controls
+      class="mt-4"
+      [title]="c.title"
+      [why]="c.why"
+      (load)="loadCounter(c)"
+    />
+  }
 </visualizer-template>

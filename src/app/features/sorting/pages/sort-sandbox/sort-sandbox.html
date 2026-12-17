@@ -1,0 +1,89 @@
+@let view = store.view();
+<visualizer-template
+  [player]="store.player"
+  [legend]="legend"
+  [canvasMinHeight]="340"
+  [share]="share()"
+  [tone]="tone"
+>
+  <div toolbar class="flex flex-wrap items-end gap-3">
+    <label class="flex flex-col gap-1.5">
+      <span class="panel-title">Start from</span>
+      <dropdown
+        label="Example code"
+        placeholder="Your own code"
+        [options]="examples"
+        [value]="example()"
+        (valueChange)="onExample($event)"
+      />
+    </label>
+  </div>
+
+  <div class="stats">
+    <span class="chip">n = {{ view.bars.length }}</span>
+    <span class="chip"
+      >comparisons <b class="font-mono">{{ view.comparisons }}</b></span
+    >
+    <span class="chip"
+      >swaps <b class="font-mono">{{ view.writes / 2 }}</b></span
+    >
+    @if (store.running()) {
+      <span class="chip running">running your code…</span>
+    }
+  </div>
+
+  <bar-chart [bars]="view.bars" [max]="store.max()" [height]="260" />
+
+  <div controls class="flex flex-col gap-4">
+    <form class="editor" (submit)="$event.preventDefault(); store.run()">
+      <label class="panel-title" for="sandbox-code">Your sort</label>
+      <div class="code-box">
+        <code class="sig">function sort(n, compare, swap) {{ '{' }}</code>
+        <textarea
+          id="sandbox-code"
+          class="code"
+          spellcheck="false"
+          autocomplete="off"
+          [attr.maxlength]="maxCode"
+          aria-describedby="sandbox-help"
+          [value]="store.code()"
+          (input)="onCode($event)"
+          (keydown)="onEditorKey($event)"
+        ></textarea>
+        <code class="sig">{{ '}' }}</code>
+      </div>
+      <p id="sandbox-help" class="text-xs text-muted">
+        <code>n</code> is the number of values. <code>compare(i, j)</code> returns a negative
+        number, <code>0</code> or a positive number (like <code>a[i] − a[j]</code>);
+        <code>swap(i, j)</code> exchanges two values. Your code runs in a separate background worker
+        that cannot touch this page, and stops after {{ timeoutSeconds }} seconds.
+      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="store.running()">
+          <svg viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true">
+            <path d="M7 4.5v15L20 12z" />
+          </svg>
+          Run
+        </button>
+        <span class="text-xs text-dim"
+          ><kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs · <kbd>Tab</kbd> indents</span
+        >
+      </div>
+      @if (store.result()?.error; as err) {
+        <p class="text-xs text-danger" role="alert">{{ err }}</p>
+      }
+    </form>
+
+    <sort-input
+      [size]="store.size()"
+      [preset]="store.preset()"
+      [min]="minSize"
+      [max]="maxSize"
+      (sizeChange)="store.setSize($event)"
+      (presetChange)="store.setPreset($event)"
+      (custom)="store.setCustom($event)"
+      (shuffle)="store.shuffle()"
+      (run)="store.run()"
+    />
+  </div>
+</visualizer-template>

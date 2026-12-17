@@ -26,6 +26,8 @@ export class BarChart {
   readonly showIndex = input(true);
 
   protected readonly count = computed(() => Math.max(1, this.bars().length));
+  /** Value labels are drawn above the bars (only while they still fit). */
+  protected readonly labelled = computed(() => this.showValues() && this.count() <= 40);
   protected readonly top = computed(
     () => this.max() ?? Math.max(1, ...this.bars().map((b) => Math.abs(b.value))),
   );

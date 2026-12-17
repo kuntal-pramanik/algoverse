@@ -1,6 +1,7 @@
 @let v = store.view();
 <visualizer-template
   [player]="store.player"
+  [share]="ops.share()"
   [code]="store.code()"
   [legend]="legend"
   [canvasMinHeight]="360"
@@ -10,7 +11,7 @@
     label="Collision strategy"
     [options]="modes"
     [value]="store.mode()"
-    (valueChange)="store.setMode($event)"
+    (valueChange)="ops.run('mode', $event)"
   />
 
   <div class="flex flex-wrap justify-center gap-2">
@@ -71,10 +72,10 @@
         }
       </div>
       <div class="ml-auto flex gap-2">
-        <button type="button" class="btn btn-ghost" (click)="error.set(''); store.reset()">
+        <button type="button" class="btn btn-ghost" (click)="error.set(''); ops.run('reset')">
           Defaults
         </button>
-        <button type="button" class="btn btn-ghost" (click)="error.set(''); store.clear()">
+        <button type="button" class="btn btn-ghost" (click)="error.set(''); ops.run('clear')">
           Empty table
         </button>
       </div>

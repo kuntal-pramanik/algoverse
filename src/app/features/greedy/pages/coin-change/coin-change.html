@@ -1,6 +1,7 @@
 @let view = store.view();
 <visualizer-template
   [player]="store.player"
+  [share]="store.share()"
   [code]="code"
   [legend]="legend"
   [canvasMinHeight]="340"
@@ -68,4 +69,13 @@
     [error]="store.error()"
     (run)="store.apply($event.text, $event.number)"
   />
+  @if (counter(); as c) {
+    <counterexample-card
+      controls
+      class="mt-4"
+      [title]="c.title"
+      [why]="c.why"
+      (loadInput)="loadCounter(c)"
+    />
+  }
 </visualizer-template>

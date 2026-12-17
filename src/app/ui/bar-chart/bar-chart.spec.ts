@@ -15,4 +15,17 @@ describe('BarChart', () => {
     expect(slots[0].style.transform).toContain('100%');
     expect(slots[1].classList.contains('vs-compare')).toBe(true);
   });
+
+  it('reserves room above the bars for value labels only when they are shown', async () => {
+    const fixture = TestBed.createComponent(BarChart);
+    fixture.componentRef.setInput('bars', [{ id: 0, value: 3 }]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.track')?.classList.contains('with-values')).toBe(true);
+    expect(el.querySelector('.val')?.textContent).toBe('3');
+    fixture.componentRef.setInput('showValues', false);
+    await fixture.whenStable();
+    expect(el.querySelector('.track')?.classList.contains('with-values')).toBe(false);
+    expect(el.querySelector('.val')).toBeNull();
+  });
 });

@@ -1,6 +1,10 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { CATEGORIES, TOPICS } from '../../data/mocks/catalog';
+import { CODE_SAMPLES } from '../../data/mocks/code-samples';
+import { COUNTEREXAMPLES } from '../../data/mocks/counterexamples';
+import { CounterexampleDto } from '../../data/models/counterexample';
 import { LESSONS } from '../../data/mocks/lessons';
+import { CodeSampleDto } from '../../data/models/code-sample';
 import { LessonDto } from '../../data/models/lesson';
 import { CategoryDto, CategoryId, TopicDto } from '../../data/models/topic';
 
@@ -26,6 +30,16 @@ export class CatalogService {
 
   /** Every topic in recommended learning order (category order, then catalog order). */
   readonly path = computed<TopicDto[]>(() => this.groups().flatMap((g) => [...g.topics]));
+
+  /** "Watch it fail" input for a topic, if it has one. */
+  counterexample(topicId: string): CounterexampleDto | undefined {
+    return COUNTEREXAMPLES[topicId];
+  }
+
+  /** Real-code implementations (Python, JavaScript, Java, C++) of a topic, if any. */
+  code(topicId: string): readonly CodeSampleDto[] {
+    return CODE_SAMPLES[topicId] ?? [];
+  }
 
   lesson(topicId: string): LessonDto | undefined {
     return LESSONS[topicId];

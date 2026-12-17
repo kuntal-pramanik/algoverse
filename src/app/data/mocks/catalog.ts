@@ -34,6 +34,13 @@ export const CATEGORIES: readonly CategoryDto[] = [
     accent: '#8b5cf6',
   },
   {
+    id: 'analysis',
+    title: 'Algorithm Analysis',
+    description: 'Measure how the work grows with the input – Big-O you can see.',
+    glyph: '↗',
+    accent: '#6366f1',
+  },
+  {
     id: 'techniques',
     title: 'Array Techniques',
     description: 'Two pointers, sliding windows, prefix sums and other interview patterns.',
@@ -255,6 +262,25 @@ export const TOPICS: readonly TopicDto[] = [
     summary: 'Scatters values into range buckets, sorts each bucket, then gathers them.',
     complexity: algo('O(n + k)', 'O(n + k)', 'O(n²)', 'O(n + k)'),
     tags: ['distribution', 'non-comparison'],
+  },
+  {
+    id: 'sorting-race',
+    category: 'sorting',
+    title: 'Sorting Race',
+    route: 'sorting/race',
+    summary: 'Two sorting algorithms race side by side on the same numbers, one step at a time.',
+    complexity: ops(['Bubble', 'O(n²)'], ['Merge', 'O(n log n)'], ['Quick', 'O(n log n) avg']),
+    tags: ['compare', 'race', 'side by side', 'versus'],
+  },
+  {
+    id: 'sort-sandbox',
+    category: 'sorting',
+    title: 'Write Your Own Sort',
+    route: 'sorting/sandbox',
+    summary:
+      'Write a sort in JavaScript with compare(i, j) and swap(i, j) and watch your own code animate.',
+    complexity: ops(['Your code', 'you decide'], ['Limit', '3 000 operations']),
+    tags: ['sandbox', 'code', 'javascript', 'playground', 'practice'],
   },
 
   // ── Searching ─────────────────────────────────────────────
@@ -632,8 +658,14 @@ export const TOPICS: readonly TopicDto[] = [
     category: 'trees',
     title: 'B-Tree',
     route: 'trees/b-tree',
-    summary: 'Multi-key nodes that split when full – the index structure behind databases.',
-    complexity: ops(['Search', 'O(log n)'], ['Insert', 'O(log n)'], ['Space', 'O(n)']),
+    summary:
+      'Multi-key nodes that split when full and merge when sparse – the index structure behind databases.',
+    complexity: ops(
+      ['Search', 'O(log n)'],
+      ['Insert', 'O(log n)'],
+      ['Delete', 'O(log n)'],
+      ['Space', 'O(n)'],
+    ),
     tags: ['balanced', 'disk friendly'],
   },
   {
@@ -1124,5 +1156,21 @@ export const TOPICS: readonly TopicDto[] = [
     summary: 'Divide and conquer with a middle strip finds the two nearest points.',
     complexity: ops(['Time', 'O(n log n)'], ['Space', 'O(n)']),
     tags: ['divide & conquer'],
+  },
+  // ── Algorithm analysis ───────────────────────────────────
+  {
+    id: 'complexity-lab',
+    category: 'analysis',
+    title: 'Complexity Lab',
+    route: 'analysis/complexity-lab',
+    summary:
+      'Run sorts and searches on growing inputs, count their operations and watch Big-O appear on a chart.',
+    complexity: ops(
+      ['n doubles → +1', 'O(log n)'],
+      ['×2', 'O(n)'],
+      ['≈ ×2.2', 'O(n log n)'],
+      ['×4', 'O(n²)'],
+    ),
+    tags: ['big-o', 'growth', 'benchmark', 'compare', 'experiment'],
   },
 ];
