@@ -4,12 +4,7 @@ on:
   push:
     branches:
       - main
-      - develop
-      - feature-cd-implemention-for-cloudeflare
-
-  pull_request:
-    branches:
-      - main
+      - 'release-*'
 
 # Global permissions
 permissions:
@@ -40,7 +35,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: node_modules
-          key: ${{ runner.os }}-node-24-${{ hashFiles('package.json', 'package-lock.json') }}
+          key: ${{ runner.os }}-node-24-${{ hashFiles('package-lock.json') }}
 
       # Install only when dependency cache misses
       - name: Install dependencies
@@ -51,9 +46,11 @@ jobs:
       # Build 1: Cloudflare Pages
       # ------------------------------------------
       - name: Build Angular for Cloudflare
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release-cloudflare-pages-qa'
         run: npm run build -- --base-href /
 
       - name: Upload Cloudflare build artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release-cloudflare-pages-qa'
         uses: actions/upload-artifact@v4
         with:
           name: cloudflare-build
@@ -65,15 +62,15 @@ jobs:
       # Build 2: GitHub Pages
       # ------------------------------------------
       - name: Configure GitHub Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release-github-pages-uat'
         uses: actions/configure-pages@v5
 
       - name: Build Angular for GitHub Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release-github-pages-uat'
         run: npm run build -- --base-href "/${{ github.event.repository.name }}/"
 
       - name: Upload GitHub Pages artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release-github-pages-uat'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist/${{ vars.PROJECT_NAME_GITHUB }}/browser
@@ -87,7 +84,7 @@ jobs:
 
     needs: build
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release-cloudflare-pages-qa'
 
     steps:
       - name: Download Cloudflare build artifact
@@ -113,7 +110,7 @@ jobs:
 
     needs: build
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feature-cd-implemention-for-cloudeflare'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release-github-pages-uat'
 
     permissions:
       contents: read
