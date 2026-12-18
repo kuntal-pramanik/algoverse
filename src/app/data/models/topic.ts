@@ -12,7 +12,10 @@ export type CategoryId =
   | 'backtracking'
   | 'math'
   | 'geometry'
-  | 'analysis';
+  | 'analysis'
+  | 'systems'
+  | 'os'
+  | 'compiler';
 
 /** One labelled Big-O figure, e.g. `{ label: 'Worst', value: 'O(n²)' }` or `{ label: 'Push', value: 'O(1)' }`. */
 export interface ComplexityDto {

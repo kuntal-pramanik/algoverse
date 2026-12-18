@@ -1,0 +1,43 @@
+@if (open()) {
+  <div class="backdrop" (click)="open.set(false)" aria-hidden="true"></div>
+  <div
+    class="dialog glass"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Keyboard shortcuts"
+    tabindex="-1"
+    (keydown)="onKey($event)"
+  >
+    <div class="flex items-center justify-between gap-3 border-b border-(--border) px-5 py-3">
+      <h2 class="text-base font-semibold">Keyboard shortcuts</h2>
+      <button #close type="button" class="btn btn-ghost" (click)="open.set(false)">Close</button>
+    </div>
+    <div class="body">
+      @for (g of groups; track g.title) {
+        <section>
+          <h3 class="panel-title mb-2">{{ g.title }}</h3>
+          <dl>
+            @for (s of g.items; track s.text) {
+              <div class="row">
+                <dt>
+                  @for (k of s.keys; track $index) {
+                    <kbd>{{ k }}</kbd>
+                  }
+                </dt>
+                <dd>{{ s.text }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+      <section>
+        <h3 class="panel-title mb-2">Marks on the timeline</h3>
+        <ul>
+          @for (m of marks; track m[0]) {
+            <li class="row"><span [class]="'tick mark-' + m[0]"></span>{{ m[1] }}</li>
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+}

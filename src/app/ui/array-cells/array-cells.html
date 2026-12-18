@@ -1,7 +1,8 @@
 <div class="scroller">
   <div
     class="stage"
-    [style.width.px]="width()"
+    [style.--n]="count()"
+    [style.--min]="smallest() + 'px'"
     [style.--pt]="(hasAbove() ? 44 : 4) + 'px'"
     [style.padding-top.px]="hasAbove() ? 44 : 4"
     [style.padding-bottom.px]="(showIndex() ? 22 : 4) + belowLevels() * 26"
@@ -11,9 +12,9 @@
         class="cell"
         [class]="p.cls"
         [class.empty]="p.cell.empty"
-        [style.transform]="'translateX(' + p.pos * step() + 'px)'"
+        [style.transform]="'translateX(calc(' + p.pos + ' * var(--step)))'"
       >
-        <span class="v">{{ p.cell.value }}</span>
+        <span class="v" [style.font-size]="p.font">{{ p.cell.value }}</span>
         @if (showIndex()) {
           <span class="idx">{{ p.cell.caption ?? p.pos }}</span>
         }
@@ -25,9 +26,9 @@
         [class]="ptr.cls"
         [class.above]="ptr.above"
         [style.transform]="
-          'translate(' +
-          ptr.index * step() +
-          'px,' +
+          'translate(calc(' +
+          ptr.index +
+          ' * var(--step)),' +
           (ptr.above ? -ptr.level * 22 : ptr.level * 26) +
           'px)'
         "

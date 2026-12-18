@@ -1,11 +1,15 @@
 @import 'tailwindcss';
+
+/* fonts come with the app: no request to another site, and they work offline */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
 @custom-variant light (&:where(.light, .light *));
 
 /* `static` keeps every token emitted so component SCSS and SVG can use var(--color-*) */
 @theme static {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* neutral slate scale */
   --color-ink-950: #08090c;
@@ -63,6 +67,12 @@
   --glass-strong: rgb(22 26 34 / 0.86);
   --glass-menu: rgb(20 23 31 / 0.94);
   --glass-border: rgb(255 255 255 / 0.09);
+
+  /* playback bar floating over the content on small screens */
+  --dock-bg: color-mix(in srgb, var(--primary) 9%, var(--surface-raised));
+  --dock-border: color-mix(in srgb, var(--primary) 45%, var(--border-strong));
+  --dock-fade: var(--bg);
+  --dock-shadow: 0 -6px 20px -4px rgb(0 0 0 / 0.22), 0 8px 20px -8px rgb(0 0 0 / 0.3);
   --ambient-1: rgb(99 102 241 / 0.15);
   --ambient-2: rgb(14 165 233 / 0.09);
   --ambient-3: rgb(168 85 247 / 0.08);
@@ -104,6 +114,10 @@
   --glass-strong: rgb(255 255 255 / 0.88);
   --glass-menu: rgb(255 255 255 / 0.95);
   --glass-border: rgb(16 24 40 / 0.08);
+  --dock-bg: #fff;
+  --dock-border: color-mix(in srgb, var(--primary) 55%, #fff);
+  --dock-fade: color-mix(in srgb, var(--primary) 7%, #e6e9f1);
+  --dock-shadow: 0 0 0 3px rgb(99 102 241 / 0.12), 0 10px 24px -8px rgb(79 70 229 / 0.35);
   --ambient-1: rgb(99 102 241 / 0.17);
   --ambient-2: rgb(14 165 233 / 0.14);
   --ambient-3: rgb(168 85 247 / 0.12);
@@ -114,6 +128,87 @@
   --success-soft: #ecfdf5;
   --warning: #b45309;
   --warning-soft: #fffbeb;
+}
+
+/* ── High contrast: stronger text, borders and focus, no decorative glow ──
+   Set by ThemeService (display menu) or the system's "more contrast" preference. */
+:root.high-contrast {
+  --bg: #000;
+  --surface: #08090c;
+  --surface-strong: #000;
+  --surface-raised: #14171f;
+  --surface-hover: rgb(255 255 255 / 0.12);
+  --border: rgb(255 255 255 / 0.42);
+  --border-strong: rgb(255 255 255 / 0.68);
+  --text: #fff;
+  --text-muted: #e4e7ec;
+  --text-dim: #c5cad6;
+  --primary: #b4c0ff;
+  --primary-soft: rgb(129 140 248 / 0.3);
+  --grid-line: transparent;
+  --ring: 0 0 0 3px #b4c0ff;
+  --glass-bg: #08090c;
+  --glass-strong: #14171f;
+  --glass-menu: #14171f;
+  --glass-border: rgb(255 255 255 / 0.55);
+  --ambient-1: transparent;
+  --ambient-2: transparent;
+  --ambient-3: transparent;
+  --bg-glow: transparent;
+  --bg-tint: #000;
+}
+
+:root.light.high-contrast {
+  --bg: #fff;
+  --surface: #fff;
+  --surface-strong: #fff;
+  --surface-raised: #fff;
+  --surface-hover: #e9ecf2;
+  --border: #667085;
+  --border-strong: #344054;
+  --text: #000;
+  --text-muted: #1d2939;
+  --text-dim: #344054;
+  --primary: #3127b5;
+  --primary-soft: rgb(79 70 229 / 0.16);
+  --ring: 0 0 0 3px #3127b5;
+  --glass-bg: #fff;
+  --glass-strong: #fff;
+  --glass-menu: #fff;
+  --glass-border: #344054;
+  --danger: #a30f0f;
+  --success: #05603a;
+  --warning: #7a2e0e;
+  --bg-tint: #fff;
+}
+
+/* ── Marks on the timeline (player controls, shortcut list) ────────────── */
+.mark-swap {
+  --mark: #f43f5e;
+}
+
+.mark-call {
+  --mark: #8b5cf6;
+}
+
+.mark-found {
+  --mark: #16a34a;
+}
+
+.mark-key {
+  --mark: var(--text-dim);
+}
+
+.color-safe .mark-swap {
+  --mark: #d55e00;
+}
+
+.color-safe .mark-call {
+  --mark: #cc79a7;
+}
+
+.color-safe .mark-found {
+  --mark: #0072b2;
 }
 
 html,
@@ -166,6 +261,17 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Presentation mode (core/services/presentation.ts): only the page content stays */
+:root.presenting {
+  .chrome {
+    display: none;
+  }
+
+  .main.main {
+    padding-left: 0;
+  }
 }
 
 /* Pre-hydration layout for the collapsed sidebar (class set by the boot script in index.html) */
@@ -634,6 +740,145 @@ input[type='range'] {
 .light .vs-wall {
   --vs-fill: #475467;
   --vs-stroke: #344054;
+}
+
+/* ── Colour-blind safe states (based on the Okabe-Ito palette) ─────────────
+   Only the outline is listed; fill, text and glow follow from it. `removed` is dashed as well,
+   so it never depends on colour alone. */
+:root.color-safe {
+  .vs-active {
+    --safe: #56b4e9;
+    --safe-light: #0077b6;
+  }
+
+  .vs-compare {
+    --safe: #e69f00;
+    --safe-light: #b87900;
+  }
+
+  .vs-swap {
+    --safe: #ff7a2e;
+    --safe-light: #c24e00;
+  }
+
+  .vs-sorted {
+    --safe: #3d8fd1;
+    --safe-light: #005a9c;
+  }
+
+  .vs-pivot {
+    --safe: #d98cb8;
+    --safe-light: #a8497f;
+  }
+
+  .vs-visited {
+    --safe: #8b93a7;
+    --safe-light: #667085;
+  }
+
+  .vs-frontier {
+    --safe: #a9dcd3;
+    --safe-light: #4f8f86;
+  }
+
+  .vs-path {
+    --safe: #f0e442;
+    --safe-light: #8f8400;
+  }
+
+  .vs-found {
+    --safe: #12b886;
+    --safe-light: #007a5a;
+  }
+
+  .vs-new {
+    --safe: #b79bff;
+    --safe-light: #5b3cc4;
+  }
+
+  .vs-removed {
+    --safe: #ff7a2e;
+    --safe-light: #c24e00;
+  }
+
+  &:not(.light)
+    :is(
+      .vs-active,
+      .vs-compare,
+      .vs-swap,
+      .vs-sorted,
+      .vs-pivot,
+      .vs-visited,
+      .vs-frontier,
+      .vs-path,
+      .vs-found,
+      .vs-new,
+      .vs-removed
+    ) {
+    --vs-stroke: var(--safe);
+    --vs-fill: color-mix(in srgb, var(--safe) 26%, #0f1218);
+    --vs-text: #fff;
+    --vs-glow: color-mix(in srgb, var(--safe) 28%, transparent);
+  }
+
+  &.light
+    :is(
+      .vs-active,
+      .vs-compare,
+      .vs-swap,
+      .vs-sorted,
+      .vs-pivot,
+      .vs-visited,
+      .vs-frontier,
+      .vs-path,
+      .vs-found,
+      .vs-new,
+      .vs-removed
+    ) {
+    --vs-stroke: var(--safe-light);
+    --vs-fill: color-mix(in srgb, var(--safe-light) 18%, #fff);
+    --vs-text: #101828;
+    --vs-glow: color-mix(in srgb, var(--safe-light) 16%, transparent);
+  }
+
+  /* found is the only state with a strong fill, so it stands out without its hue */
+  &:not(.light) .vs-found.vs-found {
+    --vs-fill: color-mix(in srgb, var(--safe) 62%, #0f1218);
+  }
+
+  &.light .vs-found.vs-found {
+    --vs-fill: color-mix(in srgb, var(--safe-light) 45%, #fff);
+  }
+
+  .vs-removed {
+    border-style: dashed;
+
+    .shape {
+      stroke-dasharray: 5 3;
+    }
+  }
+}
+
+:root.high-contrast {
+  .vs-default {
+    --vs-stroke: #c5cad6;
+    --vs-text: #fff;
+  }
+
+  .vs-muted {
+    --vs-stroke: rgb(255 255 255 / 0.45);
+    --vs-text: #c5cad6;
+  }
+
+  &.light .vs-default {
+    --vs-stroke: #344054;
+    --vs-text: #000;
+  }
+
+  &.light .vs-muted {
+    --vs-stroke: #98a2b3;
+    --vs-text: #475467;
+  }
 }
 
 /* ── Keyframes ─────────────────────────────────────────────────────────── */

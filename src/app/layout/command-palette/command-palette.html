@@ -1,6 +1,6 @@
 @if (open()) {
   <div class="backdrop" (click)="open.set(false)" aria-hidden="true"></div>
-  <div class="dialog glass" role="dialog" aria-modal="true" aria-label="Search topics">
+  <div class="dialog glass" role="dialog" aria-modal="true" aria-label="Search topics and actions">
     <div class="flex items-center gap-3 border-b border-(--border) px-4">
       <svg
         viewBox="0 0 24 24"
@@ -14,35 +14,60 @@
       </svg>
       <input
         #search
-        class="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-(--text-dim)"
-        placeholder="Search algorithms & data structures…"
+        class="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-(--text-dim)"
+        placeholder="Search topics, or type “theme”, “contrast”…"
         aria-label="Search"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cp-list"
+        [attr.aria-activedescendant]="'cp-' + cursor()"
         [value]="query()"
         (input)="onInput($event)"
         (keydown)="onKey($event)"
       />
       <kbd class="chip">Esc</kbd>
     </div>
-    <ul class="max-h-[50vh] overflow-y-auto p-2" role="listbox">
-      @for (t of results(); track t.id; let i = $index) {
-        <li role="option" [attr.aria-selected]="i === cursor()">
-          <button
-            type="button"
-            class="item"
-            [class.on]="i === cursor()"
-            (mouseenter)="cursor.set(i)"
-            (click)="go(t)"
-          >
-            <span class="min-w-0 flex-1 text-left">
-              <span class="block truncate font-medium">{{ t.title }}</span>
-              <span class="block truncate text-xs text-dim">{{ t.summary }}</span>
-            </span>
-            <span class="chip shrink-0">{{ categoryTitle(t) }}</span>
-          </button>
-        </li>
+    <div id="cp-list" class="max-h-[56vh] overflow-y-auto p-2" role="listbox">
+      @for (g of groups(); track g.title) {
+        <div role="group" [attr.aria-label]="g.title">
+          <p class="panel-title px-3 pt-2 pb-1" aria-hidden="true">{{ g.title }}</p>
+          @for (t of g.items; track t.id) {
+            <button
+              type="button"
+              role="option"
+              class="item"
+              tabindex="-1"
+              [id]="'cp-' + t.index"
+              [attr.aria-selected]="t.index === cursor()"
+              [class.on]="t.index === cursor()"
+              (mousemove)="cursor.set(t.index)"
+              (click)="choose(t)"
+            >
+              @if (t.action) {
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-4 shrink-0 text-primary"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="M13 3 5 13.5h6L10 21l8-10.5h-6z" />
+                </svg>
+              }
+              <span class="min-w-0 flex-1 text-left">
+                <span class="block truncate font-medium">{{ t.title }}</span>
+                <span class="block truncate text-xs text-dim">{{ t.text }}</span>
+              </span>
+              @if (t.tag) {
+                <span class="chip hidden shrink-0 sm:inline-flex">{{ t.tag }}</span>
+              }
+            </button>
+          }
+        </div>
       } @empty {
-        <li class="px-4 py-8 text-center text-sm text-dim">No topics match “{{ query() }}”.</li>
+        <p class="px-4 py-8 text-center text-sm text-dim">Nothing matches “{{ query() }}”.</p>
       }
-    </ul>
+    </div>
   </div>
 }

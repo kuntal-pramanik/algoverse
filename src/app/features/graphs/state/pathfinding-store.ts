@@ -23,6 +23,7 @@ const MARK_STATE: Record<string, VisualState> = {
   '.': 'default',
   f: 'frontier',
   v: 'visited',
+  b: 'compare',
   c: 'active',
   p: 'path',
 };

@@ -3,6 +3,10 @@
     class="grid-wrap"
     [class.checker]="checker()"
     [class.interactive]="interactive()"
+    [class.fit]="fit()"
+    [style.--cols]="cols()"
+    [style.--min]="smallest() + 'px'"
+    [style.--taken]="taken() + 'px'"
     [style.grid-template-columns]="template()"
     [style.--block-gap.px]="blockGap()"
   >

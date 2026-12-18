@@ -56,6 +56,43 @@ describe('VisualizerTemplate', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('second note');
   });
 
+  it('jumps to the next run of a clicked line and between timeline marks', async () => {
+    const fixture = TestBed.createComponent(Host);
+    const player = fixture.componentInstance.player;
+    player.load([0, 0, 1, 0, 0, 1].map((line, i) => ({ state: i, note: `note ${i}`, line })));
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const second = () => el.querySelectorAll<HTMLButtonElement>('button.jump')[1];
+    second().click();
+    expect(player.index()).toBe(2);
+    second().click();
+    expect(player.index()).toBe(5);
+    second().click(); // starts over
+    expect(player.index()).toBe(2);
+    const press = (key: string) =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: true }));
+    player.first();
+    press('ArrowRight'); // line 1 runs for the first time
+    expect(player.index()).toBe(2);
+    press('ArrowRight');
+    expect(player.index()).toBe(2);
+  });
+
+  it('folds side panels and hides the side column', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('[aria-label="Fold Pseudocode"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('code-panel')).toBeNull();
+    el.querySelector<HTMLButtonElement>('[aria-label="Unfold Pseudocode"]')!.click();
+    el.querySelector<HTMLButtonElement>('[aria-label="Hide the code and variables"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('.columns')!.classList).toContain('solo');
+    expect(TestBed.inject(LayoutPrefs).asideHidden()).toBe(true);
+    localStorage.clear();
+  });
+
   it('asks a question at a branch in predict mode and moves on after an answer', async () => {
     const fixture = TestBed.createComponent(Host);
     const player = fixture.componentInstance.player;

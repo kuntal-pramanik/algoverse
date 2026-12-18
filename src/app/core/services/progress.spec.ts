@@ -11,6 +11,9 @@ describe('ProgressService', () => {
     a.markVisited('stack');
     expect(a.count()).toBe(2);
     expect(a.last()).toBe('stack');
+    expect(a.recent()).toEqual(['stack', 'bubble']);
+    a.markVisited('bubble');
+    expect(a.recent()).toEqual(['bubble', 'stack']);
     expect(a.isVisited('bubble')).toBe(true);
 
     TestBed.resetTestingModule();
