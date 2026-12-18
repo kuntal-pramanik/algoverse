@@ -71,7 +71,7 @@
         />
       }
       @case ('spans') {
-        <span-chart [spans]="p.spans" [min]="p.min" [max]="p.max" />
+        <span-chart [spans]="p.spans" [min]="p.min" [max]="p.max" [rows]="p.rows" [now]="p.now" />
       }
       @case ('plane') {
         <plane-view [data]="p" />

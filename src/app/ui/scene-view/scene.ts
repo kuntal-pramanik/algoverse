@@ -44,6 +44,9 @@ export interface SpansPanel {
   readonly spans: readonly SpanDatum[];
   readonly min: number;
   readonly max: number;
+  /** Named rows; spans choose theirs with `row`. */
+  readonly rows?: readonly string[];
+  readonly now?: number;
 }
 export interface PlanePanel extends PlaneData {
   readonly kind: 'plane';

@@ -21,6 +21,7 @@ const FEATURES: Record<string, () => Promise<{ default: Routes }>> = {
   math: () => import('./features/math/math.routes'),
   geometry: () => import('./features/geometry/geometry.routes'),
   systems: () => import('./features/systems/systems.routes'),
+  os: () => import('./features/os/os.routes'),
 };
 
 type AnyScenario = Scenario | PracticeScenario | SandboxScenario;

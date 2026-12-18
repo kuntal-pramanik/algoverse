@@ -5,7 +5,7 @@ Tailwind CSS v4. Everything runs in the browser; there is no backend.
 
 ## Features
 
-159 topics in 15 categories:
+185 topics in 16 categories:
 
 - **Linear structures** – array, stack, queue / circular queue, deque, linked lists (singly, doubly,
   circular), cycle detection, merging sorted lists, reversing in k-groups
@@ -39,6 +39,12 @@ Tailwind CSS v4. Everything runs in the browser; there is no backend.
   line, Voronoi diagram
 - **Algorithms in real systems** – consistent hashing, rate limiting, LSM tree, Merkle tree, PageRank,
   LZ77 compression
+- **Operating systems** – CPU scheduling: first come first served, shortest job first / shortest
+  remaining time, round robin, priority with ageing, multilevel feedback queue, completely fair
+  scheduler, a scheduling race; memory: page replacement, Belady's anomaly, virtual addresses,
+  multi-level page tables, first/best/worst fit, buddy allocator, thrashing; threads: race condition,
+  Peterson, semaphores, producer/consumer, readers/writers, dining philosophers, banker's algorithm,
+  deadlock detection; storage: disk scheduling, file allocation, RAID, journaling
 
 Every topic opens with a beginner lesson (concept, analogy, steps, worked example, pitfalls), accepts
 your own input, and narrates each step with the _what_ and the _why_. Browse freely from the sidebar,

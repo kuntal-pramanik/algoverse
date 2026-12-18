@@ -119,6 +119,7 @@ function summary(names: readonly string[], runs: readonly LaneRun[], better: num
     return `A draw on "${runs[0].costs[0].label}". ${names[0]} vs ${names[1]}: ${facts}.`;
   const [w, l] = [runs[better].costs[0], runs[1 - better].costs[0]];
   const ratio = l.value / Math.max(1, w.value);
-  const by = ratio >= 1.5 ? `${ratio.toFixed(1)}× less` : `${l.value - w.value} less`;
+  const by =
+    ratio >= 1.5 ? `${ratio.toFixed(1)}× less` : `${Number((l.value - w.value).toFixed(2))} less`;
   return `${names[better]} does better here: ${w.label} ${w.value} instead of ${l.value} (${by}). ${names[0]} vs ${names[1]}: ${facts}. Another input can turn the result around.`;
 }

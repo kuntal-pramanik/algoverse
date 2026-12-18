@@ -356,7 +356,6 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
       <button class="tab" role="tab" data-pane="overview" aria-selected="true">Overview</button>
       <button class="tab" role="tab" data-pane="built" aria-selected="false" tabindex="-1">Built</button>
-      <button class="tab" role="tab" data-pane="os" aria-selected="false" tabindex="-1">Operating systems</button>
       <button class="tab" role="tab" data-pane="compiler" aria-selected="false" tabindex="-1">Compiler design</button>
       <button class="tab" role="tab" data-pane="system" aria-selected="false" tabindex="-1">System design</button>
       <button class="tab" role="tab" data-pane="dsa" aria-selected="false" tabindex="-1">More algorithms</button>
@@ -391,16 +390,15 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <section class="pane active" id="pane-overview" role="tabpanel" data-label="Overview">
   <div class="panehead"><p class="pane-k"><span>Part 01</span> Overview</p></div>
   <p class="ov-thesis">What is built, and what <em>comes next</em>.</p>
-  <p class="lede">159 visualizations are done. 129 ideas are waiting, 56 of them marked as next.</p>
+  <p class="lede">185 visualizations are done. 103 ideas are waiting, 41 of them marked as next.</p>
   <div class="stats">
-    <div class="stat"><b>159</b><span>Topics built</span></div>
-    <div class="stat"><b>129</b><span>Ideas to do</span></div>
+    <div class="stat"><b>185</b><span>Topics built</span></div>
+    <div class="stat"><b>103</b><span>Ideas to do</span></div>
     <div class="stat"><b id="ticked">0</b><span>Ticked here</span></div>
-    <div class="stat"><b>56</b><span>Marked next</span></div>
+    <div class="stat"><b>41</b><span>Marked next</span></div>
   </div>
   <h2 id="o-areas">1. Planned areas</h2>
   <div class="cards">
-    <div class="card"><h4><a href="#pane-os" data-go="os">Operating systems</a> &middot; 26</h4><p>A new category. Most topics are timelines, tables or small simulations, so the existing span chart, grid and scenario pages can draw them.</p><div class="meter"><span data-meter="os"></span></div></div>
     <div class="card"><h4><a href="#pane-compiler" data-go="compiler">Compiler design</a> &middot; 30</h4><p>A new category that follows one small program from text to running code. Best built in this order, because each stage uses the one before.</p><div class="meter"><span data-meter="compiler"></span></div></div>
     <div class="card"><h4><a href="#pane-system" data-go="system">System design</a> &middot; 32</h4><p>Extends "Algorithms in real systems". Interactive models with sliders and switches: add load, turn a server off, see what happens.</p><div class="meter"><span data-meter="system"></span></div></div>
     <div class="card"><h4><a href="#pane-dsa" data-go="dsa">More algorithms</a> &middot; 24</h4><p>Additions to the existing categories, and three smaller new areas.</p><div class="meter"><span data-meter="dsa"></span></div></div>
@@ -409,7 +407,6 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <h2 id="o-order">2. Suggested order</h2>
   <ol class="walk">
     <li><strong>Screenshot tests at phone width.</strong> With this many pages, only a machine can check every layout after each change.</li>
-    <li><strong>Operating systems.</strong> Scheduling and page replacement come up in almost every course, and the existing charts and grids can already draw them.</li>
     <li><strong>Compiler design.</strong> Start with the tokenizer, the automata and shunting yard; parsing tables follow.</li>
     <li><strong>System design.</strong> Start with load balancing, sharding, replication and Raft. These need a new kind of drawing: servers with messages between them.</li>
     <li><strong>The rest</strong>, chosen by interest.</li>
@@ -425,7 +422,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <section class="pane" id="pane-built" role="tabpanel" data-label="Built" hidden>
   <div class="panehead"><p class="pane-k"><span>Part 02</span> Built</p><p class="pane-blurb">Everything that works today.</p></div>
   <h2 id="b-topics">Topics</h2>
-  <p>All 159 visualizations, in 15 categories</p>
+  <p>All 185 visualizations, in 16 categories</p>
   <ul class="todo">
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Linear structures · 8</b><small>Array, stack, queue, deque, linked lists, cycle detection, merging, reversing in k-groups</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Searching · 12</b><small>10 search algorithms, Search Race, Write Your Own Search</small></span></li>
@@ -442,6 +439,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Math and bits · 7</b><small>Sieve, GCD, fast power, bits, base conversion, modular inverse, FFT</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Computational geometry · 5</b><small>Convex hull, closest pair, segment intersection, sweep line, Voronoi</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Algorithms in real systems · 6</b><small>Consistent hashing, rate limiter, LSM tree, Merkle tree, PageRank, LZ77</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Operating systems · 26</b><small>Seven CPU scheduling topics, page replacement, Belady's anomaly, virtual addresses, page tables, memory fit, buddy allocator, thrashing, race condition, Peterson, semaphores, producer and consumer, readers and writers, dining philosophers, banker's algorithm, deadlock detection, disk scheduling, file allocation, RAID, journaling</small></span></li>
   </ul>
   <h2 id="b-learning-tools">Learning tools</h2>
   <p>Available on the topic pages</p>
@@ -474,58 +472,15 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <h2 id="b-quality">Quality</h2>
   <p>Behind the scenes</p>
   <ul class="todo">
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Automated tests</b><small>868 tests, run by two test runners</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Automated tests</b><small>950 tests, run by two test runners</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Checks on every commit</b><small>Lint, style lint, formatting, types, commit messages</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Continuous integration</b><small>Build, tests, dependency audit, code scanning</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Guides</b><small>User guide, developer guide, this list</small></span></li>
   </ul>
 </section>
 
-<section class="pane" id="pane-os" role="tabpanel" data-label="Operating systems" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 03</span> Operating systems</p><p class="pane-blurb">A new category. Most topics are timelines, tables or small simulations, so the existing span chart, grid and scenario pages can draw them.</p></div>
-  <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 26</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
-  <h2 id="os-cpu-scheduling">CPU scheduling</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="os/first-come-first-served"><span><b>First come, first served</b><small>Gantt chart, waiting and turnaround time, the convoy effect</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/shortest-job-first-shortest-remaining-time"><span><b>Shortest job first / shortest remaining time</b><small>With and without preemption</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/round-robin"><span><b>Round robin</b><small>Change the time slice and watch response time against context switches</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/priority-scheduling-with-ageing"><span><b>Priority scheduling with ageing</b><small>Starvation, and how ageing prevents it</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="os/multilevel-feedback-queue"><span><b>Multilevel feedback queue</b><small>Processes move between queues by behaviour</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="os/completely-fair-scheduler"><span><b>Completely fair scheduler</b><small>Virtual run time in a red-black tree, as in Linux</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/scheduling-race"><span><b>Scheduling race</b><small>Two schedulers on the same processes</small></span><em class="p1">Next</em></label></li>
-  </ul>
-  <h2 id="os-memory">Memory</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="os/page-replacement"><span><b>Page replacement</b><small>FIFO, LRU, optimal and clock on one reference string</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/belady-s-anomaly"><span><b>Belady's anomaly</b><small>More frames, more page faults</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/virtual-addresses"><span><b>Virtual addresses</b><small>From page number through TLB and page table to the frame</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="os/multi-level-page-tables"><span><b>Multi-level page tables</b><small>Why they save memory</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/first-best-and-worst-fit"><span><b>First, best and worst fit</b><small>Allocation and fragmentation</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="os/buddy-allocator"><span><b>Buddy allocator</b><small>Splitting and merging blocks of powers of two</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="os/thrashing-and-working-sets"><span><b>Thrashing and working sets</b><small>What happens when memory is too small</small></span><em class="p3">Later</em></label></li>
-  </ul>
-  <h2 id="os-processes-working-together">Processes working together</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="os/race-condition"><span><b>Race condition</b><small>Two threads, one counter: step through every interleaving</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="os/peterson-s-algorithm"><span><b>Peterson's algorithm</b><small>Mutual exclusion with two flags and a turn</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/mutex-and-semaphore"><span><b>Mutex and semaphore</b><small>Waiting queues made visible</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/producer-and-consumer"><span><b>Producer and consumer</b><small>A bounded buffer with semaphores</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="os/readers-and-writers"><span><b>Readers and writers</b><small>Who waits, and who starves</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/dining-philosophers"><span><b>Dining philosophers</b><small>Deadlock, and three ways out</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="os/banker-s-algorithm"><span><b>Banker's algorithm</b><small>Is this state safe?</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="os/deadlock-detection"><span><b>Deadlock detection</b><small>Cycles in the resource graph</small></span><em class="p2">Soon</em></label></li>
-  </ul>
-  <h2 id="os-disks-and-files">Disks and files</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="os/disk-scheduling"><span><b>Disk scheduling</b><small>FCFS, SSTF, SCAN, C-SCAN and LOOK with head movement</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="os/file-allocation"><span><b>File allocation</b><small>Contiguous, linked, indexed; inodes</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="os/raid-levels"><span><b>RAID levels</b><small>Striping, mirroring and parity; lose a disk and rebuild it</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="os/journaling"><span><b>Journaling</b><small>A crash in the middle of a write</small></span><em class="p3">Later</em></label></li>
-  </ul>
-</section>
-
 <section class="pane" id="pane-compiler" role="tabpanel" data-label="Compiler design" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 04</span> Compiler design</p><p class="pane-blurb">A new category that follows one small program from text to running code. Best built in this order, because each stage uses the one before.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 03</span> Compiler design</p><p class="pane-blurb">A new category that follows one small program from text to running code. Best built in this order, because each stage uses the one before.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 30</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="compiler-reading-the-text">Reading the text</h2>
   <ul class="todo">
@@ -575,7 +530,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 </section>
 
 <section class="pane" id="pane-system" role="tabpanel" data-label="System design" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 05</span> System design</p><p class="pane-blurb">Extends "Algorithms in real systems". Interactive models with sliders and switches: add load, turn a server off, see what happens.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 04</span> System design</p><p class="pane-blurb">Extends "Algorithms in real systems". Interactive models with sliders and switches: add load, turn a server off, see what happens.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 32</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="system-building-blocks">Building blocks</h2>
   <ul class="todo">
@@ -627,7 +582,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 </section>
 
 <section class="pane" id="pane-dsa" role="tabpanel" data-label="More algorithms" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 06</span> More algorithms</p><p class="pane-blurb">Additions to the existing categories, and three smaller new areas.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 05</span> More algorithms</p><p class="pane-blurb">Additions to the existing categories, and three smaller new areas.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 24</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="dsa-existing-categories">Existing categories</h2>
   <ul class="todo">
@@ -668,7 +623,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 </section>
 
 <section class="pane" id="pane-features" role="tabpanel" data-label="App features" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 07</span> App features</p><p class="pane-blurb">Improvements that help on every topic.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 06</span> App features</p><p class="pane-blurb">Improvements that help on every topic.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 17</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="features-learning">Learning</h2>
   <ul class="todo">
