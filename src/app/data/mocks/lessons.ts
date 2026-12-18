@@ -10,6 +10,7 @@ import { LESSONS_H } from './lessons/lessons-h';
 import { LESSONS_I } from './lessons/lessons-i';
 import { LESSONS_J } from './lessons/lessons-j';
 import { LESSONS_K } from './lessons/lessons-k';
+import { LESSONS_L } from './lessons/lessons-l';
 
 /** Lessons keyed by topic id (see catalog.ts). */
 const CORE_LESSONS: Readonly<Record<string, LessonDto>> = {
@@ -1242,4 +1243,5 @@ export const LESSONS: Readonly<Record<string, LessonDto>> = {
   ...LESSONS_I,
   ...LESSONS_J,
   ...LESSONS_K,
+  ...LESSONS_L,
 };

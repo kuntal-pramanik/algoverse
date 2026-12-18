@@ -154,6 +154,19 @@ const INPUTS: readonly [route: string, query: Record<string, string>][] = [
       seed: '7',
     },
   ],
+  ['compiler/tokenizer', { rule: 'first' }],
+  ['compiler/regex-to-nfa', { pattern: 'a(b|c)*' }],
+  ['compiler/regex-playground', { goal: 'find', machine: 'nfa' }],
+  ['compiler/shunting-yard', { expr: '2 ^ 3 ^ 2' }],
+  ['compiler/lr-parsing', { kind: 'lalr' }],
+  ['compiler/first-follow', { grammar: 'S -> a S b | ε' }],
+  ['compiler/type-inference', { term: 'fun x -> x + 1' }],
+  ['compiler/constant-folding', { program: 'let a = 2 * 3; ⏎ print a + 1;' }],
+  ['compiler/loop-optimisations', { opt: 'unroll' }],
+  ['compiler/register-allocation', { k: '2' }],
+  ['compiler/instruction-selection', { mode: 'naive' }],
+  ['compiler/garbage-collection', { mode: 'copying', roots: 'A' }],
+  ['compiler/reference-counting', { ops: 'new A, new B, A>B, drop B, drop A' }],
 ];
 
 describe('shared links', () => {

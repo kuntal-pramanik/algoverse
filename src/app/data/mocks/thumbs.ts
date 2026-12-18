@@ -18,6 +18,7 @@ const BY_CATEGORY: Readonly<Record<CategoryId, ThumbKind>> = {
   geometry: 'plane',
   systems: 'layers',
   os: 'spans',
+  compiler: 'text',
 };
 
 /** Topics whose picture differs from the rest of their category. */
@@ -108,6 +109,35 @@ const BY_TOPIC: Readonly<Record<string, ThumbKind>> = {
   'tree-practice': 'tree',
   'dp-practice': 'matrix',
   'dp-sandbox': 'matrix',
+  // compiler design
+  'regex-to-nfa': 'graph',
+  'nfa-to-dfa': 'graph',
+  'dfa-minimisation': 'graph',
+  'regex-playground': 'graph',
+  'shunting-yard': 'stack',
+  'recursive-descent': 'tree',
+  'first-follow': 'matrix',
+  'll1-parsing': 'matrix',
+  'pratt-parsing': 'tree',
+  'lr-parsing': 'stack',
+  cyk: 'matrix',
+  'ambiguous-grammars': 'wide-tree',
+  'syntax-tree': 'tree',
+  'symbol-table': 'buckets',
+  'type-checking': 'tree',
+  'type-inference': 'tree',
+  'three-address-code': 'list',
+  'control-flow-graph': 'graph',
+  'common-subexpressions': 'buckets',
+  'liveness-analysis': 'matrix',
+  'ssa-form': 'graph',
+  'loop-optimisations': 'ring',
+  'register-allocation': 'graph',
+  'instruction-selection': 'tree',
+  'stack-machine': 'stack',
+  'garbage-collection': 'graph',
+  'reference-counting': 'list',
+  'tiny-compiler': 'layers',
 };
 
 export const thumbKind = (t: TopicDto): ThumbKind => BY_TOPIC[t.id] ?? BY_CATEGORY[t.category];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AlgoVerse — Roadmap &amp; To-do v1.0</title>
-<meta name="description" content="AlgoVerse DSA Visualizer: what has been built and what is planned – operating systems, compiler design, system design and more">
+<meta name="description" content="AlgoVerse DSA Visualizer: what has been built and what is planned – system design and more">
 <meta name="color-scheme" content="light dark">
 <script>
   /* apply the saved / system theme before first paint (no flash) */
@@ -356,7 +356,6 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
       <button class="tab" role="tab" data-pane="overview" aria-selected="true">Overview</button>
       <button class="tab" role="tab" data-pane="built" aria-selected="false" tabindex="-1">Built</button>
-      <button class="tab" role="tab" data-pane="compiler" aria-selected="false" tabindex="-1">Compiler design</button>
       <button class="tab" role="tab" data-pane="system" aria-selected="false" tabindex="-1">System design</button>
       <button class="tab" role="tab" data-pane="dsa" aria-selected="false" tabindex="-1">More algorithms</button>
       <button class="tab" role="tab" data-pane="features" aria-selected="false" tabindex="-1">App features</button>
@@ -390,16 +389,15 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <section class="pane active" id="pane-overview" role="tabpanel" data-label="Overview">
   <div class="panehead"><p class="pane-k"><span>Part 01</span> Overview</p></div>
   <p class="ov-thesis">What is built, and what <em>comes next</em>.</p>
-  <p class="lede">185 visualizations are done. 103 ideas are waiting, 41 of them marked as next.</p>
+  <p class="lede">215 visualizations are done. 73 ideas are waiting, 26 of them marked as next.</p>
   <div class="stats">
-    <div class="stat"><b>185</b><span>Topics built</span></div>
-    <div class="stat"><b>103</b><span>Ideas to do</span></div>
+    <div class="stat"><b>215</b><span>Topics built</span></div>
+    <div class="stat"><b>73</b><span>Ideas to do</span></div>
     <div class="stat"><b id="ticked">0</b><span>Ticked here</span></div>
-    <div class="stat"><b>41</b><span>Marked next</span></div>
+    <div class="stat"><b>26</b><span>Marked next</span></div>
   </div>
   <h2 id="o-areas">1. Planned areas</h2>
   <div class="cards">
-    <div class="card"><h4><a href="#pane-compiler" data-go="compiler">Compiler design</a> &middot; 30</h4><p>A new category that follows one small program from text to running code. Best built in this order, because each stage uses the one before.</p><div class="meter"><span data-meter="compiler"></span></div></div>
     <div class="card"><h4><a href="#pane-system" data-go="system">System design</a> &middot; 32</h4><p>Extends "Algorithms in real systems". Interactive models with sliders and switches: add load, turn a server off, see what happens.</p><div class="meter"><span data-meter="system"></span></div></div>
     <div class="card"><h4><a href="#pane-dsa" data-go="dsa">More algorithms</a> &middot; 24</h4><p>Additions to the existing categories, and three smaller new areas.</p><div class="meter"><span data-meter="dsa"></span></div></div>
     <div class="card"><h4><a href="#pane-features" data-go="features">App features</a> &middot; 17</h4><p>Improvements that help on every topic.</p><div class="meter"><span data-meter="features"></span></div></div>
@@ -407,7 +405,6 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <h2 id="o-order">2. Suggested order</h2>
   <ol class="walk">
     <li><strong>Screenshot tests at phone width.</strong> With this many pages, only a machine can check every layout after each change.</li>
-    <li><strong>Compiler design.</strong> Start with the tokenizer, the automata and shunting yard; parsing tables follow.</li>
     <li><strong>System design.</strong> Start with load balancing, sharding, replication and Raft. These need a new kind of drawing: servers with messages between them.</li>
     <li><strong>The rest</strong>, chosen by interest.</li>
   </ol>
@@ -422,7 +419,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <section class="pane" id="pane-built" role="tabpanel" data-label="Built" hidden>
   <div class="panehead"><p class="pane-k"><span>Part 02</span> Built</p><p class="pane-blurb">Everything that works today.</p></div>
   <h2 id="b-topics">Topics</h2>
-  <p>All 185 visualizations, in 16 categories</p>
+  <p>All 215 visualizations, in 17 categories</p>
   <ul class="todo">
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Linear structures · 8</b><small>Array, stack, queue, deque, linked lists, cycle detection, merging, reversing in k-groups</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Searching · 12</b><small>10 search algorithms, Search Race, Write Your Own Search</small></span></li>
@@ -440,6 +437,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Computational geometry · 5</b><small>Convex hull, closest pair, segment intersection, sweep line, Voronoi</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Algorithms in real systems · 6</b><small>Consistent hashing, rate limiter, LSM tree, Merkle tree, PageRank, LZ77</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Operating systems · 26</b><small>Seven CPU scheduling topics, page replacement, Belady's anomaly, virtual addresses, page tables, memory fit, buddy allocator, thrashing, race condition, Peterson, semaphores, producer and consumer, readers and writers, dining philosophers, banker's algorithm, deadlock detection, disk scheduling, file allocation, RAID, journaling</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Compiler design · 30</b><small>Tokenizer, regex to NFA, NFA to DFA, DFA minimisation, regex playground, shunting yard, recursive descent, FIRST/FOLLOW, LL(1), Pratt, LR(0)/SLR/LALR, CYK, ambiguous grammars, syntax tree, symbol table, type checking, type inference, three-address code, control-flow graph, constant folding, common subexpressions, liveness, SSA, loop optimisations, register allocation, instruction selection, stack machine, garbage collection, reference counting and a tiny compiler</small></span></li>
   </ul>
   <h2 id="b-learning-tools">Learning tools</h2>
   <p>Available on the topic pages</p>
@@ -472,65 +470,15 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <h2 id="b-quality">Quality</h2>
   <p>Behind the scenes</p>
   <ul class="todo">
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Automated tests</b><small>950 tests, run by two test runners</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Automated tests</b><small>1001 tests, run by two test runners</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Checks on every commit</b><small>Lint, style lint, formatting, types, commit messages</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Continuous integration</b><small>Build, tests, dependency audit, code scanning</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Guides</b><small>User guide, developer guide, this list</small></span></li>
   </ul>
 </section>
 
-<section class="pane" id="pane-compiler" role="tabpanel" data-label="Compiler design" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 03</span> Compiler design</p><p class="pane-blurb">A new category that follows one small program from text to running code. Best built in this order, because each stage uses the one before.</p></div>
-  <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 30</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
-  <h2 id="compiler-reading-the-text">Reading the text</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/tokenizer"><span><b>Tokenizer</b><small>Characters become tokens, longest match first</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/regular-expression-to-nfa"><span><b>Regular expression to NFA</b><small>Thompson's construction</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/nfa-to-dfa"><span><b>NFA to DFA</b><small>Subset construction</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/dfa-minimisation"><span><b>DFA minimisation</b><small>Merging states nobody can tell apart</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/regex-playground"><span><b>Regex playground</b><small>Type a pattern and a text, watch the automaton run</small></span><em class="p1">Next</em></label></li>
-  </ul>
-  <h2 id="compiler-understanding-the-structure">Understanding the structure</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/shunting-yard"><span><b>Shunting yard</b><small>Infix to postfix with a stack</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/recursive-descent"><span><b>Recursive descent</b><small>Grammar rules as calls, with the call stack</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/first-and-follow-sets"><span><b>FIRST and FOLLOW sets</b><small>Filled step by step until nothing changes</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/ll-1-parsing"><span><b>LL(1) parsing</b><small>Table and stack, conflicts marked</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/pratt-parsing"><span><b>Pratt parsing</b><small>Operator precedence by binding power</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/lr-0-slr-and-lalr"><span><b>LR(0), SLR and LALR</b><small>Item sets, shift and reduce</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="compiler/cyk"><span><b>CYK</b><small>Parsing as a DP table</small></span><em class="p3">Later</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/ambiguous-grammars"><span><b>Ambiguous grammars</b><small>Two parse trees for one sentence</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/syntax-tree"><span><b>Syntax tree</b><small>From parse tree to AST</small></span><em class="p1">Next</em></label></li>
-  </ul>
-  <h2 id="compiler-checking-the-meaning">Checking the meaning</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/symbol-table-and-scopes"><span><b>Symbol table and scopes</b><small>Which x is meant here?</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/type-checking"><span><b>Type checking</b><small>Types travel up the tree</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="compiler/type-inference"><span><b>Type inference</b><small>Unification, Hindley-Milner</small></span><em class="p3">Later</em></label></li>
-  </ul>
-  <h2 id="compiler-better-code">Better code</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/three-address-code"><span><b>Three-address code</b><small>Flattening expressions</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/basic-blocks-and-control-flow-graph"><span><b>Basic blocks and control flow graph</b><small>Cutting a program into pieces</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/constant-folding-and-dead-code"><span><b>Constant folding and dead code</b><small>Small clean-ups, big effect</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/common-subexpressions"><span><b>Common subexpressions</b><small>Compute once, use twice</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/liveness-analysis"><span><b>Liveness analysis</b><small>Data flow backwards to a fixed point</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="compiler/dominators-and-ssa-form"><span><b>Dominators and SSA form</b><small>Phi functions explained</small></span><em class="p3">Later</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="compiler/loop-optimisations"><span><b>Loop optimisations</b><small>Moving code out, unrolling</small></span><em class="p3">Later</em></label></li>
-  </ul>
-  <h2 id="compiler-running-it">Running it</h2>
-  <ul class="todo">
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/register-allocation"><span><b>Register allocation</b><small>Graph colouring with few registers</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="compiler/instruction-selection"><span><b>Instruction selection</b><small>Covering the tree with patterns</small></span><em class="p3">Later</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/stack-machine"><span><b>Stack machine</b><small>Bytecode running step by step</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="compiler/garbage-collection"><span><b>Garbage collection</b><small>Mark and sweep, copying, generational</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/reference-counting"><span><b>Reference counting</b><small>And the cycle it cannot free</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="compiler/tiny-compiler"><span><b>Tiny compiler</b><small>Your program through every stage on one page</small></span><em class="p2">Soon</em></label></li>
-  </ul>
-</section>
-
 <section class="pane" id="pane-system" role="tabpanel" data-label="System design" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 04</span> System design</p><p class="pane-blurb">Extends "Algorithms in real systems". Interactive models with sliders and switches: add load, turn a server off, see what happens.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 03</span> System design</p><p class="pane-blurb">Extends "Algorithms in real systems". Interactive models with sliders and switches: add load, turn a server off, see what happens.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 32</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="system-building-blocks">Building blocks</h2>
   <ul class="todo">
@@ -582,7 +530,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 </section>
 
 <section class="pane" id="pane-dsa" role="tabpanel" data-label="More algorithms" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 05</span> More algorithms</p><p class="pane-blurb">Additions to the existing categories, and three smaller new areas.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 04</span> More algorithms</p><p class="pane-blurb">Additions to the existing categories, and three smaller new areas.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 24</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="dsa-existing-categories">Existing categories</h2>
   <ul class="todo">
@@ -623,7 +571,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 </section>
 
 <section class="pane" id="pane-features" role="tabpanel" data-label="App features" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 06</span> App features</p><p class="pane-blurb">Improvements that help on every topic.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 05</span> App features</p><p class="pane-blurb">Improvements that help on every topic.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 17</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="features-learning">Learning</h2>
   <ul class="todo">

@@ -23,6 +23,20 @@ describe('GraphCanvas', () => {
     expect(clicks).toEqual(['B']);
   });
 
+  it('draws an arrow from a node to itself as a loop and makes room for it', async () => {
+    const fixture = TestBed.createComponent(GraphCanvas);
+    fixture.componentRef.setInput('nodes', [{ id: 'A', x: 0, y: 0, label: 'A' }]);
+    fixture.componentRef.setInput('edges', [
+      { id: 'A-A', from: 'A', to: 'A', label: 'a', directed: true },
+    ]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const path = el.querySelector('path.edge') as SVGPathElement;
+    expect(path.style.d || path.getAttribute('d') || '').toContain('C');
+    const top = Number(el.querySelector('svg')!.getAttribute('viewBox')!.split(' ')[1]);
+    expect(top).toBeLessThan(-60);
+  });
+
   it('makes room for wide rectangular nodes', async () => {
     const viewWidth = async (width?: number) => {
       const fixture = TestBed.createComponent(GraphCanvas);
