@@ -1,0 +1,61 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.block {
+  min-width: 0;
+}
+
+.block + .block {
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+}
+
+/* side by side as soon as both lanes fit */
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+}
+
+.lane {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+
+  &.best {
+    border-color: var(--success);
+    box-shadow: 0 0 0 1px var(--success);
+  }
+}
+
+/* fixed height, so the drawings below do not jump from step to step */
+.why {
+  min-height: 4.2em;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.chip.done {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+}
+
+.stage {
+  overflow-x: auto;
+}
+
+.chip b {
+  color: var(--text);
+}

@@ -1,0 +1,89 @@
+@let s = scenario();
+<visualizer-template
+  [player]="store.player"
+  [share]="store.share()"
+  [code]="store.code()"
+  [legend]="s.legend"
+  [canvasMinHeight]="320"
+  [predictable]="s.predictable ?? true"
+  [wide]="!!store.view().lanes"
+>
+  <scenario-toolbar
+    toolbar
+    [fields]="s.fields"
+    [values]="store.values()"
+    (pick)="choose($event.id, $event.value)"
+  />
+
+  <scene-view [scene]="store.view()" />
+
+  <div controls class="flex flex-col gap-4">
+    @if (structure(); as st) {
+      <form
+        class="flex flex-wrap items-end gap-3"
+        (submit)="$event.preventDefault(); operate(st.ops[0].id)"
+      >
+        <label class="flex min-w-44 flex-1 flex-col gap-1.5">
+          <span class="panel-title">{{ st.valueLabel }}</span>
+          <input
+            class="field font-mono"
+            [placeholder]="st.valuePlaceholder"
+            [value]="value()"
+            (input)="value.set($any($event.target).value)"
+          />
+        </label>
+        <div class="flex flex-wrap gap-2">
+          @for (o of st.ops; track o.id) {
+            <button
+              [type]="$first ? 'submit' : 'button'"
+              class="btn"
+              [class.btn-primary]="$first"
+              [disabled]="o.needsValue && !value().trim()"
+              (click)="$first || operate(o.id)"
+            >
+              {{ o.label }}
+            </button>
+          }
+          <button type="button" class="btn btn-ghost" (click)="randomValue()">Random value</button>
+        </div>
+      </form>
+    }
+
+    @if (hasInputs() || !structure()) {
+      <form class="flex flex-wrap items-end gap-4" (submit)="$event.preventDefault(); store.run()">
+        <scenario-fields
+          [fields]="s.fields"
+          [values]="store.values()"
+          (edit)="store.setField($event.id, $event.value)"
+        />
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="btn" [class.btn-primary]="!structure()">
+            {{ structure() ? 'Apply settings' : 'Run' }}
+          </button>
+          @if (!structure()) {
+            <button type="button" class="btn" (click)="store.randomize()">Random</button>
+          }
+        </div>
+      </form>
+    }
+
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="btn btn-ghost" (click)="store.example()">Example</button>
+      @for (e of s.examples ?? []; track e.label) {
+        <button type="button" class="btn btn-ghost" (click)="store.example(e.values)">
+          {{ e.label }}
+        </button>
+      }
+      @if (structure()) {
+        <button type="button" class="btn btn-ghost" (click)="store.clear()">Clear</button>
+      }
+    </div>
+
+    @if (store.error()) {
+      <p class="text-xs text-danger" role="alert">{{ store.error() }}</p>
+    }
+    @if (s.help) {
+      <p class="text-xs text-muted">{{ s.help }}</p>
+    }
+  </div>
+</visualizer-template>

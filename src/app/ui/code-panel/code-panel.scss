@@ -61,6 +61,43 @@
   overflow-wrap: anywhere;
 }
 
+/* the button covers the whole row, so the line number is clickable too */
+.jump {
+  padding-block: 0;
+  padding-right: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.4rem;
+  }
+
+  &:hover::after {
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+  }
+}
+
+/* room for the fold arrow when the listing sits in a fold-panel */
+.head {
+  padding-right: var(--fold-space, 0);
+}
+
 .copy {
   display: grid;
   place-items: center;

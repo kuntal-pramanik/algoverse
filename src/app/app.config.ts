@@ -2,6 +2,7 @@ import {
   ApplicationConfig,
   DOCUMENT,
   inject,
+  isDevMode,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
@@ -13,6 +14,7 @@ import {
   withViewTransitions,
 } from '@angular/router';
 
+import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { TopicTitleStrategy } from './core/services/topic-title';
 
@@ -33,5 +35,10 @@ export const appConfig: ApplicationConfig = {
     ),
     { provide: TitleStrategy, useExisting: TopicTitleStrategy },
     provideClientHydration(withEventReplay()),
+    // offline use and installing as an app (see ngsw-config.json); only in production builds
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

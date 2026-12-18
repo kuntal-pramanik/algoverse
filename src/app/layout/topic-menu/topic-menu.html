@@ -1,0 +1,80 @@
+<button
+  type="button"
+  class="btn btn-ghost btn-icon shrink-0"
+  aria-label="More"
+  aria-haspopup="true"
+  [attr.aria-expanded]="open()"
+  [tooltip]="open() ? null : 'Save, download, present'"
+  tooltipPlacement="bottom"
+  (click)="open.set(!open())"
+>
+  <svg viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true">
+    <circle cx="5" cy="12" r="1.9" />
+    <circle cx="12" cy="12" r="1.9" />
+    <circle cx="19" cy="12" r="1.9" />
+  </svg>
+</button>
+@if (open()) {
+  <div class="menu glass" role="group" aria-label="More">
+    <section>
+      <h3 class="panel-title">My inputs</h3>
+      <form class="flex gap-2" (submit)="$event.preventDefault(); save()">
+        <input
+          class="field min-w-0 flex-1"
+          placeholder="Name for this input"
+          aria-label="Name for this input"
+          maxlength="60"
+          [value]="name()"
+          (input)="name.set($any($event.target).value)"
+        />
+        <button type="submit" class="btn">Save</button>
+      </form>
+      @for (s of saves(); track s.id) {
+        <div class="save">
+          <button type="button" class="item" (click)="load(s)">{{ s.name }}</button>
+          <button
+            type="button"
+            class="x"
+            [attr.aria-label]="'Delete ' + s.name"
+            (click)="remove(s)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+      } @empty {
+        <p class="text-xs text-dim">Nothing saved for this topic yet.</p>
+      }
+    </section>
+    <section>
+      <h3 class="panel-title">Download</h3>
+      @if (recording()) {
+        <div class="flex items-center justify-between gap-2 text-sm">
+          <span aria-live="polite">Recording step {{ recording() }}</span>
+          <button type="button" class="btn" (click)="cancel()">Cancel</button>
+        </div>
+      } @else {
+        <button type="button" class="item" (click)="download('png')">
+          This step as picture <span class="text-dim">PNG</span>
+        </button>
+        <button type="button" class="item" (click)="download('svg')">
+          This step as drawing <span class="text-dim">SVG</span>
+        </button>
+        <button
+          type="button"
+          class="item"
+          [disabled]="player().total() < 2"
+          (click)="download('gif')"
+        >
+          The whole run as animation <span class="text-dim">GIF</span>
+        </button>
+      }
+    </section>
+    <section>
+      <button type="button" class="item" (click)="present()">
+        Presentation mode <kbd class="chip">F</kbd>
+      </button>
+    </section>
+  </div>
+}

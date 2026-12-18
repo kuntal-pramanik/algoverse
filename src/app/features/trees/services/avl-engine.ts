@@ -71,7 +71,7 @@ export class AvlEngine {
   }
 
   view(model: TreeModel, marks?: Marks): TreeState {
-    return treeView(model.root, { marks, sub: (n) => `h${n.height} · bf ${bf(n)}` });
+    return treeView(model.root, { marks, sub: (n) => `h${n.height} bf ${bf(n)}` });
   }
 
   insert(model: TreeModel, key: number): Result {

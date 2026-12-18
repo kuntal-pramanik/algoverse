@@ -42,6 +42,7 @@ export class PathfindingPage {
     { state: 'wall', label: 'Wall' },
     { state: 'frontier', label: 'Frontier (to explore)' },
     { state: 'visited', label: 'Explored' },
+    { state: 'compare', label: 'Explored from the end' },
     { state: 'active', label: 'Current' },
     { state: 'path', label: 'Final path' },
   ];

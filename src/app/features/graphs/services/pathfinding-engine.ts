@@ -10,6 +10,7 @@ import {
   WEIGHT,
   WEIGHT_COST,
 } from '../models/pathfinding';
+import { Expansion, SearchResult, bidirectional, jumpPointSearch } from './pathfinding-fast';
 
 type Vars = Record<string, VarValue>;
 
@@ -70,6 +71,34 @@ const INFO: Record<PathAlgorithmId, AlgorithmInfo> = {
       'return "no path"',
     ],
   },
+  bidirectional: {
+    id: 'bidirectional',
+    name: 'Bidirectional BFS',
+    pseudocode: [
+      'ringA ← [start]; ringB ← [end]',
+      'while both rings are not empty',
+      '  grow the smaller ring by one step',
+      '  touched a cell of the other search: join both halves',
+      '  otherwise: remember the parent of every new cell',
+      '  (finish the ring first, then take the shortest join)',
+      '',
+      'return "no path"',
+    ],
+  },
+  jps: {
+    id: 'jps',
+    name: 'Jump Point Search',
+    pseudocode: [
+      'g[start] ← 0; open ← {(h(start), start)}',
+      'while open is not empty',
+      '  u ← open.extractMin()      ▸ lowest f = g + h',
+      '  if u = end: return path(u)',
+      '  for each useful direction from u',
+      '    run straight on until a wall, the end or a forced turn',
+      '    stopped at v: g[v] ← g[u] + distance; parent[v] ← u; open.push(v)',
+      'return "no path"',
+    ],
+  },
   astar: {
     id: 'astar',
     name: 'A* Search',
@@ -87,6 +116,9 @@ const INFO: Record<PathAlgorithmId, AlgorithmInfo> = {
 };
 
 const INTRO: Record<PathAlgorithmId, string> = {
+  bidirectional:
+    'Two BFS ripples start at once, one from each end, and meet in the middle. Two small circles cover far less area than one big one, so fewer cells are explored. It ignores weights.',
+  jps: 'Jump point search is A* for plain grids. Many routes are equally long, so it follows only one of them: it runs straight on without adding cells to the open set and stops only where a wall forces a decision. It ignores weights.',
   bfs: 'BFS spreads out from the start like a ripple, one ring of cells at a time, so the first time it touches the end it has found a path with the fewest steps. It ignores weights.',
   dfs: 'DFS charges down one direction until it hits a dead end, then backs up. It will find *a* path, but usually a long, winding one – it is not a shortest-path algorithm.',
   dijkstra:
@@ -96,12 +128,6 @@ const INTRO: Record<PathAlgorithmId, string> = {
   astar:
     'A* combines both ideas: f = g (cost so far) + h (estimated cost to go). Because h never overestimates, A* still finds the cheapest path while exploring far fewer cells than Dijkstra.',
 };
-
-interface Expansion {
-  readonly u: number;
-  readonly added: readonly number[];
-  readonly vars: Vars;
-}
 
 /** Tiny binary min-heap keyed by (p, t, seq). */
 class MinHeap {
@@ -177,10 +203,9 @@ export class PathfindingEngine {
   }
 
   /** Runs the search and returns the path (cell indices, start → end) or null. */
-  search(
-    algo: PathAlgorithmId,
-    spec: GridSpec,
-  ): { path: number[] | null; expansions: Expansion[] } {
+  search(algo: PathAlgorithmId, spec: GridSpec): SearchResult {
+    if (algo === 'bidirectional') return bidirectional(spec, (i) => this.neighbours(spec, i));
+    if (algo === 'jps') return jumpPointSearch(spec);
     const n = spec.rows * spec.cols;
     const parent = new Int32Array(n).fill(-1);
     const g = new Float64Array(n).fill(Infinity);
@@ -303,7 +328,9 @@ export class PathfindingEngine {
     });
     marks[spec.start] = 'f';
     snap(
-      `Put the start cell ${this.label(spec, spec.start)} into the ${algo === 'bfs' ? 'queue' : algo === 'dfs' ? 'stack' : 'priority queue'}.`,
+      algo === 'bidirectional'
+        ? `Start one ripple at ${this.label(spec, spec.start)} and another at the end cell ${this.label(spec, spec.end)}.`
+        : `Put the start cell ${this.label(spec, spec.start)} into the ${algo === 'bfs' ? 'queue' : algo === 'dfs' ? 'stack' : 'priority queue'}.`,
       0,
       {},
     );
@@ -311,28 +338,34 @@ export class PathfindingEngine {
     const budget = Math.min(MAX_FRAMES - 80, 220);
     const batch = Math.max(1, Math.ceil(expansions.length / budget));
     let current = -1;
+    let settled = 'v'; // mark the current cell gets once the search moves on
     for (let k = 0; k < expansions.length; k += batch) {
       const chunk = expansions.slice(k, k + batch);
       for (const ev of chunk) {
-        if (current >= 0) marks[current] = 'v';
+        if (current >= 0) marks[current] = settled;
         marks[ev.u] = 'c';
         current = ev.u;
+        settled = ev.back ? 'b' : 'v';
         visited++;
         for (const a of ev.added) if (marks[a] === '.') marks[a] = 'f';
       }
       const last = chunk[chunk.length - 1];
-      const isGoal = last.u === spec.end && !!path;
+      const isGoal = !!path && k + batch >= expansions.length;
       snap(
         isGoal
-          ? `Reached the end cell ${this.label(spec, spec.end)} after exploring ${visited} cells!`
+          ? algo === 'bidirectional'
+            ? `The two ripples touch after exploring ${visited} cells – join both halves.`
+            : `Reached the end cell ${this.label(spec, spec.end)} after exploring ${visited} cells!`
           : batch > 1
             ? `Explored ${chunk.length} more cells (now at ${last.vars['cell']}); ${last.added.length} new neighbour(s) joined the frontier.`
-            : `Expand cell ${last.vars['cell']}: ${last.added.length ? `${last.added.length} new neighbour(s) join the frontier (teal).` : 'no new neighbours – this branch is exhausted.'}`,
+            : algo === 'jps'
+              ? `From ${last.vars['cell']}, run straight in every useful direction (${last.vars['cells scanned']} cells scanned): ${last.added.length ? `${last.added.length} jump point(s) join the frontier.` : 'all runs end at a wall.'}`
+              : `Expand cell ${last.vars['cell']}: ${last.added.length ? `${last.added.length} new neighbour(s) join the frontier (teal).` : 'no new neighbours – this branch is exhausted.'}`,
         isGoal ? 3 : 2,
         last.vars,
       );
     }
-    if (current >= 0) marks[current] = 'v';
+    if (current >= 0) marks[current] = settled;
 
     if (!path) {
       snap(
@@ -363,7 +396,7 @@ export class PathfindingEngine {
       `Done! ${INFO[algo].name} explored ${visited} cells and found a path of ${path.length - 1} steps with total cost ${cost}` +
         (algo === 'dfs' || algo === 'greedy'
           ? ' – not guaranteed to be the shortest.'
-          : algo === 'bfs'
+          : algo === 'bfs' || algo === 'bidirectional' || algo === 'jps'
             ? ' (fewest steps; weights ignored).'
             : ' – guaranteed cheapest.'),
       3,

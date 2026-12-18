@@ -78,9 +78,28 @@
           <span class="hidden sm:inline">Predict</span>
         </button>
       }
+      @if (topic(); as t) {
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon shrink-0 star"
+          [class.on]="favourite()"
+          aria-label="Favourite"
+          [attr.aria-pressed]="favourite()"
+          [tooltip]="favourite() ? 'Remove from favourites' : 'Add to favourites'"
+          tooltipPlacement="bottom"
+          (click)="toggleFavourite()"
+        >
+          <svg viewBox="0 0 24 24" class="size-4" stroke="currentColor" stroke-width="1.8">
+            <path
+              d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      }
       <button
         type="button"
-        class="btn btn-ghost btn-icon shrink-0"
+        class="btn btn-ghost btn-icon shrink-0 copy"
         aria-label="Copy link to this step"
         tooltip="Copy a link to this exact run and step"
         tooltipPlacement="bottom"
@@ -98,22 +117,30 @@
           />
         </svg>
       </button>
+      @if (topic(); as t) {
+        <topic-menu [topic]="t" [player]="player()" [target]="shot" [link]="link" />
+      }
     </div>
   </div>
-  <div class="mt-3">
+  <div class="toolbar mt-3">
     <ng-content select="[toolbar]" />
   </div>
 </header>
 
 @if (lesson(); as l) {
-  <lesson-card class="mb-3 block" [lesson]="l" [(open)]="lessonOpen" />
+  <lesson-card class="lesson mb-3 block" [lesson]="l" [(open)]="lessonOpen" />
 }
 
 <!-- below xl both columns dissolve into one flex column (display: contents), so the transport can stay
      docked while the code and variables scroll by -->
-<div class="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_360px]">
+<div
+  class="columns flex flex-col gap-4"
+  [class.solo]="prefs.asideHidden() && !wide()"
+  [class.wide]="wide()"
+  [style.--aside.px]="prefs.asideWidth()"
+>
   <section class="contents min-w-0 flex-col gap-4 xl:flex">
-    <div class="panel overflow-hidden">
+    <div #shot class="panel overflow-hidden">
       <div class="narration">
         <span class="step">{{ stepLabel() }}</span>
         <p #note class="note" aria-live="polite">
@@ -146,37 +173,81 @@
       class="transport panel order-last px-3 py-2 sm:px-4 xl:order-none"
       [class.docked]="player().total() > 1"
     >
-      <player-controls [player]="player()" />
+      <player-controls [player]="player()" [markers]="markers()" />
     </div>
 
-    <div class="panel p-4 empty:hidden">
+    <div class="panel inputs p-4 empty:hidden">
       <ng-content select="[controls]" />
     </div>
   </section>
 
-  <aside class="contents min-w-0 flex-col gap-4 xl:flex">
+  <split-handle
+    class="split"
+    label="code and variables"
+    [min]="aside.min"
+    [max]="aside.max"
+    [initial]="aside.initial"
+    [width]="prefs.asideWidth()"
+    (widthChange)="prefs.setAsideWidth($event)"
+    [collapsed]="prefs.asideHidden()"
+    (collapsedChange)="prefs.setAsideHidden($event)"
+    (settled)="prefs.saveAside()"
+  />
+
+  <aside class="side contents min-w-0 flex-col gap-4 xl:flex">
     @if (code().length) {
-      <div class="panel p-4">
+      <fold-panel
+        class="panel p-4"
+        heading="Pseudocode"
+        [open]="!prefs.isFolded('code')"
+        (openChange)="prefs.setFolded('code', !$event)"
+      >
         <code-panel
           [lines]="code()"
           [active]="frame()?.line"
           [tabs]="codeTabs()"
           [tab]="codeTab()"
           (tabChange)="setCodeTab($event)"
+          [runnable]="runnable()"
+          (lineJump)="jumpToLine($event)"
           (copyCode)="copyCode($event)"
         />
-      </div>
+      </fold-panel>
     }
     @if (frame()?.calls; as calls) {
-      <div class="panel p-4">
+      <fold-panel
+        class="panel p-4"
+        heading="Call stack"
+        [open]="!prefs.isFolded('calls')"
+        (openChange)="prefs.setFolded('calls', !$event)"
+      >
         <call-tree [calls]="calls" />
-      </div>
+      </fold-panel>
     }
-    <div class="panel p-4">
+    <fold-panel
+      class="panel p-4"
+      heading="Variables & calculations"
+      [open]="!prefs.isFolded('vars')"
+      (openChange)="prefs.setFolded('vars', !$event)"
+    >
       <vars-panel [vars]="frame()?.vars" />
-    </div>
+    </fold-panel>
     <ng-content select="[aside]" />
-    <div class="panel hidden p-4 text-xs text-dim sm:block">
+    @if (topic()) {
+      <fold-panel class="panel extra p-4" heading="My notes" [(open)]="noteOpen">
+        <h3 class="panel-title mb-2">My notes</h3>
+        <textarea
+          class="notes"
+          rows="4"
+          placeholder="Only you can see this – it stays in this browser."
+          aria-label="My notes on this topic"
+          [attr.maxlength]="maxNote"
+          [value]="myNote()"
+          (input)="onNote($event)"
+        ></textarea>
+      </fold-panel>
+    }
+    <div class="panel extra hidden p-4 text-xs text-dim sm:block">
       <h3 class="panel-title mb-2">Shortcuts</h3>
       <ul class="grid grid-cols-2 gap-1.5">
         <li><kbd>Space</kbd> play / pause</li>
@@ -184,7 +255,7 @@
         <li><kbd>Home</kbd> first step</li>
         <li><kbd>End</kbd> last step</li>
         <li><kbd>Ctrl</kbd> + <kbd>K</kbd> search</li>
-        <li><kbd>Ctrl</kbd> + <kbd>B</kbd> sidebar</li>
+        <li><kbd>?</kbd> all shortcuts</li>
         @if (predictOn()) {
           <li><kbd>1</kbd>-<kbd>3</kbd> answer</li>
           <li><kbd>Enter</kbd> continue</li>
@@ -211,4 +282,9 @@
       </a>
     }
   </nav>
+}
+@if (presentation.on()) {
+  <button type="button" class="leave btn" (click)="presentation.stop()">
+    End presentation <kbd>F</kbd>
+  </button>
 }

@@ -1,5 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { VisualState } from '../../shared/visual/visual-state';
+import { Tooltip } from '../tooltip/tooltip';
+import { ZoomView } from './zoom-view';
 
 export type NodeId = string | number;
 
@@ -14,6 +26,8 @@ export interface GraphNodeDatum {
   /** Small pill above the node (index, rank, colour tag…). */
   readonly badge?: string;
   readonly shape?: 'circle' | 'rect';
+  /** Width of a `rect` node in px (defaults to 2.5 × the radius). */
+  readonly width?: number;
   /** Fill override for structures with intrinsic colour (red-black trees). */
   readonly tint?: 'red' | 'black';
 }
@@ -39,9 +53,20 @@ interface PlacedEdge {
   readonly cls: string;
 }
 
-/** Generic SVG node/edge renderer used for trees, graphs, tries and forests. */
+/** Smaller drawings are readable as they are and get no zoom buttons. */
+const ZOOM_FROM = 8;
+/** States that mark the place of the action, most telling first. */
+const FOLLOW: readonly VisualState[] = ['active', 'compare', 'swap', 'new', 'found'];
+/** Movement in px before a press counts as dragging instead of a click. */
+const DRAG_FROM = 4;
+
+/**
+ * Generic SVG node/edge renderer used for trees, graphs, tries and forests. Larger drawings can be
+ * zoomed (buttons, Ctrl + wheel, pinch) and moved by dragging.
+ */
 @Component({
   selector: 'graph-canvas',
+  imports: [Tooltip],
   templateUrl: './graph-canvas.html',
   styleUrl: './graph-canvas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,15 +81,39 @@ export class GraphCanvas {
   readonly minHeight = input(260);
   readonly interactive = input(false);
   readonly nodeClick = output<NodeId>();
+  private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
+  private readonly pane = viewChild.required<ElementRef<HTMLElement>>('pane');
 
-  protected readonly view = computed(() => {
+  constructor() {
+    afterRenderEffect(() => this.follow(this.nodes()));
+  }
+
+  /** Where the drawing is wider than the screen, keeps the node being worked on in view. */
+  private follow(nodes: readonly GraphNodeDatum[]): void {
+    const pane = this.pane().nativeElement;
+    const room = pane.scrollWidth - pane.clientWidth;
+    if (room <= 1 || !nodes.length) return;
+    const hot =
+      FOLLOW.map((s) => nodes.find((n) => n.state === s)).find((n) => !!n) ??
+      nodes.reduce((a, b) => (b.y < a.y ? b : a)); // a tree starts at its root
+    const { x, w } = this.full();
+    const at = ((hot.x - x) / w) * pane.scrollWidth;
+    const margin = Math.min(60, pane.clientWidth / 4);
+    if (at > pane.scrollLeft + margin && at < pane.scrollLeft + pane.clientWidth - margin) return;
+    pane.scrollTo({ left: at - pane.clientWidth / 2, behavior: 'smooth' });
+  }
+
+  /** The whole drawing; `view` is the part on screen. */
+  protected readonly full = computed(() => {
     const pad = this.radius() + 26;
     const ns = this.nodes();
     const w = this.width();
     const h = this.height();
     if (w !== undefined && h !== undefined) return { x: 0, y: 0, w, h };
     if (!ns.length) return { x: 0, y: 0, w: 400, h: 200 };
-    const xs = ns.map((n) => n.x);
+    // wide rectangular nodes reach further to the sides than a circle would
+    const half = Math.max(0, ...ns.map((n) => (n.width ?? 0) / 2 - this.radius()));
+    const xs = ns.flatMap((n) => [n.x - half, n.x + half]);
     const ys = ns.map((n) => n.y);
     const x = Math.min(...xs) - pad;
     const y = Math.min(...ys) - pad;
@@ -75,6 +124,16 @@ export class GraphCanvas {
       h: Math.max(140, Math.max(...ys) + pad - y),
     };
   });
+
+  protected readonly zoomer = new ZoomView(this.full);
+  protected readonly view = this.zoomer.box;
+  protected readonly zoomable = computed(
+    () => this.nodes().length >= ZOOM_FROM || this.zoomer.zoom() > 1,
+  );
+  protected readonly dragging = signal(false);
+  /** Pressed pointers: one drags, two pinch. */
+  private readonly pointers = new Map<number, { x: number; y: number }>();
+  private moved = false;
 
   protected readonly viewBox = computed(() => {
     const v = this.view();
@@ -132,7 +191,60 @@ export class GraphCanvas {
   });
 
   protected onNode(id: NodeId): void {
-    if (this.interactive()) this.nodeClick.emit(id);
+    if (this.interactive() && !this.moved) this.nodeClick.emit(id);
+  }
+
+  protected onWheel(event: WheelEvent): void {
+    // plain scrolling keeps moving the page; trackpad pinches arrive as Ctrl + wheel
+    if (!this.zoomable() || !(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    this.zoomer.by(Math.exp(-event.deltaY * 0.004), this.toDrawing(event.clientX, event.clientY));
+  }
+
+  protected onDown(event: PointerEvent): void {
+    if (!this.zoomable() || event.button) return;
+    this.moved = false;
+    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  }
+
+  protected onMove(event: PointerEvent): void {
+    const from = this.pointers.get(event.pointerId);
+    if (!from) return;
+    const to = { x: event.clientX, y: event.clientY };
+    const other = [...this.pointers].find(([id]) => id !== event.pointerId)?.[1];
+    if (other) {
+      const gap = (p: { x: number; y: number }) => Math.hypot(p.x - other.x, p.y - other.y) || 1;
+      this.moved = true;
+      this.zoomer.by(
+        gap(to) / gap(from),
+        this.toDrawing((to.x + other.x) / 2, (to.y + other.y) / 2),
+      );
+    } else {
+      if (this.zoomer.zoom() === 1) return;
+      const [dx, dy] = [to.x - from.x, to.y - from.y];
+      if (!this.moved && Math.hypot(dx, dy) < DRAG_FROM) return;
+      if (!this.moved) (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+      this.moved = true;
+      this.dragging.set(true);
+      const scale = this.scale();
+      this.zoomer.pan(-dx / scale, -dy / scale);
+    }
+    this.pointers.set(event.pointerId, to);
+  }
+
+  protected onUp(event: PointerEvent): void {
+    this.pointers.delete(event.pointerId);
+    if (!this.pointers.size) this.dragging.set(false);
+  }
+
+  /** Screen pixels per drawing unit. */
+  private scale(): number {
+    return this.svg().nativeElement.getScreenCTM?.()?.a || 1;
+  }
+
+  private toDrawing(x: number, y: number): { x: number; y: number } | undefined {
+    const m = this.svg().nativeElement.getScreenCTM?.();
+    return m ? { x: (x - m.e) / m.a, y: (y - m.f) / m.d } : undefined;
   }
 }
 

@@ -1,4 +1,5 @@
-export type PathAlgorithmId = 'bfs' | 'dfs' | 'dijkstra' | 'greedy' | 'astar';
+export type PathAlgorithmId =
+  'bfs' | 'dfs' | 'dijkstra' | 'greedy' | 'astar' | 'bidirectional' | 'jps';
 
 export const PATH_ALGORITHMS: readonly { id: PathAlgorithmId; label: string }[] = [
   { id: 'astar', label: 'A*' },
@@ -6,6 +7,8 @@ export const PATH_ALGORITHMS: readonly { id: PathAlgorithmId; label: string }[] 
   { id: 'bfs', label: 'BFS' },
   { id: 'dfs', label: 'DFS' },
   { id: 'greedy', label: 'Greedy best-first' },
+  { id: 'bidirectional', label: 'Bidirectional' },
+  { id: 'jps', label: 'Jump point' },
 ];
 
 export type PaintTool = 'wall' | 'weight' | 'erase' | 'start' | 'end';
@@ -28,7 +31,7 @@ export interface GridSpec {
 
 /**
  * Compact frame: `marks` has one char per cell –
- * `.` untouched, `f` frontier, `v` visited, `c` current, `p` path.
+ * `.` untouched, `f` frontier, `v` visited, `b` visited from the end, `c` current, `p` path.
  */
 export interface PathState {
   readonly marks: string;
