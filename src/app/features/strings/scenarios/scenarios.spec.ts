@@ -1,3 +1,4 @@
+import { SUFFIX_AUTOMATON, distinctSubstrings, suffixAutomaton, walk } from './suffix-automaton';
 import { AHO_CORASICK } from './aho-corasick';
 import { STRING_HASHING } from './string-hashing';
 import { SUFFIX_ARRAY } from './suffix-array';
@@ -40,5 +41,42 @@ describe('string scenarios', () => {
     expect(eq('0-3', '6-9')).toBe(false);
     expect(eq('0-1', '6-8')).toBe(false);
     expect(() => eq('0-1', '6-10')).toThrow(/inside 0-9/);
+  });
+});
+
+describe('suffix automaton', () => {
+  const substrings = (s: string) => {
+    const out = new Set<string>();
+    for (let i = 0; i < s.length; i++)
+      for (let j = i + 1; j <= s.length; j++) out.add(s.slice(i, j));
+    return out;
+  };
+
+  it('accepts exactly the substrings and counts them', () => {
+    let seed = 1;
+    for (const alphabet of ['ab', 'abc'])
+      for (let n = 1; n <= 9; n++)
+        for (let rep = 0; rep < 6; rep++) {
+          let text = '';
+          for (let i = 0; i < n; i++)
+            text += alphabet[(seed = (seed * 48271) % 2147483647) % alphabet.length];
+          const st = suffixAutomaton(text);
+          const subs = substrings(text);
+          expect(distinctSubstrings(st), text).toBe(subs.size);
+          expect(st.length).toBeLessThanOrEqual(Math.max(2, 2 * n - 1));
+          for (const q of ['a', 'b', 'ab', 'ba', 'abc', 'cab', 'bb', 'aab', text, text + 'a'])
+            expect(walk(st, q).ok, `${q} in ${text}`).toBe(subs.has(q));
+        }
+  });
+
+  it('reports the count and the query on the last frame', () => {
+    const v = SUFFIX_AUTOMATON.run({ text: 'abcbc', query: 'cbc' }).at(-1)!.vars!;
+    expect(v['distinct']).toBe(12);
+    expect(v['states']).toBe(8);
+    expect(v['found']).toBe(true);
+    expect(SUFFIX_AUTOMATON.run({ text: 'banana', query: 'nab' }).at(-1)!.vars!['found']).toBe(
+      false,
+    );
+    expect(() => SUFFIX_AUTOMATON.run({ text: 'ab1', query: 'a' })).toThrow(/cannot be used/);
   });
 });

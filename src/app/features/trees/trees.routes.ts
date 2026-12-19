@@ -87,6 +87,35 @@ export default [
     },
   },
   {
+    path: 'interval-kd-tree',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/interval-kd-tree').then((m) => m.INTERVAL_KD_TREE),
+    },
+  },
+  {
+    path: 'persistent-segment-tree',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () =>
+        import('./scenarios/persistent-segment-tree').then((m) => m.PERSISTENT_SEGMENT_TREE),
+    },
+  },
+  {
+    path: 'fib-pairing-heap',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/fib-pairing-heap').then((m) => m.FIB_PAIRING_HEAP),
+    },
+  },
+  {
+    path: 'heavy-light',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/heavy-light').then((m) => m.HEAVY_LIGHT),
+    },
+  },
+  {
     path: 'build-tree',
     loadComponent: scenarioPage,
     resolve: {

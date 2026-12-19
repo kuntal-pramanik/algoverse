@@ -12,6 +12,13 @@ const sandboxPage = () =>
 export default [
   { path: '', pathMatch: 'full', redirectTo: 'fibonacci' },
   {
+    path: 'convex-hull-trick',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/convex-hull-trick').then((m) => m.CONVEX_HULL_TRICK),
+    },
+  },
+  {
     path: 'tsp',
     loadComponent: scenarioPage,
     resolve: {

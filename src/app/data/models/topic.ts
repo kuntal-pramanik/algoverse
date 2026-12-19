@@ -16,7 +16,10 @@ export type CategoryId =
   | 'systems'
   | 'design'
   | 'os'
-  | 'compiler';
+  | 'compiler'
+  | 'games'
+  | 'ml'
+  | 'networks';
 
 /** One labelled Big-O figure, e.g. `{ label: 'Worst', value: 'O(n²)' }` or `{ label: 'Push', value: 'O(1)' }`. */
 export interface ComplexityDto {

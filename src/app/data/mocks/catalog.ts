@@ -98,6 +98,14 @@ export const CATEGORIES: readonly CategoryDto[] = [
     accent: '#f97316',
   },
   {
+    id: 'games',
+    title: 'Games & Decisions',
+    description:
+      'Search the moves of a game: minimax, alpha-beta pruning and Monte Carlo tree search.',
+    glyph: '♟',
+    accent: '#db2777',
+  },
+  {
     id: 'math',
     title: 'Math & Bits',
     description: 'Number theory and bit tricks: sieve, GCD, fast power, binary.',
@@ -112,11 +120,27 @@ export const CATEGORIES: readonly CategoryDto[] = [
     accent: '#a855f7',
   },
   {
+    id: 'ml',
+    title: 'Machine Learning Basics',
+    description:
+      'Learning from data, number by number: clusters, gradients, neurons and decision trees.',
+    glyph: '◍',
+    accent: '#7c3aed',
+  },
+  {
     id: 'systems',
     title: 'Algorithms in Real Systems',
     description: 'What runs behind databases, search engines, caches and ZIP files.',
     glyph: '⚙',
     accent: '#0d9488',
+  },
+  {
+    id: 'networks',
+    title: 'Networks & Cryptography',
+    description:
+      'How bits travel safely: TCP windows and congestion, error codes, key exchange and hashing.',
+    glyph: '⇄',
+    accent: '#0369a1',
   },
   {
     id: 'design',
@@ -347,6 +371,19 @@ export const TOPICS: readonly TopicDto[] = [
     summary: 'Finds runs that are already sorted and merges them – Python, Java and JavaScript.',
     complexity: algo('O(n)', 'O(n log n)', 'O(n log n)', 'O(n)'),
     tags: ['hybrid', 'stable', 'python'],
+  },
+  {
+    id: 'external-merge-sort',
+    category: 'sorting',
+    title: 'External Merge Sort',
+    route: 'sorting/external-merge-sort',
+    summary: 'Sort more data than fits in memory: sorted runs on disk, then a k-way merge.',
+    complexity: ops(
+      ['Disk passes', '1 + ⌈log_k(runs)⌉'],
+      ['Time', 'O(n log n)'],
+      ['Memory', 'M records'],
+    ),
+    tags: ['external sorting', 'runs', 'k-way merge', 'disk', 'big data', 'database'],
   },
 
   // ── Searching ─────────────────────────────────────────────
@@ -700,6 +737,22 @@ export const TOPICS: readonly TopicDto[] = [
     complexity: ops(['Build', 'O(n)'], ['Compare', 'O(1)'], ['Space', 'O(n)']),
     tags: ['polynomial hash', 'collision'],
   },
+  {
+    id: 'suffix-automaton',
+    category: 'strings',
+    title: 'Suffix Automaton',
+    route: 'strings/suffix-automaton',
+    summary: 'The smallest machine that accepts every substring – built one letter at a time.',
+    complexity: ops(['Build', 'O(n)'], ['States', '≤ 2n − 1'], ['Substring check', 'O(m)']),
+    tags: [
+      'suffix automaton',
+      'dawg',
+      'substrings',
+      'suffix link',
+      'distinct substrings',
+      'string index',
+    ],
+  },
 
   // ── Trees ─────────────────────────────────────────────────
   {
@@ -951,6 +1004,66 @@ export const TOPICS: readonly TopicDto[] = [
     complexity: ops(['You', 'one click per node']),
     tags: ['practice', 'exercise', 'quiz'],
   },
+  {
+    id: 'interval-kd-tree',
+    category: 'trees',
+    title: 'Interval Tree & k-d Tree',
+    route: 'trees/interval-kd-tree',
+    summary: 'Find every overlapping interval, or the nearest point, without checking them all.',
+    complexity: ops(
+      ['Build', 'O(n log n)'],
+      ['Overlap query', 'O(log n + k)'],
+      ['Nearest point', '≈ O(log n)'],
+    ),
+    tags: ['interval tree', 'kd tree', 'k-d tree', 'nearest neighbour', 'overlap', 'range search'],
+  },
+  {
+    id: 'persistent-segment-tree',
+    category: 'trees',
+    title: 'Persistent Segment Tree',
+    route: 'trees/persistent-segment-tree',
+    summary:
+      'Every update makes a new version by copying one path; all old versions stay readable.',
+    complexity: ops(
+      ['Update', 'O(log n) new nodes'],
+      ['Query any version', 'O(log n)'],
+      ['Space', 'O(n + u log n)'],
+    ),
+    tags: ['persistence', 'versions', 'path copying', 'segment tree', 'k-th smallest', 'immutable'],
+  },
+  {
+    id: 'fib-pairing-heap',
+    category: 'trees',
+    title: 'Fibonacci & Pairing Heap',
+    route: 'trees/fib-pairing-heap',
+    summary: 'Lazy heaps: insert and decrease-key in O(1), the tidying waits for delete-min.',
+    complexity: ops(
+      ['Insert', 'O(1)'],
+      ['Decrease key', 'O(1) amortised'],
+      ['Delete min', 'O(log n) amortised'],
+    ),
+    tags: [
+      'fibonacci heap',
+      'pairing heap',
+      'decrease key',
+      'amortised',
+      'priority queue',
+      'dijkstra',
+    ],
+  },
+  {
+    id: 'heavy-light',
+    category: 'trees',
+    title: 'Heavy-Light Decomposition',
+    route: 'trees/heavy-light',
+    summary: 'Cut a tree into heavy chains so any path is a few segment-tree ranges.',
+    complexity: ops(
+      ['Build', 'O(n)'],
+      ['Path query', 'O(log² n)'],
+      ['Chains on a path', 'O(log n)'],
+    ),
+    tags: ['hld', 'heavy light', 'path query', 'tree chains', 'segment tree', 'lca'],
+  },
 
   // ── Hashing ───────────────────────────────────────────────
   {
@@ -993,6 +1106,15 @@ export const TOPICS: readonly TopicDto[] = [
     summary: 'Evict the least frequently used key in O(1) with one list per use count.',
     complexity: ops(['Get', 'O(1)'], ['Put', 'O(1)'], ['Space', 'O(capacity)']),
     tags: ['cache', 'design', 'interview'],
+  },
+  {
+    id: 'cuckoo-hashing',
+    category: 'hashing',
+    title: 'Cuckoo Hashing',
+    route: 'hashing/cuckoo-hashing',
+    summary: 'Two homes for every key: a newcomer kicks the old key out to its other home.',
+    complexity: ops(['Lookup', 'O(1) worst case'], ['Insert', 'O(1) expected'], ['Load', '< 50 %']),
+    tags: ['cuckoo', 'two tables', 'eviction', 'rehash', 'worst case lookup', 'hash table'],
   },
 
   // ── Graphs ────────────────────────────────────────────────
@@ -1204,6 +1326,62 @@ export const TOPICS: readonly TopicDto[] = [
     summary: 'Write a graph traversal in JavaScript and see in which order it visits.',
     complexity: ops(['Your code', 'you decide']),
     tags: ['sandbox', 'javascript', 'practice'],
+  },
+  {
+    id: 'min-cut',
+    category: 'graphs',
+    title: 'Minimum Cut (Karger)',
+    route: 'graphs/min-cut',
+    summary:
+      'Merge random edges until two groups remain; repeat to find the fewest edges that split the graph.',
+    complexity: ops(
+      ['One trial', 'O(n²)'],
+      ['Success per trial', '≥ 2 / n²'],
+      ['Trials', 'O(n² log n)'],
+    ),
+    tags: ['karger', 'min cut', 'contraction', 'randomised', 'monte carlo', 'graph cut'],
+  },
+  {
+    id: 'hungarian',
+    category: 'graphs',
+    title: 'Hungarian Algorithm',
+    route: 'graphs/hungarian',
+    summary: 'Assign workers to jobs at the lowest total cost with row and column reductions.',
+    complexity: ops(['Time', 'O(n³)'], ['Space', 'O(n²)']),
+    tags: [
+      'assignment problem',
+      'kuhn munkres',
+      'matching',
+      'cost matrix',
+      'bipartite',
+      'optimisation',
+    ],
+  },
+  {
+    id: 'min-cost-flow',
+    category: 'graphs',
+    title: 'Minimum-Cost Flow',
+    route: 'graphs/min-cost-flow',
+    summary: 'Send the flow along the cheapest paths first; negative back edges undo bad choices.',
+    complexity: ops(['Per augmentation', 'O(V · E)'], ['Total', 'O(F · V · E)']),
+    tags: [
+      'min cost flow',
+      'successive shortest paths',
+      'bellman ford',
+      'residual graph',
+      'transport',
+      'network flow',
+    ],
+  },
+  {
+    id: 'johnson',
+    category: 'graphs',
+    title: "Johnson's Algorithm",
+    route: 'graphs/johnson',
+    summary:
+      'All shortest paths with negative edges: reweight with Bellman-Ford, then run Dijkstra from every node.',
+    complexity: ops(['Time', 'O(V · E log V)'], ['Space', 'O(V²)']),
+    tags: ['all pairs', 'reweighting', 'potentials', 'bellman ford', 'dijkstra', 'negative edges'],
   },
 
   // ── Greedy ────────────────────────────────────────────────
@@ -1425,6 +1603,16 @@ export const TOPICS: readonly TopicDto[] = [
     summary: 'Write the code that fills a table; the first wrong cell is pointed out.',
     complexity: ops(['Your code', 'you decide']),
     tags: ['sandbox', 'javascript', 'practice'],
+  },
+  {
+    id: 'convex-hull-trick',
+    category: 'dp',
+    title: 'Convex Hull Trick',
+    route: 'dp/convex-hull-trick',
+    summary:
+      'Speed up a DP: keep only the lines that can ever be the minimum and read the answer from the hull.',
+    complexity: ops(['Plain DP', 'O(n²)'], ['With the trick', 'O(n) – O(n log n)']),
+    tags: ['cht', 'dp optimisation', 'lower envelope', 'lines', 'monotone queue', 'li chao'],
   },
 
   // ── Backtracking ─────────────────────────────────────────
@@ -1692,6 +1880,15 @@ export const TOPICS: readonly TopicDto[] = [
     summary: 'Replace repeated text by "go back x, copy y" – the heart of ZIP and PNG.',
     complexity: ops(['This version', 'O(n · window)'], ['Decode', 'O(n)']),
     tags: ['zip', 'lossless', 'sliding window'],
+  },
+  {
+    id: 'reservoir-sampling',
+    category: 'systems',
+    title: 'Reservoir Sampling',
+    route: 'systems/reservoir-sampling',
+    summary: 'Keep a fair random sample of k items from a stream whose length nobody knows.',
+    complexity: ops(['Per item', 'O(1)'], ['Memory', 'O(k)']),
+    tags: ['reservoir', 'random sample', 'streaming', 'algorithm r', 'probability', 'big data'],
   },
 
   // ── System design ─────────────────────────────────────────
@@ -2639,5 +2836,140 @@ export const TOPICS: readonly TopicDto[] = [
       'Your program through every stage on one page: tokens, tree, checks, IR, optimiser, bytecode, run.',
     complexity: ops(['Whole pipeline', '≈ O(program size)'], ['Stages', '7']),
     tags: ['pipeline', 'end to end', 'front end', 'back end', 'compiler stages'],
+  },
+  {
+    id: 'minimax',
+    category: 'games',
+    title: 'Minimax & Alpha-Beta',
+    route: 'games/minimax',
+    summary:
+      'Tic-tac-toe with its search tree: both players play their best, and alpha-beta skips hopeless branches.',
+    complexity: ops(['Minimax', 'O(b^d)'], ['Alpha-beta, best order', 'O(b^(d/2))']),
+    tags: ['minimax', 'alpha beta', 'pruning', 'tic tac toe', 'game tree', 'adversarial search'],
+  },
+  {
+    id: 'mcts',
+    category: 'games',
+    title: 'Monte Carlo Tree Search',
+    route: 'games/mcts',
+    summary: 'Choose a move by random playouts: select, expand, simulate and back up.',
+    complexity: ops(['Per playout', 'O(depth)'], ['Memory', 'O(nodes grown)']),
+    tags: ['mcts', 'uct', 'ucb1', 'playout', 'exploration', 'alphago'],
+  },
+  {
+    id: 'k-means',
+    category: 'ml',
+    title: 'k-Means Clustering',
+    route: 'ml/k-means',
+    summary:
+      'Points join their nearest centre, centres move to the middle of their points – until nothing changes.',
+    complexity: ops(['Per round', 'O(n · k)'], ['Rounds', 'usually few']),
+    tags: ['k means', 'clustering', 'centroid', 'lloyd', 'unsupervised', 'k-means++'],
+  },
+  {
+    id: 'gradient-descent',
+    category: 'ml',
+    title: 'Gradient Descent',
+    route: 'ml/gradient-descent',
+    summary:
+      'A ball rolling downhill: small steps against the slope find the bottom of the error curve.',
+    complexity: ops(['Per step', 'O(parameters)'], ['Steps', 'depends on the learning rate']),
+    tags: [
+      'gradient descent',
+      'learning rate',
+      'loss',
+      'linear regression',
+      'optimisation',
+      'momentum',
+    ],
+  },
+  {
+    id: 'neural-network',
+    category: 'ml',
+    title: 'Perceptron & Neural Network',
+    route: 'ml/neural-network',
+    summary:
+      'A perceptron learns a line; a small network learns XOR with backpropagation, number by number.',
+    complexity: ops(['Forward pass', 'O(weights)'], ['Backward pass', 'O(weights)']),
+    tags: ['perceptron', 'neural network', 'backpropagation', 'xor', 'sigmoid', 'deep learning'],
+  },
+  {
+    id: 'decision-tree',
+    category: 'ml',
+    title: 'Decision Tree',
+    route: 'ml/decision-tree',
+    summary:
+      'Choose the question that splits the data best (Gini or entropy), then repeat on each side.',
+    complexity: ops(['Build', 'O(f · n log n · depth)'], ['Predict', 'O(depth)']),
+    tags: ['decision tree', 'gini', 'entropy', 'information gain', 'id3', 'classification'],
+  },
+  {
+    id: 'tcp-sliding-window',
+    category: 'networks',
+    title: 'TCP Sliding Window',
+    route: 'networks/tcp-sliding-window',
+    summary:
+      'Several packets in flight at once; lost ones are sent again (go-back-N or selective repeat).',
+    complexity: ops(['Packets in flight', '≤ window'], ['Throughput', '≈ window / round trip']),
+    tags: ['tcp', 'sliding window', 'go back n', 'selective repeat', 'ack', 'retransmission'],
+  },
+  {
+    id: 'tcp-congestion',
+    category: 'networks',
+    title: 'TCP Congestion Control',
+    route: 'networks/tcp-congestion',
+    summary: 'Slow start, additive increase and the saw tooth: how TCP finds a fair speed.',
+    complexity: ops(
+      ['Slow start', 'doubles per round trip'],
+      ['Avoidance', '+1 per round trip'],
+      ['On loss', 'halve'],
+    ),
+    tags: ['congestion control', 'slow start', 'aimd', 'reno', 'tahoe', 'cwnd'],
+  },
+  {
+    id: 'crc-hamming',
+    category: 'networks',
+    title: 'CRC & Hamming Code',
+    route: 'networks/crc-hamming',
+    summary:
+      'Find bit errors with a polynomial remainder, and repair one with Hamming parity bits.',
+    complexity: ops(['CRC', 'O(n · r) bit steps'], ['Hamming (7,4)', 'fixes 1 bit']),
+    tags: ['crc', 'hamming code', 'parity', 'error detection', 'error correction', 'checksum'],
+  },
+  {
+    id: 'diffie-hellman-rsa',
+    category: 'networks',
+    title: 'Diffie-Hellman & RSA',
+    route: 'networks/diffie-hellman-rsa',
+    summary:
+      'Agree on a secret in public and lock messages with a public key – with small numbers.',
+    complexity: ops(
+      ['Key exchange', 'O(log n) multiplications'],
+      ['RSA encrypt / decrypt', 'O(log n) multiplications'],
+    ),
+    tags: [
+      'diffie hellman',
+      'rsa',
+      'public key',
+      'modular exponentiation',
+      'cryptography',
+      'key exchange',
+    ],
+  },
+  {
+    id: 'sha-256',
+    category: 'networks',
+    title: 'SHA-256',
+    route: 'networks/sha-256',
+    summary: 'One block, one round at a time: how a hash scrambles a message into 256 bits.',
+    complexity: ops(['Per 64-byte block', '64 rounds'], ['Output', '256 bits']),
+    tags: [
+      'sha256',
+      'hash function',
+      'compression function',
+      'avalanche',
+      'bitcoin',
+      'cryptography',
+    ],
   },
 ];

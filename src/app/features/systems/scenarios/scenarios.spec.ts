@@ -1,3 +1,4 @@
+import { RESERVOIR_SAMPLING, fairness, reservoir } from './reservoir-sampling';
 import { randomInt, seededRandom } from '../../../shared/random/seeded-random';
 import { RingMachine } from './consistent-hashing';
 import { LsmMachine } from './lsm-tree';
@@ -104,5 +105,30 @@ describe('systems scenarios', () => {
       expect(LZ77.run({ text, window }).at(-1)!.vars!['decoded']).toBe(text);
     }
     expect(LZ77.run({ text: 'aaaaaaaaaa', window: '10' }).at(-1)!.vars!['tokens']).toBe(2);
+  });
+});
+
+describe('reservoir sampling', () => {
+  it('keeps k different items of the stream', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const rand = seededRandom(seed);
+      const n = randomInt(rand, 1, 30);
+      const k = randomInt(rand, 1, n);
+      const s = reservoir(n, k, rand);
+      expect(s.length).toBe(k);
+      expect(new Set(s).size).toBe(k);
+      expect(s.every((i) => i >= 0 && i < n)).toBe(true);
+    }
+  });
+
+  it('gives every item the same chance k / n', () => {
+    const counts = fairness(10, 3, 4000, 5);
+    for (const c of counts) expect(Math.abs(c - 1200)).toBeLessThan(150);
+  });
+
+  it('reports the sample of the run and refuses k larger than the stream', () => {
+    const v = RESERVOIR_SAMPLING.run({ stream: 'a b c d e', k: '2', seed: '3' }).at(-1)!.vars!;
+    expect(String(v['sample']).split(' ')).toHaveLength(2);
+    expect(() => RESERVOIR_SAMPLING.run({ stream: 'a b', k: '3', seed: '1' })).toThrow(/larger/);
   });
 });

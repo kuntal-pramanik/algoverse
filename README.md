@@ -5,40 +5,47 @@ Tailwind CSS v4. Everything runs in the browser; there is no backend.
 
 ## Features
 
-247 topics in 18 categories:
+271 topics in 21 categories:
 
 - **Linear structures** – array, stack, queue / circular queue, deque, linked lists (singly, doubly,
   circular), cycle detection, merging sorted lists, reversing in k-groups
 - **Searching** – linear, binary, lower & upper bound, jump, interpolation, exponential, ternary, Fibonacci,
   quickselect, binary search on the answer; a search race and a sandbox
 - **Sorting** – bubble, selection, insertion, cocktail, shell, merge, quick, heap, counting, radix, comb,
-  gnome, odd-even, cycle, pancake, bucket, 3-way and dual-pivot quick sort, introsort, Timsort; plus a **sorting race** and a **write-your-own-sort** sandbox
+  gnome, odd-even, cycle, pancake, bucket, 3-way and dual-pivot quick sort, introsort, Timsort, external merge sort; plus a **sorting race** and a **write-your-own-sort** sandbox
 - **Algorithm analysis** – complexity lab: measure operation counts and watch Big-O appear on a chart
 - **Array techniques** – two pointers, sliding window, prefix sums, Kadane, Dutch national flag,
   monotonic stack, merge intervals, trapping rain water
 - **Strings** – naive matching, KMP, Rabin-Karp, Boyer-Moore, Z-algorithm, Manacher, Aho-Corasick,
-  suffix array, string hashing
+  suffix array, string hashing, suffix automaton
 - **Trees** – BST (with traversals), AVL, red-black, B-tree, binary heap, trie, segment tree, Fenwick tree,
   union-find, lowest common ancestor, skip list, treap, splay tree, B+ tree, lazy propagation, sparse
-  table, building a tree from traversals, running median, top K; a search tree race and traversal practice
+  table, building a tree from traversals, running median, top K, interval tree & k-d tree, persistent
+  segment tree, Fibonacci & pairing heap, heavy-light decomposition; a search tree race and traversal practice
 - **Hashing** – hash table (chaining, linear / quadratic probing, double hashing), LRU and LFU
-  cache, Bloom filter
+  cache, Bloom filter, cuckoo hashing
 - **Graphs** – BFS, DFS, Dijkstra, Bellman-Ford, Floyd-Warshall, Prim, Kruskal, topological sort, connected
   and strongly connected components, cycle detection, bipartite check, bridges & articulation points,
   maximum flow, Tarjan's SCC, Euler path, 0-1 BFS, bipartite matching, grid pathfinding (A\*,
-  bidirectional, jump point search, …); races, practice and a traversal sandbox
+  bidirectional, jump point search, …), Karger min cut, Hungarian algorithm, minimum-cost flow,
+  Johnson's algorithm; races, practice and a traversal sandbox
 - **Greedy** – activity selection, fractional knapsack, Huffman coding, job sequencing, coin change
 - **Dynamic programming** – Fibonacci and LCS (table or recursion + memo), 0/1 knapsack, edit distance, coin
   change, LIS, matrix chain, rod cutting, subset sum, minimum path sum, palindromic subsequence, word break,
-  travelling salesman (bitmask), tree DP, digit DP, egg drop, burst balloons; practice tables and a sandbox
+  travelling salesman (bitmask), tree DP, digit DP, egg drop, burst balloons, convex hull trick; practice tables and a sandbox
 - **Recursion & backtracking** – N-Queens, Tower of Hanoi, Sudoku, subsets & permutations, rat in a maze,
   graph colouring, knight's tour, combination sum, word search
+- **Games & decisions** – minimax with alpha-beta pruning on tic-tac-toe, Monte Carlo tree search
 - **Math & bits** – sieve, GCD & LCM, fast exponentiation, bit manipulation, base conversion,
   modular inverse, FFT
 - **Computational geometry** – convex hull, closest pair of points, segment intersection, sweep
   line, Voronoi diagram
+- **Machine learning basics** – k-means, gradient descent, perceptron and a small neural network
+  (backpropagation), decision tree
 - **Algorithms in real systems** – consistent hashing, rate limiting, LSM tree, Merkle tree, PageRank,
-  LZ77 compression
+  LZ77 compression, reservoir sampling
+- **Networks & cryptography** – TCP sliding window (go-back-N, selective repeat), TCP congestion
+  control, CRC and Hamming code, Diffie-Hellman and RSA, SHA-256
 - **Operating systems** – CPU scheduling: first come first served, shortest job first / shortest
   remaining time, round robin, priority with ageing, multilevel feedback queue, completely fair
   scheduler, a scheduling race; memory: page replacement, Belady's anomaly, virtual addresses,

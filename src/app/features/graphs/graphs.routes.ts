@@ -44,6 +44,34 @@ export default [
     },
   },
   {
+    path: 'min-cut',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/min-cut').then((m) => m.MIN_CUT),
+    },
+  },
+  {
+    path: 'hungarian',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/hungarian').then((m) => m.HUNGARIAN),
+    },
+  },
+  {
+    path: 'min-cost-flow',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/min-cost-flow').then((m) => m.MIN_COST_FLOW),
+    },
+  },
+  {
+    path: 'johnson',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/johnson').then((m) => m.JOHNSON),
+    },
+  },
+  {
     path: ':algo',
     loadComponent: () =>
       import('./pages/graph-algorithms/graph-algorithms').then((m) => m.GraphAlgorithmsPage),

@@ -1,3 +1,4 @@
+import { CONVEX_HULL_TRICK, frogPlain } from './convex-hull-trick';
 import { BURST_BALLOONS } from './burst-balloons';
 import { DIGIT_DP } from './digit-dp';
 import { EGG_DROP } from './egg-drop';
@@ -68,5 +69,29 @@ describe('dp scenarios', () => {
     expect(burst('3, 1, 5, 8')).toBe(167);
     expect(burst('1, 5')).toBe(10);
     expect(burst('7')).toBe(7);
+  });
+});
+
+describe('convex hull trick', () => {
+  it('matches the plain O(n²) DP', () => {
+    let seed = 7;
+    const next = (k: number) => (seed = (seed * 48271) % 2147483647) % k;
+    for (let rep = 0; rep < 60; rep++) {
+      const n = 2 + next(11);
+      let x = 0;
+      const h = Array.from({ length: n }, () => (x += 1 + next(40)));
+      const c = next(300);
+      const v = CONVEX_HULL_TRICK.run({ h: h.join(' '), c: String(c) }).at(-1)!.vars!;
+      expect(v['answer'], h.join(' ')).toBe(frogPlain(h, c).at(-1));
+      expect(v['same']).toBe(true);
+    }
+  });
+
+  it('solves the known example and needs growing heights', () => {
+    expect(
+      CONVEX_HULL_TRICK.run({ h: '1 3 4 5 10 11 12 13', c: '5' }).at(-1)!.vars!['answer'],
+    ).toBe(62);
+    expect(CONVEX_HULL_TRICK.run({ h: '1 2 3 4 5', c: '6' }).at(-1)!.vars!['answer']).toBe(20);
+    expect(() => CONVEX_HULL_TRICK.run({ h: '3 2', c: '1' })).toThrow(/grow/);
   });
 });

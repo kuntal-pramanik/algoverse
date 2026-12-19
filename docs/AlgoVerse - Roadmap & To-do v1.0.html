@@ -356,7 +356,6 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
       <button class="tab" role="tab" data-pane="overview" aria-selected="true">Overview</button>
       <button class="tab" role="tab" data-pane="built" aria-selected="false" tabindex="-1">Built</button>
-      <button class="tab" role="tab" data-pane="dsa" aria-selected="false" tabindex="-1">More algorithms</button>
       <button class="tab" role="tab" data-pane="features" aria-selected="false" tabindex="-1">App features</button>
     </div></div>
     <button class="iconbtn" id="findBtn" aria-haspopup="dialog" aria-label="Find a section">
@@ -388,16 +387,15 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <section class="pane active" id="pane-overview" role="tabpanel" data-label="Overview">
   <div class="panehead"><p class="pane-k"><span>Part 01</span> Overview</p></div>
   <p class="ov-thesis">What is built, and what <em>comes next</em>.</p>
-  <p class="lede">247 visualizations are done. 41 ideas are waiting, 13 of them marked as next.</p>
+  <p class="lede">271 visualizations are done. 17 ideas are waiting, 7 of them marked as next.</p>
   <div class="stats">
-    <div class="stat"><b>247</b><span>Topics built</span></div>
-    <div class="stat"><b>41</b><span>Ideas to do</span></div>
+    <div class="stat"><b>271</b><span>Topics built</span></div>
+    <div class="stat"><b>17</b><span>Ideas to do</span></div>
     <div class="stat"><b id="ticked">0</b><span>Ticked here</span></div>
-    <div class="stat"><b>13</b><span>Marked next</span></div>
+    <div class="stat"><b>7</b><span>Marked next</span></div>
   </div>
   <h2 id="o-areas">1. Planned areas</h2>
   <div class="cards">
-    <div class="card"><h4><a href="#pane-dsa" data-go="dsa">More algorithms</a> &middot; 24</h4><p>Additions to the existing categories, and three smaller new areas.</p><div class="meter"><span data-meter="dsa"></span></div></div>
     <div class="card"><h4><a href="#pane-features" data-go="features">App features</a> &middot; 17</h4><p>Improvements that help on every topic.</p><div class="meter"><span data-meter="features"></span></div></div>
   </div>
   <h2 id="o-order">2. Suggested order</h2>
@@ -416,23 +414,26 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <section class="pane" id="pane-built" role="tabpanel" data-label="Built" hidden>
   <div class="panehead"><p class="pane-k"><span>Part 02</span> Built</p><p class="pane-blurb">Everything that works today.</p></div>
   <h2 id="b-topics">Topics</h2>
-  <p>All 247 visualizations, in 18 categories</p>
+  <p>All 271 visualizations, in 21 categories</p>
   <ul class="todo">
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Linear structures · 8</b><small>Array, stack, queue, deque, linked lists, cycle detection, merging, reversing in k-groups</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Searching · 12</b><small>10 search algorithms, Search Race, Write Your Own Search</small></span></li>
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Sorting · 22</b><small>20 sorts including Timsort and introsort, Sorting Race, Write Your Own Sort</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Sorting · 23</b><small>21 sorts including Timsort, introsort and external merge sort, Sorting Race, Write Your Own Sort</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Algorithm analysis · 1</b><small>Complexity Lab: counts operations and fits the Big-O class</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Array techniques · 8</b><small>Two pointers, sliding window, prefix sums, Kadane, Dutch flag, monotonic stack, intervals, rain water</small></span></li>
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Strings · 9</b><small>KMP, Rabin-Karp, Boyer-Moore, Z, Manacher, Aho-Corasick, suffix array, string hashing</small></span></li>
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Trees · 21</b><small>BST, AVL, red-black, B and B+ trees, heap, trie, segment trees, Fenwick, treap, splay, skip list, race and practice</small></span></li>
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Hashing · 4</b><small>Hash table, LRU and LFU cache, Bloom filter</small></span></li>
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Graphs · 23</b><small>Traversals, shortest paths, spanning trees, flow, matching, components, grid pathfinding, races, practice, sandbox</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Strings · 10</b><small>KMP, Rabin-Karp, Boyer-Moore, Z, Manacher, Aho-Corasick, suffix array, string hashing, suffix automaton</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Trees · 25</b><small>BST, AVL, red-black, B and B+ trees, heap, trie, segment trees (also persistent), Fenwick, treap, splay, skip list, interval and k-d tree, Fibonacci and pairing heap, heavy-light decomposition, race and practice</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Hashing · 5</b><small>Hash table, LRU and LFU cache, Bloom filter, cuckoo hashing</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Graphs · 27</b><small>Traversals, shortest paths (also Johnson's), spanning trees, flow and minimum-cost flow, matching, Hungarian assignment, Karger min cut, components, grid pathfinding, races, practice, sandbox</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Greedy · 5</b><small>Activity selection, fractional knapsack, Huffman, job sequencing, coin change</small></span></li>
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Dynamic programming · 19</b><small>From Fibonacci to the travelling salesman, practice tables, Write Your Own DP</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Dynamic programming · 20</b><small>From Fibonacci to the travelling salesman, convex hull trick, practice tables, Write Your Own DP</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Recursion and backtracking · 9</b><small>N-Queens, Hanoi, Sudoku, subsets, maze, colouring, knight's tour, combination sum, word search</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Games and decisions · 2</b><small>Minimax and alpha-beta on tic-tac-toe, Monte Carlo tree search</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Math and bits · 7</b><small>Sieve, GCD, fast power, bits, base conversion, modular inverse, FFT</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Computational geometry · 5</b><small>Convex hull, closest pair, segment intersection, sweep line, Voronoi</small></span></li>
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Algorithms in real systems · 6</b><small>Consistent hashing, rate limiter, LSM tree, Merkle tree, PageRank, LZ77</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Machine learning basics · 4</b><small>k-means, gradient descent, perceptron and a small neural network, decision tree</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Algorithms in real systems · 7</b><small>Consistent hashing, rate limiter, LSM tree, Merkle tree, PageRank, LZ77, reservoir sampling</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Networks and cryptography · 5</b><small>TCP sliding window, TCP congestion control, CRC and Hamming code, Diffie-Hellman and RSA, SHA-256</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Operating systems · 26</b><small>Seven CPU scheduling topics, page replacement, Belady's anomaly, virtual addresses, page tables, memory fit, buddy allocator, thrashing, race condition, Peterson, semaphores, producer and consumer, readers and writers, dining philosophers, banker's algorithm, deadlock detection, disk scheduling, file allocation, RAID, journaling</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Compiler design · 30</b><small>Tokenizer, regex to NFA, NFA to DFA, DFA minimisation, regex playground, shunting yard, recursive descent, FIRST/FOLLOW, LL(1), Pratt, LR(0)/SLR/LALR, CYK, ambiguous grammars, syntax tree, symbol table, type checking, type inference, three-address code, control-flow graph, constant folding, common subexpressions, liveness, SSA, loop optimisations, register allocation, instruction selection, stack machine, garbage collection, reference counting and a tiny compiler</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>System design · 32</b><small>Load balancer, caching strategies, CDN, message queue, partitioned log, circuit breaker, back pressure, queues and utilisation, sharding, replication, quorums, CAP, transaction isolation, write-ahead log, index or full scan, unique ids, Raft, two-phase commit, saga, gossip, vector clocks, CRDTs, HyperLogLog, count-min sketch, geohash and quadtree, inverted index, and six case studies from a URL shortener to a design board</small></span></li>
@@ -475,49 +476,8 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   </ul>
 </section>
 
-<section class="pane" id="pane-dsa" role="tabpanel" data-label="More algorithms" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 03</span> More algorithms</p><p class="pane-blurb">Additions to the existing categories, and three smaller new areas.</p></div>
-  <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 24</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
-  <h2 id="dsa-existing-categories">Existing categories</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="dsa/external-merge-sort"><span><b>External merge sort</b><small>Sorting more than fits into memory</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="dsa/interval-tree-and-k-d-tree"><span><b>Interval tree and k-d tree</b><small>Overlaps and nearest neighbours</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="dsa/persistent-segment-tree"><span><b>Persistent segment tree</b><small>Every old version stays available</small></span><em class="p3">Later</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="dsa/fibonacci-and-pairing-heap"><span><b>Fibonacci and pairing heap</b><small>Faster decrease-key</small></span><em class="p3">Later</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="dsa/cuckoo-hashing"><span><b>Cuckoo hashing</b><small>Two homes for every key</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="dsa/minimum-cut"><span><b>Minimum cut</b><small>Karger's random contractions</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="dsa/hungarian-algorithm"><span><b>Hungarian algorithm</b><small>Cheapest assignment</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="dsa/minimum-cost-flow"><span><b>Minimum-cost flow</b><small>Flow with prices</small></span><em class="p3">Later</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="dsa/johnson-s-algorithm"><span><b>Johnson's algorithm</b><small>All pairs with negative edges</small></span><em class="p3">Later</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="dsa/heavy-light-decomposition"><span><b>Heavy-light decomposition</b><small>Path questions in trees</small></span><em class="p3">Later</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="dsa/suffix-automaton"><span><b>Suffix automaton</b><small>All substrings in one small graph</small></span><em class="p3">Later</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="dsa/convex-hull-trick"><span><b>Convex hull trick</b><small>Speeding up a DP</small></span><em class="p3">Later</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="dsa/reservoir-sampling"><span><b>Reservoir sampling</b><small>A fair sample from an endless stream</small></span><em class="p2">Soon</em></label></li>
-  </ul>
-  <h2 id="dsa-games-and-decisions">Games and decisions</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="dsa/minimax-and-alpha-beta"><span><b>Minimax and alpha-beta</b><small>Tic-tac-toe with the search tree</small></span><em class="p1">Next</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="dsa/monte-carlo-tree-search"><span><b>Monte Carlo tree search</b><small>Playing by random trials</small></span><em class="p3">Later</em></label></li>
-  </ul>
-  <h2 id="dsa-machine-learning-basics">Machine learning basics</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="dsa/k-means"><span><b>k-means</b><small>Clusters moving into place</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="dsa/gradient-descent"><span><b>Gradient descent</b><small>A ball rolling downhill</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="dsa/perceptron-and-a-small-neural-network"><span><b>Perceptron and a small neural network</b><small>Backpropagation number by number</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="dsa/decision-tree"><span><b>Decision tree</b><small>Choosing the best question</small></span><em class="p2">Soon</em></label></li>
-  </ul>
-  <h2 id="dsa-networks-and-cryptography">Networks and cryptography</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="dsa/tcp-sliding-window"><span><b>TCP sliding window</b><small>Lost packets and repeats</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="dsa/tcp-congestion-control"><span><b>TCP congestion control</b><small>Slow start and the saw tooth</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="dsa/crc-and-hamming-code"><span><b>CRC and Hamming code</b><small>Finding and repairing bit errors</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="dsa/diffie-hellman-and-rsa"><span><b>Diffie-Hellman and RSA</b><small>With small numbers</small></span><em class="p1">Next</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="dsa/sha-256"><span><b>SHA-256</b><small>One round at a time</small></span><em class="p3">Later</em></label></li>
-  </ul>
-</section>
-
 <section class="pane" id="pane-features" role="tabpanel" data-label="App features" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 04</span> App features</p><p class="pane-blurb">Improvements that help on every topic.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 03</span> App features</p><p class="pane-blurb">Improvements that help on every topic.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 17</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="features-learning">Learning</h2>
   <ul class="todo">

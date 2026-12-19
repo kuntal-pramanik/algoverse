@@ -36,4 +36,11 @@ export default [
     loadComponent: page,
     resolve: { scenario: () => import('./scenarios/lz77').then((m) => m.LZ77) },
   },
+  {
+    path: 'reservoir-sampling',
+    loadComponent: page,
+    resolve: {
+      scenario: () => import('./scenarios/reservoir-sampling').then((m) => m.RESERVOIR_SAMPLING),
+    },
+  },
 ] satisfies Routes;

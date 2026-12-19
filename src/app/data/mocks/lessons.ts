@@ -15,6 +15,11 @@ import { LESSONS_M } from './lessons/lessons-m';
 import { LESSONS_N } from './lessons/lessons-n';
 import { LESSONS_O } from './lessons/lessons-o';
 import { LESSONS_P } from './lessons/lessons-p';
+import { LESSONS_Q } from './lessons/lessons-q';
+import { LESSONS_R } from './lessons/lessons-r';
+import { LESSONS_S } from './lessons/lessons-s';
+import { LESSONS_T } from './lessons/lessons-t';
+import { LESSONS_U } from './lessons/lessons-u';
 
 /** Lessons keyed by topic id (see catalog.ts). */
 const CORE_LESSONS: Readonly<Record<string, LessonDto>> = {
@@ -1252,4 +1257,9 @@ export const LESSONS: Readonly<Record<string, LessonDto>> = {
   ...LESSONS_N,
   ...LESSONS_O,
   ...LESSONS_P,
+  ...LESSONS_Q,
+  ...LESSONS_R,
+  ...LESSONS_S,
+  ...LESSONS_T,
+  ...LESSONS_U,
 };

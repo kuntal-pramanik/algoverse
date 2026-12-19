@@ -20,6 +20,9 @@ const BY_CATEGORY: Readonly<Record<CategoryId, ThumbKind>> = {
   design: 'graph',
   os: 'spans',
   compiler: 'text',
+  games: 'wide-tree',
+  ml: 'plane',
+  networks: 'cells',
 };
 
 /** Topics whose picture differs from the rest of their category. */
@@ -172,6 +175,31 @@ const BY_TOPIC: Readonly<Record<string, ThumbKind>> = {
   'garbage-collection': 'graph',
   'reference-counting': 'list',
   'tiny-compiler': 'layers',
+  // more algorithms
+  'external-merge-sort': 'layers',
+  'interval-kd-tree': 'spans',
+  'persistent-segment-tree': 'tree',
+  'fib-pairing-heap': 'wide-tree',
+  'heavy-light': 'tree',
+  'cuckoo-hashing': 'buckets',
+  'min-cut': 'graph',
+  hungarian: 'matrix',
+  'min-cost-flow': 'arrows',
+  johnson: 'arrows',
+  'suffix-automaton': 'graph',
+  'convex-hull-trick': 'lines',
+  'reservoir-sampling': 'cells',
+  minimax: 'board',
+  mcts: 'tree',
+  'k-means': 'plane',
+  'gradient-descent': 'curves',
+  'neural-network': 'graph',
+  'decision-tree': 'tree',
+  'tcp-sliding-window': 'cells',
+  'tcp-congestion': 'bars',
+  'crc-hamming': 'bits',
+  'diffie-hellman-rsa': 'arrows',
+  'sha-256': 'bits',
 };
 
 export const thumbKind = (t: TopicDto): ThumbKind => BY_TOPIC[t.id] ?? BY_CATEGORY[t.category];

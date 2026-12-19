@@ -1,3 +1,4 @@
+import { CUCKOO_HASHING, CuckooMachine, cuckooHome, placeAll } from './cuckoo-hashing';
 import { randomInt, seededRandom } from '../../../shared/random/seeded-random';
 import { LFU_CACHE, LfuMachine } from './lfu-cache';
 
@@ -42,5 +43,54 @@ describe('LFU cache', () => {
     expect(() => m.op('put', 'A')).toThrow(/key=value/);
     expect(() => m.op('get', 'A=1')).toThrow(/just a key/);
     expect(() => LFU_CACHE.create({ capacity: '0' })).toThrow();
+  });
+});
+
+describe('cuckoo hashing', () => {
+  it('keeps every key in one of its two homes and agrees with a set', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const rand = seededRandom(seed);
+      const m = new CuckooMachine(randomInt(rand, 3, 7));
+      const model = new Set<number>();
+      for (let step = 0; step < 60; step++) {
+        const x = randomInt(rand, 0, 120);
+        const op = model.has(x) ? (rand() < 0.5 ? 'delete' : 'lookup') : 'insert';
+        if (op === 'insert' && model.size >= 20) continue;
+        const frames = m.op(op, String(x));
+        if (op === 'insert') model.add(x);
+        if (op === 'delete') model.delete(x);
+        if (op === 'lookup') expect(frames.at(-1)!.vars!['found']).toBe(true);
+        expect(m.valid()).toBe(true);
+        expect(m.keys()).toEqual([...model].sort((a, b) => a - b));
+      }
+      for (let x = 0; x <= 120; x++) {
+        const v = m.op('lookup', String(x)).at(-1)!.vars!;
+        expect(v['found'], `seed ${seed} key ${x}`).toBe(model.has(x));
+        expect(Number(v['probes'])).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
+  it('rehashes into bigger tables when the kicks go round in a circle', () => {
+    // 0, 9 and 18 share both homes when m = 3: h1 = 0, h2 = 0
+    const m = new CuckooMachine(3);
+    m.op('insert', '0');
+    m.op('insert', '9');
+    expect(cuckooHome(18, 1, 3)).toBe(0);
+    expect(cuckooHome(18, 2, 3)).toBe(0);
+    const last = m.op('insert', '18').at(-1)!;
+    expect(last.vars!['rehashes']).toBe(1);
+    expect(m.size).toBeGreaterThan(3);
+    expect(m.keys()).toEqual([0, 9, 18]);
+    expect(m.valid()).toBe(true);
+    expect(placeAll([0, 9, 18], 3)).toBeNull();
+  });
+
+  it('rejects duplicates and bad keys', () => {
+    const m = CUCKOO_HASHING.create({ size: '5' });
+    m.op('insert', '7');
+    expect(() => m.op('insert', '7')).toThrow(/already stored/);
+    expect(() => m.op('insert', 'x')).toThrow(/whole number/);
+    expect(m.op('delete', '8').at(-1)!.vars!['deleted']).toBe(false);
   });
 });
