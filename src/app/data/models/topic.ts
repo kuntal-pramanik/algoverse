@@ -14,6 +14,7 @@ export type CategoryId =
   | 'geometry'
   | 'analysis'
   | 'systems'
+  | 'design'
   | 'os'
   | 'compiler';
 

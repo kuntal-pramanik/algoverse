@@ -91,25 +91,25 @@
             @if (pn.node.shape === 'rect') {
               <rect
                 class="shape"
-                [attr.x]="-(pn.node.width ?? radius() * 2.5) / 2"
-                [attr.y]="-radius() * 0.85"
-                [attr.width]="pn.node.width ?? radius() * 2.5"
-                [attr.height]="radius() * 1.7"
+                [attr.x]="-(pn.node.width ?? pn.r * 2.5) / 2"
+                [attr.y]="-pn.r * 0.85"
+                [attr.width]="pn.node.width ?? pn.r * 2.5"
+                [attr.height]="pn.r * 1.7"
                 rx="9"
               />
             } @else {
-              <circle class="halo" [attr.r]="radius() + 6" />
-              <circle class="shape" [attr.r]="radius()" />
+              <circle class="halo" [attr.r]="pn.r + 6" />
+              <circle class="shape" [attr.r]="pn.r" />
             }
             <text class="label" text-anchor="middle" dominant-baseline="central">
               {{ pn.node.label }}
             </text>
           </g>
           @if (pn.node.sub) {
-            <text class="sub" text-anchor="middle" [attr.y]="radius() + 15">{{ pn.node.sub }}</text>
+            <text class="sub" text-anchor="middle" [attr.y]="pn.r + 15">{{ pn.node.sub }}</text>
           }
           @if (pn.node.badge) {
-            <g class="badge" [attr.transform]="'translate(0,' + -(radius() + 12) + ')'">
+            <g class="badge" [attr.transform]="'translate(0,' + -(pn.r + 12) + ')'">
               <rect
                 [attr.x]="-(pn.node.badge.length * 3.6 + 7)"
                 y="-8"

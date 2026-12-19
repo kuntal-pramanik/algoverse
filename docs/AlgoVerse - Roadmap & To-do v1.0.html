@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AlgoVerse — Roadmap &amp; To-do v1.0</title>
-<meta name="description" content="AlgoVerse DSA Visualizer: what has been built and what is planned – system design and more">
+<meta name="description" content="AlgoVerse DSA Visualizer: what has been built and what is planned – more algorithms and app features">
 <meta name="color-scheme" content="light dark">
 <script>
   /* apply the saved / system theme before first paint (no flash) */
@@ -356,7 +356,6 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
       <button class="tab" role="tab" data-pane="overview" aria-selected="true">Overview</button>
       <button class="tab" role="tab" data-pane="built" aria-selected="false" tabindex="-1">Built</button>
-      <button class="tab" role="tab" data-pane="system" aria-selected="false" tabindex="-1">System design</button>
       <button class="tab" role="tab" data-pane="dsa" aria-selected="false" tabindex="-1">More algorithms</button>
       <button class="tab" role="tab" data-pane="features" aria-selected="false" tabindex="-1">App features</button>
     </div></div>
@@ -389,23 +388,21 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <section class="pane active" id="pane-overview" role="tabpanel" data-label="Overview">
   <div class="panehead"><p class="pane-k"><span>Part 01</span> Overview</p></div>
   <p class="ov-thesis">What is built, and what <em>comes next</em>.</p>
-  <p class="lede">215 visualizations are done. 73 ideas are waiting, 26 of them marked as next.</p>
+  <p class="lede">247 visualizations are done. 41 ideas are waiting, 13 of them marked as next.</p>
   <div class="stats">
-    <div class="stat"><b>215</b><span>Topics built</span></div>
-    <div class="stat"><b>73</b><span>Ideas to do</span></div>
+    <div class="stat"><b>247</b><span>Topics built</span></div>
+    <div class="stat"><b>41</b><span>Ideas to do</span></div>
     <div class="stat"><b id="ticked">0</b><span>Ticked here</span></div>
-    <div class="stat"><b>26</b><span>Marked next</span></div>
+    <div class="stat"><b>13</b><span>Marked next</span></div>
   </div>
   <h2 id="o-areas">1. Planned areas</h2>
   <div class="cards">
-    <div class="card"><h4><a href="#pane-system" data-go="system">System design</a> &middot; 32</h4><p>Extends "Algorithms in real systems". Interactive models with sliders and switches: add load, turn a server off, see what happens.</p><div class="meter"><span data-meter="system"></span></div></div>
     <div class="card"><h4><a href="#pane-dsa" data-go="dsa">More algorithms</a> &middot; 24</h4><p>Additions to the existing categories, and three smaller new areas.</p><div class="meter"><span data-meter="dsa"></span></div></div>
     <div class="card"><h4><a href="#pane-features" data-go="features">App features</a> &middot; 17</h4><p>Improvements that help on every topic.</p><div class="meter"><span data-meter="features"></span></div></div>
   </div>
   <h2 id="o-order">2. Suggested order</h2>
   <ol class="walk">
     <li><strong>Screenshot tests at phone width.</strong> With this many pages, only a machine can check every layout after each change.</li>
-    <li><strong>System design.</strong> Start with load balancing, sharding, replication and Raft. These need a new kind of drawing: servers with messages between them.</li>
     <li><strong>The rest</strong>, chosen by interest.</li>
   </ol>
   <h2 id="o-use">3. How to use this list</h2>
@@ -419,7 +416,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <section class="pane" id="pane-built" role="tabpanel" data-label="Built" hidden>
   <div class="panehead"><p class="pane-k"><span>Part 02</span> Built</p><p class="pane-blurb">Everything that works today.</p></div>
   <h2 id="b-topics">Topics</h2>
-  <p>All 215 visualizations, in 17 categories</p>
+  <p>All 247 visualizations, in 18 categories</p>
   <ul class="todo">
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Linear structures · 8</b><small>Array, stack, queue, deque, linked lists, cycle detection, merging, reversing in k-groups</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Searching · 12</b><small>10 search algorithms, Search Race, Write Your Own Search</small></span></li>
@@ -438,6 +435,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Algorithms in real systems · 6</b><small>Consistent hashing, rate limiter, LSM tree, Merkle tree, PageRank, LZ77</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Operating systems · 26</b><small>Seven CPU scheduling topics, page replacement, Belady's anomaly, virtual addresses, page tables, memory fit, buddy allocator, thrashing, race condition, Peterson, semaphores, producer and consumer, readers and writers, dining philosophers, banker's algorithm, deadlock detection, disk scheduling, file allocation, RAID, journaling</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Compiler design · 30</b><small>Tokenizer, regex to NFA, NFA to DFA, DFA minimisation, regex playground, shunting yard, recursive descent, FIRST/FOLLOW, LL(1), Pratt, LR(0)/SLR/LALR, CYK, ambiguous grammars, syntax tree, symbol table, type checking, type inference, three-address code, control-flow graph, constant folding, common subexpressions, liveness, SSA, loop optimisations, register allocation, instruction selection, stack machine, garbage collection, reference counting and a tiny compiler</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>System design · 32</b><small>Load balancer, caching strategies, CDN, message queue, partitioned log, circuit breaker, back pressure, queues and utilisation, sharding, replication, quorums, CAP, transaction isolation, write-ahead log, index or full scan, unique ids, Raft, two-phase commit, saga, gossip, vector clocks, CRDTs, HyperLogLog, count-min sketch, geohash and quadtree, inverted index, and six case studies from a URL shortener to a design board</small></span></li>
   </ul>
   <h2 id="b-learning-tools">Learning tools</h2>
   <p>Available on the topic pages</p>
@@ -470,67 +468,15 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <h2 id="b-quality">Quality</h2>
   <p>Behind the scenes</p>
   <ul class="todo">
-    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Automated tests</b><small>1001 tests, run by two test runners</small></span></li>
+    <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Automated tests</b><small>1128 tests, run by two test runners</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Checks on every commit</b><small>Lint, style lint, formatting, types, commit messages</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Continuous integration</b><small>Build, tests, dependency audit, code scanning</small></span></li>
     <li class="done"><span class="tick" aria-hidden="true">&#10003;</span><span><b>Guides</b><small>User guide, developer guide, this list</small></span></li>
   </ul>
 </section>
 
-<section class="pane" id="pane-system" role="tabpanel" data-label="System design" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 03</span> System design</p><p class="pane-blurb">Extends "Algorithms in real systems". Interactive models with sliders and switches: add load, turn a server off, see what happens.</p></div>
-  <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 32</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
-  <h2 id="system-building-blocks">Building blocks</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="system/load-balancer"><span><b>Load balancer</b><small>Round robin, least connections, weighted; a server fails</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="system/caching-strategies"><span><b>Caching strategies</b><small>Cache-aside, write-through, write-back; stale data</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/content-delivery-network"><span><b>Content delivery network</b><small>Near and far users</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="system/message-queue"><span><b>Message queue</b><small>Producers, consumers, acknowledgements, retries</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="system/log-with-consumer-groups"><span><b>Log with consumer groups</b><small>Partitions and offsets, as in Kafka</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="system/circuit-breaker"><span><b>Circuit breaker</b><small>Closed, open, half open; retry with backoff</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/back-pressure"><span><b>Back pressure</b><small>What to do when requests come too fast</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/queues-and-utilisation"><span><b>Queues and utilisation</b><small>Why waiting time explodes near 100 %</small></span><em class="p2">Soon</em></label></li>
-  </ul>
-  <h2 id="system-data-at-scale">Data at scale</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="system/sharding"><span><b>Sharding</b><small>By range, by hash; hot shards</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="system/replication"><span><b>Replication</b><small>Leader and followers, lag, failover</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="system/quorums"><span><b>Quorums</b><small>R + W > N, with nodes failing</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="system/cap-theorem"><span><b>CAP theorem</b><small>Cut the network and choose</small></span><em class="p1">Next</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="system/transaction-isolation"><span><b>Transaction isolation</b><small>Dirty read, lost update, phantom; versions (MVCC)</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/write-ahead-log"><span><b>Write-ahead log</b><small>Crash and recovery of a database</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/index-or-full-scan"><span><b>Index or full scan</b><small>How a query planner decides</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/unique-ids"><span><b>Unique ids</b><small>Snowflake, UUID and auto-increment</small></span><em class="p2">Soon</em></label></li>
-  </ul>
-  <h2 id="system-agreement">Agreement</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="system/raft"><span><b>Raft</b><small>Leader election and log replication, with failures</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/two-phase-commit"><span><b>Two-phase commit</b><small>And where it blocks</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/saga"><span><b>Saga</b><small>Undoing finished steps</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/gossip"><span><b>Gossip</b><small>A rumour spreads through the cluster</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/vector-clocks"><span><b>Vector clocks</b><small>What happened before what?</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="system/crdt-counters-and-sets"><span><b>CRDT counters and sets</b><small>Merging without conflicts</small></span><em class="p3">Later</em></label></li>
-  </ul>
-  <h2 id="system-counting-and-finding">Counting and finding</h2>
-  <ul class="todo">
-    <li data-p="2"><label><input type="checkbox" data-id="system/hyperloglog"><span><b>HyperLogLog</b><small>Counting millions of visitors in a few kilobytes</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/count-min-sketch"><span><b>Count-min sketch</b><small>Frequent items with little memory</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="1"><label><input type="checkbox" data-id="system/geohash-and-quadtree"><span><b>Geohash and quadtree</b><small>Find the nearest driver</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/inverted-index"><span><b>Inverted index</b><small>How full-text search works</small></span><em class="p2">Soon</em></label></li>
-  </ul>
-  <h2 id="system-case-studies">Case studies</h2>
-  <ul class="todo">
-    <li data-p="1"><label><input type="checkbox" data-id="system/url-shortener"><span><b>URL shortener</b><small>From one server to many, step by step</small></span><em class="p1">Next</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/news-feed"><span><b>News feed</b><small>Fan-out on write or on read</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="2"><label><input type="checkbox" data-id="system/chat"><span><b>Chat</b><small>Connections, delivery, presence</small></span><em class="p2">Soon</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="system/ride-hailing"><span><b>Ride hailing</b><small>Location updates and matching</small></span><em class="p3">Later</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="system/video-streaming"><span><b>Video streaming</b><small>Chunks, quality levels, CDN</small></span><em class="p3">Later</em></label></li>
-    <li data-p="3"><label><input type="checkbox" data-id="system/design-board"><span><b>Design board</b><small>Drag blocks together, set the load, find the bottleneck</small></span><em class="p3">Later</em></label></li>
-  </ul>
-</section>
-
 <section class="pane" id="pane-dsa" role="tabpanel" data-label="More algorithms" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 04</span> More algorithms</p><p class="pane-blurb">Additions to the existing categories, and three smaller new areas.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 03</span> More algorithms</p><p class="pane-blurb">Additions to the existing categories, and three smaller new areas.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 24</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="dsa-existing-categories">Existing categories</h2>
   <ul class="todo">
@@ -571,7 +517,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 </section>
 
 <section class="pane" id="pane-features" role="tabpanel" data-label="App features" hidden>
-  <div class="panehead"><p class="pane-k"><span>Part 05</span> App features</p><p class="pane-blurb">Improvements that help on every topic.</p></div>
+  <div class="panehead"><p class="pane-k"><span>Part 04</span> App features</p><p class="pane-blurb">Improvements that help on every topic.</p></div>
   <div class="filter" role="group" aria-label="Show"><button type="button" class="on" data-f="all">All 17</button><button type="button" data-f="1">Next</button><button type="button" data-f="2">Soon</button><button type="button" data-f="3">Later</button><button type="button" data-f="open">Not ticked</button></div>
   <h2 id="features-learning">Learning</h2>
   <ul class="todo">

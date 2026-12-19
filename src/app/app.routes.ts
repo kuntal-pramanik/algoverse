@@ -24,6 +24,7 @@ export const routes: Routes = [
   { path: 'analysis', loadChildren: () => import('./features/analysis/analysis.routes') },
   { path: 'geometry', loadChildren: () => import('./features/geometry/geometry.routes') },
   { path: 'systems', loadChildren: () => import('./features/systems/systems.routes') },
+  { path: 'design', loadChildren: () => import('./features/design/design.routes') },
   { path: 'os', loadChildren: () => import('./features/os/os.routes') },
   { path: 'compiler', loadChildren: () => import('./features/compiler/compiler.routes') },
   { path: 'patterns', loadChildren: () => import('./features/guide/guide.routes') },

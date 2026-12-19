@@ -23,6 +23,19 @@ describe('GraphCanvas', () => {
     expect(clicks).toEqual(['B']);
   });
 
+  it('draws a node with its own size smaller than the others', async () => {
+    const fixture = TestBed.createComponent(GraphCanvas);
+    fixture.componentRef.setInput('nodes', [
+      { id: 'S', x: 0, y: 0, label: 'S1' },
+      { id: 'm', x: 60, y: 0, label: 'v', size: 9 },
+    ]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const radii = [...el.querySelectorAll('circle.shape')].map((c) => c.getAttribute('r'));
+    expect(radii).toEqual(['22', '9']);
+    expect(el.querySelectorAll('g.node.small').length).toBe(1);
+  });
+
   it('draws an arrow from a node to itself as a loop and makes room for it', async () => {
     const fixture = TestBed.createComponent(GraphCanvas);
     fixture.componentRef.setInput('nodes', [{ id: 'A', x: 0, y: 0, label: 'A' }]);

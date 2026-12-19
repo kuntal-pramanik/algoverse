@@ -30,6 +30,8 @@ export interface GraphNodeDatum {
   readonly width?: number;
   /** Fill override for structures with intrinsic colour (red-black trees). */
   readonly tint?: 'red' | 'black';
+  /** Radius of this node in px, when it differs from the canvas radius (e.g. a message in flight). */
+  readonly size?: number;
 }
 
 export interface GraphEdgeDatum {
@@ -156,8 +158,9 @@ export class GraphCanvas {
   protected readonly placedNodes = computed(() =>
     this.nodes().map((n) => ({
       node: n,
-      cls: `vs-${n.state ?? 'default'}${n.tint ? ' tint-' + n.tint : ''}`,
+      cls: `vs-${n.state ?? 'default'}${n.tint ? ' tint-' + n.tint : ''}${n.size ? ' small' : ''}`,
       t: `translate(${n.x}px, ${n.y}px)`,
+      r: n.size ?? this.radius(),
     })),
   );
 

@@ -343,7 +343,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <p class="lede">AlgoVerse is a browser-only, interactive visualizer for data structures and algorithms. Every topic animates step by step, explains each move in plain language, highlights the matching pseudocode line and shows the live calculations behind it.</p>
   <p>It is built as a learning tool for beginners and a quick reference for experienced developers: open any topic, read a short lesson, press play (or step manually), feed in your own input and watch the algorithm react. There is no backend &mdash; all data is generated or mocked in the browser.</p>
   <div class="stats">
-    <div class="stat"><b>215</b><span>Visualizations</span></div>
+    <div class="stat"><b>247</b><span>Visualizations</span></div>
     <div class="stat"><b>15</b><span>Categories</span></div>
     <div class="stat"><b>1001</b><span>Unit tests &times; 2 runners</span></div>
     <div class="stat"><b>0</b><span>Backend calls</span></div>
@@ -356,7 +356,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   </div>
   <h2 id="ov-read">How to read this guide</h2>
   <div class="cards">
-    <div class="card"><h4>What it does?</h4><p>Catalogue of the 17 categories, the features every visualizer shares and the learning tools.</p></div>
+    <div class="card"><h4>What it does?</h4><p>Catalogue of the 18 categories, the features every visualizer shares and the learning tools.</p></div>
     <div class="card"><h4>Why &amp; How</h4><p>The runtime model (engine → frames → player → renderer) and the reasoning behind each design decision.</p></div>
     <div class="card"><h4>UI Behavior</h4><p>Navigation, theming and viewing aids, sidebar, palette, panels, zoom, tooltips, toasts and keyboard shortcuts.</p></div>
     <div class="card"><h4>Architecture</h4><p>Folder layout, dependency rules, routing and the catalogue as single source of truth.</p></div>
@@ -371,7 +371,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <nav class="subnav"><a href="#f-catalog">1. Topic catalogue</a><a href="#f-page">2. Anatomy of a visualizer page</a><a href="#f-input">3. Your own input</a><a href="#f-tools">4. Learning tools</a></nav>
 
   <h2 id="f-catalog">1. Topic catalogue</h2>
-  <p>215 topics grouped into 17 categories. Categories only group topics &mdash; any topic can be opened at any time; there is no prescribed order or progress tracking.</p>
+  <p>247 topics grouped into 18 categories. Categories only group topics &mdash; any topic can be opened at any time; there is no prescribed order or progress tracking.</p>
   <div class="tscroll"><table>
     <thead><tr><th>Category</th><th>#</th><th>Topics</th></tr></thead>
     <tbody>
@@ -390,6 +390,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <tr><td><strong>Math &amp; bits</strong></td><td>7</td><td>Sieve of Eratosthenes, GCD/LCM (extended Euclid), fast power, bit manipulation, base conversion, modular inverse, FFT</td></tr>
       <tr><td><strong>Geometry</strong></td><td>5</td><td>Convex hull (Graham scan, Jarvis march), closest pair of points, segment intersection, sweep line, Voronoi diagram</td></tr>
       <tr><td><strong>Algorithms in real systems</strong></td><td>6</td><td>Consistent hashing, rate limiter (token bucket / fixed / sliding window), LSM tree, Merkle tree, PageRank, LZ77</td></tr>
+      <tr><td><strong>System design</strong></td><td>32</td><td>Building blocks: load balancer, caching strategies, CDN, message queue, partitioned log, circuit breaker, back pressure, queues and utilisation. Data at scale: sharding, replication, quorums, CAP theorem, transaction isolation, write-ahead log, index or full scan, unique ids. Agreement: Raft, two-phase commit, saga, gossip, vector clocks, CRDTs. Counting and finding: HyperLogLog, count-min sketch, geohash and quadtree, inverted index. Case studies: URL shortener, news feed, chat, ride hailing, video streaming, design board. Machines and messages are drawn with <code>features/design/scenarios/cluster.ts</code>.</td></tr>
       <tr><td><strong>Operating systems</strong></td><td>26</td><td>CPU scheduling: first come first served, shortest job first / shortest remaining time, round robin, priority with ageing, multilevel feedback queue, completely fair scheduler + <strong>Scheduling Race</strong>. Memory: page replacement, Belady's anomaly, virtual addresses, multi-level page tables, first / best / worst fit, buddy allocator, thrashing. Threads: race condition, Peterson, mutex and semaphore, producer and consumer, readers and writers, dining philosophers, banker's algorithm, deadlock detection. Storage: disk scheduling, file allocation, RAID, journaling</td></tr>
       <tr><td><strong>Compiler design</strong></td><td>30</td><td>Reading the text: tokenizer, regex to NFA, NFA to DFA, DFA minimisation, regex playground. Structure: shunting yard, recursive descent, FIRST / FOLLOW, LL(1), Pratt, LR(0) / SLR / LALR, CYK, ambiguous grammars, syntax tree. Meaning: symbol table, type checking, type inference. Better code: three-address code, control-flow graph, constant folding, common subexpressions, liveness, SSA form, loop optimisations. Running it: register allocation, instruction selection, stack machine, garbage collection, reference counting + <strong>Tiny Compiler</strong> (every stage on one page)</td></tr>
     </tbody>

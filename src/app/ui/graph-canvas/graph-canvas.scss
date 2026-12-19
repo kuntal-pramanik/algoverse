@@ -227,6 +227,21 @@ $ease: cubic-bezier(0.65, 0, 0.35, 1);
   &.tint-black .label {
     fill: #fff;
   }
+
+  /* small nodes (messages in flight) carry a short label */
+  &.small {
+    .halo {
+      stroke-width: 3;
+    }
+
+    .label {
+      font-size: 10px;
+    }
+
+    .sub {
+      font-size: 10px;
+    }
+  }
 }
 
 @keyframes node-in {

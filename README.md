@@ -5,7 +5,7 @@ Tailwind CSS v4. Everything runs in the browser; there is no backend.
 
 ## Features
 
-215 topics in 17 categories:
+247 topics in 18 categories:
 
 - **Linear structures** – array, stack, queue / circular queue, deque, linked lists (singly, doubly,
   circular), cycle detection, merging sorted lists, reversing in k-groups
@@ -45,6 +45,13 @@ Tailwind CSS v4. Everything runs in the browser; there is no backend.
   multi-level page tables, first/best/worst fit, buddy allocator, thrashing; threads: race condition,
   Peterson, semaphores, producer/consumer, readers/writers, dining philosophers, banker's algorithm,
   deadlock detection; storage: disk scheduling, file allocation, RAID, journaling
+- **System design** – building blocks: load balancer, caching strategies, CDN, message queue,
+  partitioned log with consumer groups, circuit breaker, back pressure, queues and utilisation; data
+  at scale: sharding, replication, quorums, CAP theorem, transaction isolation (MVCC), write-ahead
+  log, index or full scan, unique ids; agreement: Raft, two-phase commit, saga, gossip, vector
+  clocks, CRDTs; counting and finding: HyperLogLog, count-min sketch, geohash and quadtree, inverted
+  index; case studies: URL shortener, news feed, chat, ride hailing, video streaming and a design
+  board that finds the bottleneck
 - **Compiler design** – reading the text: tokenizer, regex to NFA, NFA to DFA, DFA minimisation,
   regex playground; structure: shunting yard, recursive descent, FIRST/FOLLOW, LL(1), Pratt, LR(0) /
   SLR / LALR, CYK, ambiguous grammars, syntax tree; meaning: symbol table, type checking, type
