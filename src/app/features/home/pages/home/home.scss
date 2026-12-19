@@ -224,6 +224,23 @@
   }
 }
 
+.fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
+  }
+}
+
+.mini {
+  width: 3rem;
+}
+
 .meta {
   padding: 0.08rem 0.45rem;
   border-radius: 0.35rem;

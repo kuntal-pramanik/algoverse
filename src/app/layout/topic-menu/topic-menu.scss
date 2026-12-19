@@ -1,0 +1,92 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 30;
+  width: min(18.5rem, calc(100vw - 2rem));
+  max-height: 70vh;
+  overflow-y: auto;
+  border-radius: 0.8rem;
+  background: var(--surface-strong);
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem;
+
+  & + section {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  font-size: 0.84rem;
+  text-align: left;
+  text-overflow: ellipsis;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+
+  span {
+    font-size: 0.72rem;
+  }
+}
+
+.save {
+  display: flex;
+  align-items: center;
+}
+
+.x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.45rem;
+  color: var(--text-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+
+  svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  &:hover {
+    color: var(--danger);
+    background: var(--surface-hover);
+  }
+}

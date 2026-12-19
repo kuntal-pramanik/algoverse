@@ -12,6 +12,7 @@ describe('HomePage', () => {
     const el = fixture.nativeElement as HTMLElement;
     const catalog = TestBed.inject(CatalogService);
     expect(el.querySelectorAll('a.card').length).toBe(catalog.topics().length);
+    expect(el.querySelectorAll('a.card topic-thumb svg').length).toBe(catalog.topics().length);
     expect(el.textContent).not.toContain('✓');
     expect(el.textContent).not.toContain('progress');
   });
@@ -45,10 +46,15 @@ describe('HomePage', () => {
 
     chips[0].click();
     const input = el.querySelector('input[type="search"]') as HTMLInputElement;
-    input.value = 'bellman';
+    input.value = 'manacher';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(el.querySelectorAll('a.card').length).toBe(1);
+
+    input.value = 'belman frod'; // typing slips are forgiven
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(el.querySelector('a.card')?.textContent).toContain('Bellman-Ford');
 
     input.value = 'zzzz';
     input.dispatchEvent(new Event('input'));

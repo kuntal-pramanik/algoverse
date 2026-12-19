@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
 
+const scenarioPage = () =>
+  import('../../layout/scenario-page/scenario-page').then((m) => m.ScenarioPage);
+
 export default [
   { path: '', pathMatch: 'full', redirectTo: 'array' },
   { path: 'array', loadComponent: () => import('./pages/array/array').then((m) => m.ArrayPage) },
@@ -18,5 +21,12 @@ export default [
   {
     path: 'merge-lists',
     loadComponent: () => import('./pages/merge-lists/merge-lists').then((m) => m.MergeListsPage),
+  },
+  {
+    path: 'reverse-k-group',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/reverse-k-group').then((m) => m.REVERSE_K_GROUP),
+    },
   },
 ] satisfies Routes;

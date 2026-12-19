@@ -1,14 +1,98 @@
 :host {
+  position: relative;
   display: block;
   width: 100%;
+}
+
+.pane {
+  overflow-x: auto;
 }
 
 .canvas {
   display: block;
   width: 100%;
+  min-width: calc(var(--w) * var(--min-scale, 0));
   height: auto;
   max-height: 72vh;
   overflow: visible;
+  touch-action: pan-x pan-y;
+
+  &.zoomed {
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  &.dragging {
+    cursor: grabbing;
+  }
+}
+
+/* phones: scroll sideways rather than shrink the labels until nobody can read them */
+@media (max-width: 767.98px) {
+  .canvas {
+    --min-scale: 0.76;
+  }
+}
+
+/* zoom buttons: shown on hover, while zoomed, with keyboard focus, and always on touch screens */
+.tools {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.55rem;
+  background: var(--glass-strong);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transition: opacity 0.15s;
+
+  @media (hover: hover) {
+    opacity: 0;
+  }
+
+  &.on,
+  &:focus-within,
+  :host(:hover) & {
+    opacity: 1;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+  }
 }
 
 $ease: cubic-bezier(0.65, 0, 0.35, 1);
@@ -142,6 +226,21 @@ $ease: cubic-bezier(0.65, 0, 0.35, 1);
   &.tint-red .label,
   &.tint-black .label {
     fill: #fff;
+  }
+
+  /* small nodes (messages in flight) carry a short label */
+  &.small {
+    .halo {
+      stroke-width: 3;
+    }
+
+    .label {
+      font-size: 10px;
+    }
+
+    .sub {
+      font-size: 10px;
+    }
   }
 }
 

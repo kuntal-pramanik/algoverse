@@ -23,5 +23,13 @@ export const routes: Routes = [
   { path: 'math', loadChildren: () => import('./features/math/math.routes') },
   { path: 'analysis', loadChildren: () => import('./features/analysis/analysis.routes') },
   { path: 'geometry', loadChildren: () => import('./features/geometry/geometry.routes') },
+  { path: 'systems', loadChildren: () => import('./features/systems/systems.routes') },
+  { path: 'design', loadChildren: () => import('./features/design/design.routes') },
+  { path: 'os', loadChildren: () => import('./features/os/os.routes') },
+  { path: 'compiler', loadChildren: () => import('./features/compiler/compiler.routes') },
+  { path: 'games', loadChildren: () => import('./features/games/games.routes') },
+  { path: 'ml', loadChildren: () => import('./features/ml/ml.routes') },
+  { path: 'networks', loadChildren: () => import('./features/networks/networks.routes') },
+  { path: 'patterns', loadChildren: () => import('./features/guide/guide.routes') },
   { path: '**', redirectTo: '' },
 ];

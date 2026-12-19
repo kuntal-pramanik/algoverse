@@ -5,10 +5,19 @@ import { randomInt, seededRandom } from '../../../shared/random/seeded-random';
 import { VisualState } from '../../../shared/visual/visual-state';
 import { BarDatum } from '../../../ui/bar-chart/bar-chart';
 import { InputPreset, SortAlgorithmId, SortItem, SortState } from '../models/sorting';
+import {
+  HYBRID_INFO,
+  HYBRID_INTRO,
+  dualPivotQuick,
+  introsort,
+  threeWayQuick,
+  timsort,
+} from './sorting-engine-hybrid';
 
 type Vars = Record<string, VarValue>;
 
 const INFO: Record<SortAlgorithmId, AlgorithmInfo> = {
+  ...HYBRID_INFO,
   bubble: {
     id: 'bubble',
     name: 'Bubble Sort',
@@ -211,6 +220,7 @@ const INFO: Record<SortAlgorithmId, AlgorithmInfo> = {
 
 /** Beginner-level explanation of the strategy, shown on the first frame. */
 const INTRO: Record<SortAlgorithmId, string> = {
+  ...HYBRID_INTRO,
   bubble:
     'Goal: sort ascending. Bubble sort compares neighbours and swaps them if the left one is bigger – each pass pushes the largest remaining value to the end.',
   selection:
@@ -243,6 +253,15 @@ const INTRO: Record<SortAlgorithmId, string> = {
     'Goal: sort ascending by distribution. Bucket sort drops each value into a range bucket, sorts every small bucket, then concatenates them – fast when values are spread evenly.',
 };
 
+/** Algorithms whose frames carry the call stack and recursion tree. */
+const RECURSIVE: ReadonlySet<SortAlgorithmId> = new Set([
+  'merge',
+  'quick',
+  'three-way-quick',
+  'dual-pivot',
+  'introsort',
+]);
+
 /** Compact tree label for a range: "3–7", "4" or "∅". */
 function rangeLabel(lo: number, hi: number): string {
   if (lo > hi) return '∅';
@@ -250,7 +269,7 @@ function rangeLabel(lo: number, hi: number): string {
 }
 
 /** Records a sorting run as frames. */
-class SortTracer {
+export class SortTracer {
   readonly rec = new FrameRecorder<SortState>();
   readonly sorted = new Set<number>();
   marks = new Map<number, VisualState>();
@@ -379,7 +398,7 @@ export class SortingEngine {
       values.map((value, idx) => ({ id: idx, value: Math.max(0, Math.round(value)) })),
     );
     // recursive algorithms show the call stack / recursion tree from the first step
-    if (id === 'merge' || id === 'quick') t.calls = new CallTracker();
+    if (RECURSIVE.has(id)) t.calls = new CallTracker();
     t.snap(`${INTRO[id]} (n = ${values.length})`, 0, { n: values.length });
     switch (id) {
       case 'bubble':
@@ -429,6 +448,18 @@ export class SortingEngine {
         break;
       case 'bucket':
         this.bucket(t);
+        break;
+      case 'three-way-quick':
+        threeWayQuick(t, 0, t.n - 1);
+        break;
+      case 'dual-pivot':
+        dualPivotQuick(t, 0, t.n - 1);
+        break;
+      case 'introsort':
+        introsort(t);
+        break;
+      case 'timsort':
+        timsort(t);
         break;
     }
     return t.done();

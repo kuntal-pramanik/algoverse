@@ -4,6 +4,22 @@ import { LESSONS_B } from './lessons/lessons-b';
 import { LESSONS_C } from './lessons/lessons-c';
 import { LESSONS_D } from './lessons/lessons-d';
 import { LESSONS_E } from './lessons/lessons-e';
+import { LESSONS_F } from './lessons/lessons-f';
+import { LESSONS_G } from './lessons/lessons-g';
+import { LESSONS_H } from './lessons/lessons-h';
+import { LESSONS_I } from './lessons/lessons-i';
+import { LESSONS_J } from './lessons/lessons-j';
+import { LESSONS_K } from './lessons/lessons-k';
+import { LESSONS_L } from './lessons/lessons-l';
+import { LESSONS_M } from './lessons/lessons-m';
+import { LESSONS_N } from './lessons/lessons-n';
+import { LESSONS_O } from './lessons/lessons-o';
+import { LESSONS_P } from './lessons/lessons-p';
+import { LESSONS_Q } from './lessons/lessons-q';
+import { LESSONS_R } from './lessons/lessons-r';
+import { LESSONS_S } from './lessons/lessons-s';
+import { LESSONS_T } from './lessons/lessons-t';
+import { LESSONS_U } from './lessons/lessons-u';
 
 /** Lessons keyed by topic id (see catalog.ts). */
 const CORE_LESSONS: Readonly<Record<string, LessonDto>> = {
@@ -1230,4 +1246,20 @@ export const LESSONS: Readonly<Record<string, LessonDto>> = {
   ...LESSONS_C,
   ...LESSONS_D,
   ...LESSONS_E,
+  ...LESSONS_F,
+  ...LESSONS_G,
+  ...LESSONS_H,
+  ...LESSONS_I,
+  ...LESSONS_J,
+  ...LESSONS_K,
+  ...LESSONS_L,
+  ...LESSONS_M,
+  ...LESSONS_N,
+  ...LESSONS_O,
+  ...LESSONS_P,
+  ...LESSONS_Q,
+  ...LESSONS_R,
+  ...LESSONS_S,
+  ...LESSONS_T,
+  ...LESSONS_U,
 };

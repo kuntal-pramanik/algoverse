@@ -20,7 +20,8 @@ export interface CellRef {
   styleUrl: './matrix-grid.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[style.--size]': 'cellSize() + "px"',
+    '[style.--full]': 'cellSize() + "px"',
+    '[style.--row]': '(rowHeight() ?? cellSize()) + "px"',
     '[style.--gap]': 'gap() + "px"',
     '(window:pointerup)': 'pressed.set(false)',
   },
@@ -30,7 +31,11 @@ export class MatrixGrid {
   readonly rowHeaders = input<readonly string[] | undefined>(undefined);
   readonly colHeaders = input<readonly string[] | undefined>(undefined);
   readonly cellSize = input(44);
+  /** Row height for tables with wide text cells (defaults to square cells). */
+  readonly rowHeight = input<number | undefined>(undefined);
   readonly gap = input(4);
+  /** Cells may shrink to any size instead of scrolling (for grids with hardly any text). */
+  readonly fit = input(false);
   /** Board look (alternating squares) instead of table look. */
   readonly checker = input(false);
   readonly interactive = input(false);
@@ -55,6 +60,24 @@ export class MatrixGrid {
       this.blockStart(c) ? `calc(var(--size) + ${this.blockGap()}px)` : 'var(--size)',
     );
     return head + tracks.join(' ');
+  });
+  /** Cells get smaller on narrow screens, but not below this size. */
+  protected readonly smallest = computed(() => {
+    if (this.fit()) return 6;
+    const longest = Math.max(1, ...this.rows().flatMap((r) => r.map((c) => `${c.value}`.length)));
+    return Math.min(this.cellSize(), Math.max(28, longest * 8 + 6));
+  });
+  /** Width that is not available for cells: padding, gaps, row headers and block gaps. */
+  protected readonly taken = computed(() => {
+    const cols = this.cols();
+    const b = this.block();
+    const head = this.rowHeaders();
+    return (
+      8 +
+      (cols - 1) * this.gap() +
+      (head ? Math.max(0, ...head.map((h) => h.length)) * 7 + 13 + this.gap() : 0) +
+      (b ? Math.ceil(cols / b - 1) * this.blockGap() : 0)
+    );
   });
   protected readonly placed = computed(() =>
     this.rows().map((row, r) =>

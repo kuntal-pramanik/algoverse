@@ -32,6 +32,11 @@ app.use(
     maxAge: '1y',
     index: false,
     redirect: false,
+    // these files keep their name: a cached copy would hide new versions
+    setHeaders: (res, path) => {
+      if (/(ngsw[\w-]*\.(js|json)|safety-worker\.js|\.webmanifest)$/.test(path))
+        res.setHeader('Cache-Control', 'no-cache');
+    },
   }),
 );
 

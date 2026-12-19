@@ -16,7 +16,11 @@ export type SortAlgorithmId =
   | 'odd-even'
   | 'cycle'
   | 'pancake'
-  | 'bucket';
+  | 'bucket'
+  | 'three-way-quick'
+  | 'dual-pivot'
+  | 'introsort'
+  | 'timsort';
 
 export const SORT_ALGORITHMS: readonly SortAlgorithmId[] = [
   'bubble',
@@ -35,6 +39,10 @@ export const SORT_ALGORITHMS: readonly SortAlgorithmId[] = [
   'cycle',
   'pancake',
   'bucket',
+  'three-way-quick',
+  'dual-pivot',
+  'introsort',
+  'timsort',
 ];
 
 export type InputPreset = 'random' | 'nearly-sorted' | 'reversed' | 'few-unique';

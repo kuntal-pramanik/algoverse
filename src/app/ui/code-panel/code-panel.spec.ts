@@ -13,6 +13,21 @@ describe('CodePanel', () => {
     expect(active.style.paddingLeft).toBe('4ch');
   });
 
+  it('lets the learner click the lines that run', async () => {
+    const fixture = TestBed.createComponent(CodePanel);
+    fixture.componentRef.setInput('lines', ['a', '  b', 'never']);
+    fixture.componentRef.setInput('runnable', new Set([0, 1]));
+    const jumps: number[] = [];
+    fixture.componentInstance.lineJump.subscribe((l) => jumps.push(l));
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = el.querySelectorAll<HTMLButtonElement>('button.jump');
+    expect([...buttons].map((b) => b.textContent?.trim())).toEqual(['a', 'b']);
+    buttons[1].click();
+    expect(jumps).toEqual([1]);
+    expect(el.textContent).toContain('Click a line');
+  });
+
   it('emits the whole listing on copy', async () => {
     const fixture = TestBed.createComponent(CodePanel);
     fixture.componentRef.setInput('lines', ['x', '  y']);
