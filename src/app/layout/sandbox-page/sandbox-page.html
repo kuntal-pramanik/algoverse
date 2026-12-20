@@ -1,0 +1,69 @@
+@let s = scenario();
+<visualizer-template
+  [player]="store.player"
+  [share]="store.share()"
+  [legend]="s.legend"
+  [canvasMinHeight]="300"
+  [predictable]="false"
+>
+  <scenario-toolbar
+    toolbar
+    [fields]="s.fields"
+    [values]="store.values()"
+    (pick)="store.choose($event.id, $event.value)"
+  />
+
+  @if (store.running()) {
+    <span class="chip self-start">running your code…</span>
+  }
+  <scene-view [scene]="store.view()" />
+
+  <div controls class="flex flex-col gap-4">
+    <form class="flex flex-col gap-3" (submit)="$event.preventDefault(); store.run()">
+      <label class="flex flex-wrap items-center gap-2">
+        <span class="panel-title">Start from</span>
+        <dropdown
+          label="Example code"
+          placeholder="Your own code"
+          [options]="starters()"
+          [value]="store.starter()"
+          (valueChange)="onStarter($event)"
+        />
+      </label>
+      <code-editor
+        label="Your code"
+        [signature]="s.signature(store.values())"
+        [maxLength]="maxCode"
+        [code]="store.code()"
+        (codeChange)="store.setCode($event)"
+        (run)="store.run()"
+      />
+      @if (store.error()) {
+        <p class="text-xs text-danger" role="alert">{{ store.error() }}</p>
+      }
+      <ul class="tools">
+        @for (t of s.tools; track t.call) {
+          <li>
+            <code>{{ t.call }}</code> {{ t.text }}
+          </li>
+        }
+      </ul>
+      <div class="flex flex-wrap items-end gap-4">
+        <scenario-fields
+          [fields]="s.fields"
+          [values]="store.values()"
+          (edit)="store.setField($event.id, $event.value)"
+        />
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary" [disabled]="store.running()">Run</button>
+          <button type="button" class="btn" (click)="store.randomize()">Random input</button>
+        </div>
+      </div>
+    </form>
+    <p class="text-xs text-muted">
+      Your code runs in a separate background worker that cannot touch this page, and stops after
+      {{ seconds }} seconds. <kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs it, <kbd>Tab</kbd> indents.
+      {{ s.help }}
+    </p>
+  </div>
+</visualizer-template>

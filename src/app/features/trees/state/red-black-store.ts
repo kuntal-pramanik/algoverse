@@ -31,6 +31,14 @@ export class RedBlackStore extends TreeOpStore<TreeModel> {
     return true;
   }
 
+  remove(text: string): boolean {
+    const key = this.int(text, 'key', 0, 999);
+    if (key === null) return false;
+    if (!this.model().root) return this.fail('The tree is empty – insert something first.');
+    this.apply(this.engine.delete(this.model(), key));
+    return true;
+  }
+
   search(text: string): boolean {
     const key = this.int(text, 'key', 0, 999);
     if (key === null) return false;
@@ -45,8 +53,8 @@ export class RedBlackStore extends TreeOpStore<TreeModel> {
     return true;
   }
 
-  random(): void {
-    const rand = seededRandom(freshSeed());
+  random(seed = freshSeed()): void {
+    const rand = seededRandom(seed);
     const keys = new Set<number>();
     while (keys.size < 9) keys.add(randomInt(rand, 1, 99));
     this.load(this.engine.seed([...keys]));

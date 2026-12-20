@@ -6,12 +6,14 @@ import { MatrixCell } from '../../../ui/matrix-grid/matrix-grid';
 import {
   EMPTY,
   GridSpec,
+  PATH_ALGORITHMS,
   PaintTool,
   PathAlgorithmId,
   PathState,
   WALL,
   WEIGHT,
 } from '../models/pathfinding';
+import { decodeGrid, encodeCells } from '../services/grid-codec';
 import { PathfindingEngine } from '../services/pathfinding-engine';
 
 export const GRID_ROWS = 17;
@@ -21,6 +23,7 @@ const MARK_STATE: Record<string, VisualState> = {
   '.': 'default',
   f: 'frontier',
   v: 'visited',
+  b: 'compare',
   c: 'active',
   p: 'path',
 };
@@ -41,6 +44,12 @@ export class PathfindingStore {
   readonly grid = this._grid.asReadonly();
   readonly info = computed(() => this.engine.info(this._algorithm()));
   readonly stats = computed(() => this.player.current()?.state);
+
+  /** Query parameters that recreate the grid and algorithm. */
+  readonly share = computed(() => {
+    const g = this._grid();
+    return { algo: this._algorithm(), grid: encodeCells(g.cells), start: g.start, end: g.end };
+  });
 
   /** Grid + current frame merged into renderable cells. */
   readonly rows = computed<MatrixCell[][]>(() => {
@@ -74,6 +83,22 @@ export class PathfindingStore {
   selectAlgorithm(id: PathAlgorithmId): void {
     if (id === this._algorithm()) return;
     this._algorithm.set(id);
+    this.rebuild(true);
+  }
+
+  /** Applies the parameters of a shared link; invalid ones are ignored. */
+  restore(params: Readonly<Record<string, string | undefined>>): void {
+    const algo = PATH_ALGORITHMS.find((a) => a.id === params['algo']);
+    if (algo) this._algorithm.set(algo.id);
+    const g = this._grid();
+    const grid = decodeGrid(
+      g.rows,
+      g.cols,
+      params['grid'] ?? '',
+      Number(params['start']),
+      Number(params['end']),
+    );
+    if (grid) this._grid.set(grid);
     this.rebuild(true);
   }
 

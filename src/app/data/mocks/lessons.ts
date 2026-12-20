@@ -4,6 +4,22 @@ import { LESSONS_B } from './lessons/lessons-b';
 import { LESSONS_C } from './lessons/lessons-c';
 import { LESSONS_D } from './lessons/lessons-d';
 import { LESSONS_E } from './lessons/lessons-e';
+import { LESSONS_F } from './lessons/lessons-f';
+import { LESSONS_G } from './lessons/lessons-g';
+import { LESSONS_H } from './lessons/lessons-h';
+import { LESSONS_I } from './lessons/lessons-i';
+import { LESSONS_J } from './lessons/lessons-j';
+import { LESSONS_K } from './lessons/lessons-k';
+import { LESSONS_L } from './lessons/lessons-l';
+import { LESSONS_M } from './lessons/lessons-m';
+import { LESSONS_N } from './lessons/lessons-n';
+import { LESSONS_O } from './lessons/lessons-o';
+import { LESSONS_P } from './lessons/lessons-p';
+import { LESSONS_Q } from './lessons/lessons-q';
+import { LESSONS_R } from './lessons/lessons-r';
+import { LESSONS_S } from './lessons/lessons-s';
+import { LESSONS_T } from './lessons/lessons-t';
+import { LESSONS_U } from './lessons/lessons-u';
 
 /** Lessons keyed by topic id (see catalog.ts). */
 const CORE_LESSONS: Readonly<Record<string, LessonDto>> = {
@@ -1141,6 +1157,85 @@ const CORE_LESSONS: Readonly<Record<string, LessonDto>> = {
       'Storing the same mutable list instead of a copy gives repeated results',
     ],
   },
+  // ── Sorting race
+  'sorting-race': {
+    topicId: 'sorting-race',
+    concept:
+      'The sorting race runs two algorithms on exactly the same numbers in two lanes. Both lanes take one step at a time - usually one comparison or one move - so you can watch one strategy pull ahead while the other is still busy.',
+    analogy:
+      'Like two people tidying identical bookshelves: one swaps neighbouring books again and again, the other splits the shelf and merges sorted halves. Same shelf, very different amounts of work.',
+    steps: [
+      'Choose an algorithm for lane A and one for lane B.',
+      'Pick a dataset (random, nearly sorted, reversed, few unique) or type your own numbers.',
+      'Press play: both lanes advance one step per tick, with live comparison and write counters.',
+      'When a lane finishes it stays sorted and is marked; the other keeps going.',
+      'The last step names the winner and compares steps, comparisons and writes.',
+    ],
+    example:
+      'Bubble vs Quick on 16 random numbers: Quick usually finishes in about a third of the steps. Switch to "Nearly sorted" and Insertion beats Quick.',
+    whenToUse: [
+      'Seeing Big-O differences on a concrete input',
+      'Finding inputs where a "slow" algorithm wins (insertion sort on nearly sorted data)',
+    ],
+    pitfalls: [
+      'A step is one animation frame - algorithms that copy into buffers (merge, counting) show extra write steps',
+      'Small inputs can hide the difference; try 32 values',
+    ],
+  },
+
+  // ── Write your own sort
+  'sort-sandbox': {
+    topicId: 'sort-sandbox',
+    concept:
+      'The sandbox lets you write a sorting algorithm yourself. Your JavaScript gets the number of values n and two tools: compare(i, j) to look at two values and swap(i, j) to exchange them. Every call you make is recorded and animated, and the last step tells you whether the result is really sorted.',
+    analogy:
+      'Like sorting cards with your eyes closed and a helper: you may only ask "is card i bigger than card j?" and say "swap these two" – the helper shows everyone exactly what you did.',
+    steps: [
+      'Pick an example under "Start from", or clear the editor and write your own.',
+      'Use compare(i, j): it is positive when a[i] > a[j], negative when smaller, 0 when equal.',
+      'Use swap(i, j) to exchange two values; indices run from 0 to n − 1.',
+      'Press Run (or Ctrl + Enter): the code runs in a background worker and the animation plays.',
+      'Read the last step: sorted, not sorted (with the first pair out of order), or the error your code hit.',
+    ],
+    example:
+      'for (let i = 1; i < n; i++) for (let j = i; j > 0 && compare(j - 1, j) > 0; j--) swap(j - 1, j);  →  insertion sort.',
+    whenToUse: [
+      'Practising an algorithm after watching it',
+      'Testing an idea of your own and counting its comparisons',
+      'Finding the bug in a broken sort',
+    ],
+    pitfalls: [
+      'Indices outside 0 … n − 1 stop the run with an error',
+      'Endless loops are stopped after 2 seconds; very long runs are cut at 3 000 operations',
+    ],
+  },
+
+  // ── Algorithm analysis ───────────────────────────────────
+  'complexity-lab': {
+    topicId: 'complexity-lab',
+    concept:
+      'Big-O describes how the work of an algorithm grows as its input grows. The Complexity Lab measures it for real: it runs algorithms on inputs of 16, 32, 64 … items, counts every comparison (or move) and plots the counts, so you can see which curves stay flat and which shoot up.',
+    analogy:
+      'Like timing how long it takes to read 1, 2 and 4 books: if 4 books take four times as long, the work grows linearly; if they take sixteen times as long, something is checking every page against every other page.',
+    steps: [
+      'Pick the algorithms to compare and the kind of input (random, sorted, reversed…).',
+      'The lab builds an input for each size and counts the operations each algorithm performs.',
+      'Every step adds one size to the chart and says how much the count grew since the previous size.',
+      'When n doubles: ×2 means O(n), ≈ ×2.2 means O(n log n), ×4 means O(n²), +1 step means O(log n).',
+      'At the end the lab fits each curve and names its growth class next to what the theory predicts.',
+    ],
+    example:
+      'Bubble sort on random data: n = 512 → 130,000 comparisons, n = 1,024 → 523,000. The size doubled and the count grew ×4 – the signature of O(n²). Merge sort grew only ×2.2 over the same step.',
+    whenToUse: [
+      'Seeing why O(n log n) sorts win on big inputs',
+      'Spotting best and worst cases (try insertion sort on sorted data, quick sort on reversed data)',
+      'Comparing O(n), O(√n) and O(log n) searches',
+    ],
+    pitfalls: [
+      'Small sizes blur the difference between close classes such as n and n log n – use larger sizes',
+      'Counts are operations, not seconds: real speed also depends on memory and the computer',
+    ],
+  },
 };
 
 /** Every lesson, keyed by topic id. */
@@ -1151,4 +1246,20 @@ export const LESSONS: Readonly<Record<string, LessonDto>> = {
   ...LESSONS_C,
   ...LESSONS_D,
   ...LESSONS_E,
+  ...LESSONS_F,
+  ...LESSONS_G,
+  ...LESSONS_H,
+  ...LESSONS_I,
+  ...LESSONS_J,
+  ...LESSONS_K,
+  ...LESSONS_L,
+  ...LESSONS_M,
+  ...LESSONS_N,
+  ...LESSONS_O,
+  ...LESSONS_P,
+  ...LESSONS_Q,
+  ...LESSONS_R,
+  ...LESSONS_S,
+  ...LESSONS_T,
+  ...LESSONS_U,
 };

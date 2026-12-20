@@ -15,6 +15,7 @@ import {
   ADVANCED_INFO,
   ADVANCED_INTRO,
   AdvancedAlgorithmId,
+  GROUP_STATES,
   articulation,
   bipartite,
   connectedComponents,
@@ -23,6 +24,14 @@ import {
   kosaraju,
   maxFlow,
 } from './graph-engine-advanced';
+import {
+  MORE_INFO,
+  MORE_INTRO,
+  bipartiteMatching,
+  eulerPath,
+  tarjanScc,
+  zeroOneBfs,
+} from './graph-engine-more';
 
 type Vars = Record<string, VarValue>;
 
@@ -32,6 +41,7 @@ export const fmt = (n: number | undefined): string =>
 
 const INFO: Record<GraphAlgorithmId, AlgorithmInfo> = {
   ...ADVANCED_INFO,
+  ...MORE_INFO,
   bfs: {
     id: 'bfs',
     name: 'Breadth-First Search',
@@ -133,6 +143,7 @@ const INFO: Record<GraphAlgorithmId, AlgorithmInfo> = {
 
 const INTRO: Record<GraphAlgorithmId, (s: string, target: string | null) => string> = {
   ...ADVANCED_INTRO,
+  ...MORE_INTRO,
   bfs: (s, t) =>
     `Goal: visit every vertex reachable from ${s}, nearest first${t ? `, and find the fewest-hops route to ${t}` : ''}. BFS uses a queue (first in, first out), so vertices 1 hop away are processed before vertices 2 hops away, and so on.`,
   dfs: (s, t) =>
@@ -300,6 +311,18 @@ export class GraphEngine {
         break;
       case 'topological-sort':
         this.topo(t, g);
+        break;
+      case 'zero-one-bfs':
+        this.finishPath(t, g, s, goal, zeroOneBfs(t, g, s), 'cheapest path');
+        break;
+      case 'tarjan-scc':
+        tarjanScc(t, g, GROUP_STATES);
+        break;
+      case 'euler-path':
+        eulerPath(t, g);
+        break;
+      case 'bipartite-matching':
+        bipartiteMatching(t, g);
         break;
       default:
         this.advanced(id, t, g, s, goal);

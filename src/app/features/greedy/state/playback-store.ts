@@ -28,6 +28,8 @@ export class PlaybackStore<I, S> {
   readonly text;
   readonly number;
   readonly input;
+  /** Query parameters that recreate the current input. */
+  readonly share;
   readonly error = this._error.asReadonly();
   /** What the canvas draws: the current frame or the untouched input. */
   readonly view;
@@ -42,6 +44,11 @@ export class PlaybackStore<I, S> {
     this.text = this._text.asReadonly();
     this.number = this._number.asReadonly();
     this.input = this._input.asReadonly();
+    this.share = computed((): Record<string, string | number> =>
+      config.number === undefined
+        ? { input: this._text() }
+        : { input: this._text(), n: this._number() },
+    );
     this.view = computed<S>(() => this.player.current()?.state ?? config.initial(this._input()));
     inject(DestroyRef).onDestroy(() => this.player.dispose());
     this.player.load(config.generate(first.value));
@@ -60,6 +67,13 @@ export class PlaybackStore<I, S> {
     this._input.set(parsed.value);
     this.player.load(this.config.generate(parsed.value), autoplay);
     return true;
+  }
+
+  /** Applies the parameters of a shared link (an invalid input shows the usual error). */
+  restore(params: Readonly<Record<string, string | undefined>>): void {
+    const { input, n } = params;
+    if (input === undefined && n === undefined) return;
+    this.apply(input ?? this.text(), n === undefined ? undefined : Number(n));
   }
 
   /** Replays the current input from the first frame. */

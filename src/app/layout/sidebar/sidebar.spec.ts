@@ -27,12 +27,12 @@ describe('Sidebar', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const input = el.querySelector('input[type="search"]') as HTMLInputElement;
-    input.value = 'dijkstra';
+    input.value = 'huffman';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     const links = el.querySelectorAll('.topics a');
     expect(links.length).toBe(1);
-    expect(links[0].textContent).toContain('Dijkstra');
+    expect(links[0].textContent).toContain('Huffman');
   });
 
   it('switches to the rail and opens a category flyout', async () => {

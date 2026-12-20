@@ -12,7 +12,50 @@
     0 6px 16px -6px rgb(79 70 229 / 0.55);
 }
 
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+
+  &.marked {
+    padding-top: 0.55rem;
+  }
+}
+
+/* a thumb is 16px wide, so the first and last step sit 8px inside the track */
+.tick {
+  position: absolute;
+  top: -0.15rem;
+  left: calc(8px + var(--at) * (100% - 16px));
+  width: 7px;
+  height: 0.85rem;
+  padding: 0;
+  transform: translateX(-50%);
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0.15rem 2px;
+    border-radius: 2px;
+    background: var(--mark);
+    opacity: 0.85;
+    transition: transform 0.12s;
+  }
+
+  &:hover::before {
+    opacity: 1;
+    transform: scale(1.5, 1.25);
+  }
+}
+
 .scrubber {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
   appearance: none;
   height: 6px;
   border-radius: 999px;

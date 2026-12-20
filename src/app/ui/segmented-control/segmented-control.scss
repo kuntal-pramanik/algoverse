@@ -1,19 +1,47 @@
 :host {
   display: block;
+  min-width: 0;
   max-width: 100%;
 }
 
-.seg {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.25rem;
+.wrap {
+  position: relative;
   border-radius: 0.8rem;
   background: var(--surface-hover);
   border: 1px solid var(--border);
 }
 
+.seg {
+  --fade-start: 0rem;
+  --fade-end: 0rem;
+
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  /* options fade out under the arrows */
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+}
+
+.before .seg {
+  --fade-start: 3.25rem;
+}
+
+.after .seg {
+  --fade-end: 3.25rem;
+}
+
 .opt {
+  flex: none;
   padding: 0.35rem 0.75rem;
   border-radius: 0.6rem;
   font-size: 0.8rem;
@@ -31,6 +59,11 @@
     background: var(--surface-hover);
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
   &.on {
     color: var(--text);
     background: var(--surface-raised);
@@ -42,5 +75,38 @@
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+
+  svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  &:hover {
+    color: var(--primary);
+  }
+
+  &.prev {
+    left: 0.3rem;
+  }
+
+  &.next {
+    right: 0.3rem;
   }
 }

@@ -2,6 +2,46 @@
   display: block;
 }
 
+/* desktop: canvas | divider | side column; below xl everything is one column */
+.split {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1rem min(var(--aside, 360px), 60%);
+    gap: 0;
+  }
+
+  .columns.solo {
+    grid-template-columns: minmax(0, 1fr) 1rem;
+
+    .side {
+      display: none;
+    }
+  }
+
+  .split {
+    display: block;
+  }
+
+  .columns.wide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+
+    .split {
+      display: none;
+    }
+
+    .side {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+}
+
 .narration {
   position: relative;
   display: flex;
@@ -11,6 +51,14 @@
   padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--border);
   background: linear-gradient(90deg, var(--primary-soft), transparent 60%);
+}
+
+/* phones: the explanation gets the full width below the step number */
+@media (max-width: 639.98px) {
+  .narration {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
 }
 
 .step {
@@ -32,6 +80,155 @@
   line-height: 1.45;
 }
 
+/* playback bar: docked to the bottom of the window while its own place is off screen
+   (only when there is a run to control, so an idle bar never covers the canvas) */
+.transport.docked {
+  position: sticky;
+  z-index: 10;
+  bottom: 0.75rem;
+  background: var(--glass-strong);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--shadow-md);
+
+  /* small screens: the bar floats over a card of the same width, so it gets its own surface
+     (::after, colours per theme in styles.css) on top of a soft fade (::before) */
+  @media (max-width: 1279.98px) {
+    container-type: scroll-state;
+    border-color: transparent;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+
+    &::before,
+    &::after {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    /* only while the bar floats; browsers without scroll-state queries just skip the fade */
+    &::before {
+      z-index: -2;
+      inset: -3.5rem -1rem -1.25rem;
+      background: linear-gradient(transparent, var(--dock-fade) 3.5rem);
+
+      @media (min-width: 640px) {
+        inset-inline: -1.5rem;
+      }
+
+      @container scroll-state(stuck: bottom) {
+        content: '';
+      }
+    }
+
+    &::after {
+      content: '';
+      z-index: -1;
+      inset: -1px;
+      border: 1px solid var(--dock-border);
+      border-radius: inherit;
+      background: var(--dock-bg);
+      box-shadow: var(--dock-shadow);
+    }
+  }
+}
+
+.star {
+  svg {
+    fill: none;
+  }
+
+  &.on {
+    color: var(--warning);
+
+    svg {
+      fill: currentcolor;
+    }
+  }
+}
+
+.notes {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  resize: vertical;
+  border-radius: 0.55rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface-strong);
+  border: 1px solid var(--border-strong);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: var(--ring);
+  }
+}
+
+/* presentation mode: the animation, its explanation and the code – nothing else */
+:host-context(.presenting) {
+  header nav,
+  header p,
+  .badges,
+  .toolbar,
+  .lesson,
+  .inputs,
+  .extra,
+  .pager,
+  .star,
+  .copy,
+  topic-menu {
+    display: none;
+  }
+
+  /* room for the button that ends the mode */
+  header {
+    padding-right: 12rem;
+  }
+
+  .note {
+    font-size: clamp(1.1rem, 1.9vw, 1.7rem);
+  }
+
+  .step {
+    font-size: 1rem;
+  }
+
+  .canvas {
+    min-height: 58vh !important;
+    zoom: 1.2;
+  }
+
+  .side {
+    zoom: 1.15;
+  }
+}
+
+.leave {
+  position: fixed;
+  right: 1rem;
+  top: 1rem;
+  z-index: 50;
+  opacity: 0.55;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+.badges {
+  min-width: 0;
+
+  @media (max-width: 639.98px) {
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
 .canvas {
   position: relative;
   display: flex;
@@ -40,6 +237,13 @@
   gap: 1rem;
   padding: 1.25rem;
   overflow-x: auto;
+
+  /* cells and tables inside measure themselves against this box (cqi units) */
+  container-type: inline-size;
+
+  @media (max-width: 639.98px) {
+    padding: 1rem 0.75rem;
+  }
 }
 
 kbd {
@@ -93,5 +297,17 @@ kbd {
     );
     box-shadow: 0 0 8px rgb(99 102 241 / 0.5);
     transition: width var(--vz-dur, 400ms) ease;
+  }
+}
+
+.predict-toggle {
+  flex: none;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+
+  &.on {
+    color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    background: var(--primary-soft);
   }
 }

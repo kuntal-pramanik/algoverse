@@ -39,6 +39,39 @@ describe('BTreeEngine', () => {
     });
   }
 
+  for (const order of [3, 4, 5]) {
+    it(`order ${order}: deleting in any order keeps every B-tree invariant`, () => {
+      const keys = Array.from({ length: 24 }, (_, i) => i * 2 + 1);
+      const notes: string[] = [];
+      for (let seed = 1; seed <= 15; seed++) {
+        let m = engine.seed(order, shuffle(keys, seed));
+        const left = new Set(keys);
+        for (const k of shuffle(keys, seed * 11)) {
+          const before = JSON.stringify(m);
+          const r = engine.delete(m, k);
+          expect(JSON.stringify(m)).toBe(before);
+          expect(r.ok).toBe(true);
+          for (const f of r.frames) expect(f.line ?? -1).toBeLessThan(BTREE_CODE.delete.length);
+          notes.push(...r.frames.map((f) => f.note));
+          m = r.model;
+          left.delete(k);
+          checkInvariants(m);
+          expect(btreeKeys(m.root)).toEqual([...left].sort((a, b) => a - b));
+        }
+        expect(m.root.keys).toEqual([]);
+      }
+      for (const word of ['Borrow:', 'Merge:', 'Swap', 'one level shorter'])
+        expect(notes.some((n) => n.includes(word))).toBe(true);
+    });
+  }
+
+  it('reports a key that is not there', () => {
+    const m = engine.seed(3, [10, 20, 30]);
+    const r = engine.delete(m, 15);
+    expect(r.ok).toBe(false);
+    expect(r.model).toBe(m);
+  });
+
   it('animates a split with an intro frame and valid lines', () => {
     const r = engine.insert(engine.seed(3, [10, 20]), 30);
     expect(r.frames[0].note).toContain('Goal');

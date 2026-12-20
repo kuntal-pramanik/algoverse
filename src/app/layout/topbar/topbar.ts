@@ -4,11 +4,12 @@ import { ClockService } from '../../core/services/clock';
 import { SnackbarService } from '../../core/services/snackbar';
 import { ThemeService } from '../../core/services/theme';
 import { Tooltip } from '../../ui/tooltip/tooltip';
+import { DisplayMenu } from '../display-menu/display-menu';
 
-/** Sticky top bar: menu (mobile), search trigger, live date & time and theme toggle. */
+/** Sticky top bar: menu (mobile), search trigger, live date & time, display options and theme toggle. */
 @Component({
   selector: 'topbar',
-  imports: [Tooltip, DatePipe],
+  imports: [Tooltip, DatePipe, DisplayMenu],
   templateUrl: './topbar.html',
   styleUrl: './topbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,6 +18,7 @@ export class Topbar {
   protected readonly theme = inject(ThemeService);
   readonly menu = output<void>();
   readonly openSearch = output<void>();
+  readonly shortcuts = output<void>();
   private readonly snackbar = inject(SnackbarService);
   protected readonly clock = inject(ClockService);
 

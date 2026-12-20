@@ -72,4 +72,30 @@ describe('GraphStore', () => {
     store.selectAlgorithm('scc');
     expect(store.preset().directed).toBe(true);
   });
+
+  it('runs Dijkstra on a negative edge on purpose and reveals the wrong distances', () => {
+    store.selectAlgorithm('dijkstra');
+    expect(store.applyCustom('S>A 1, S>B 4, B>A -4, A>C 1')).toBe(false);
+    expect(store.loadCounterexample('S>A 1, S>B 4, B>A -4, A>C 1')).toBe(true);
+    expect(store.failDemo()).toBe(true);
+    expect(store.presets()[0].id).toBe('custom');
+    store.player.last();
+    expect(store.player.current()!.note).toContain('A is 0, not 1');
+    expect(store.view().nodes['A']).toBe('removed');
+    store.selectAlgorithm('bfs');
+    expect(store.failDemo()).toBe(false);
+    store.selectAlgorithm('dijkstra');
+    expect(store.preset().id).not.toBe('custom');
+  });
+
+  it('keeps drawn vertex positions for a drawn graph', () => {
+    expect(store.applyCustom('A-B 2, B-C 3', { A: { x: 10, y: 20 }, B: { x: 200, y: 20 } })).toBe(
+      true,
+    );
+    const p = store.preset();
+    expect(p.name).toBe('Your drawing');
+    expect(p.nodes.find((n) => n.id === 'A')).toMatchObject({ x: 10, y: 20 });
+    // C had no drawn position: it keeps the automatic layout
+    expect(p.nodes.find((n) => n.id === 'C')?.x).toEqual(expect.any(Number));
+  });
 });

@@ -20,6 +20,23 @@ describe('ThemeService', () => {
     expect(doc.documentElement.classList.contains('light')).toBe(false);
   });
 
+  it('remembers high contrast and colour-blind safe colours', () => {
+    const root = document.documentElement;
+    const a = TestBed.inject(ThemeService);
+    a.setHighContrast(true);
+    a.setColorSafe(true);
+    expect(root.classList.contains('high-contrast')).toBe(true);
+    expect(root.classList.contains('color-safe')).toBe(true);
+    root.classList.remove('high-contrast', 'color-safe');
+    TestBed.resetTestingModule();
+    const b = TestBed.inject(ThemeService);
+    b.init();
+    expect([b.highContrast(), b.colorSafe()]).toEqual([true, true]);
+    b.setHighContrast(false);
+    b.setColorSafe(false);
+    expect(root.className).not.toContain('high-contrast');
+  });
+
   it('restores the stored theme on init without rewriting storage', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'light');
     const service = TestBed.inject(ThemeService);

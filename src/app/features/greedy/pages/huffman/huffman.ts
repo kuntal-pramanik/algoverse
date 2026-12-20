@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { HUFFMAN_PRESETS } from '../../../../data/mocks/greedy';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
@@ -18,6 +19,11 @@ import { HuffmanStore } from '../../state/huffman-store';
 })
 export class HuffmanPage {
   protected readonly store = inject(HuffmanStore);
+
+  constructor() {
+    restoreShared((p) => this.store.restore(p));
+  }
+
   protected readonly code = HUFFMAN_CODE;
   protected readonly presets = HUFFMAN_PRESETS;
   protected readonly legend: LegendItem[] = [

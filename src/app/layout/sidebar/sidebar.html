@@ -26,6 +26,20 @@
           <path d="M3 11.5 12 4l9 7.5M5 10v10h14V10" />
         </svg>
       </a>
+      <a
+        routerLink="/patterns"
+        class="rail-btn home"
+        routerLinkActive="active"
+        tooltip="Problem patterns"
+        tooltipPlacement="right"
+        aria-label="Problem patterns"
+        (click)="onNavigate()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="m15.5 8.5-2 5-5 2 2-5z" />
+        </svg>
+      </a>
       <span class="sep"></span>
       @for (g of groups(); track g.category.id) {
         <button
@@ -86,6 +100,19 @@
           <path d="M3 11.5 12 4l9 7.5M5 10v10h14V10" />
         </svg>
         Overview
+      </a>
+      <a routerLink="/patterns" class="link mb-2" routerLinkActive="active" (click)="onNavigate()">
+        <svg
+          viewBox="0 0 24 24"
+          class="size-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="m15.5 8.5-2 5-5 2 2-5z" />
+        </svg>
+        Problem patterns
       </a>
 
       @for (g of groups(); track g.category.id) {

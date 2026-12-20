@@ -48,4 +48,30 @@ describe('StepPlayer', () => {
     expect(p.index()).toBe(5);
     expect(p.progress()).toBe(1);
   });
+
+  it('stops forward steps at a gate until it opens', () => {
+    vi.useFakeTimers();
+    const p = new StepPlayer<number>();
+    p.load(frames(6));
+    let open = false;
+    p.setGate((i) => i === 2 && !open);
+    p.next();
+    p.next();
+    p.next();
+    expect(p.index()).toBe(2);
+    p.play();
+    vi.advanceTimersByTime(10_000);
+    expect(p.index()).toBe(2);
+    expect(p.playing()).toBe(false);
+    p.seek(4); // explicit jumps are not gated
+    expect(p.index()).toBe(4);
+    p.seek(2);
+    open = true;
+    p.next();
+    expect(p.index()).toBe(3);
+    p.setGate(null);
+    p.next();
+    expect(p.index()).toBe(4);
+    vi.useRealTimers();
+  });
 });

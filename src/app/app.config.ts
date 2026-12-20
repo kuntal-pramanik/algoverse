@@ -2,17 +2,21 @@ import {
   ApplicationConfig,
   DOCUMENT,
   inject,
+  isDevMode,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import {
+  TitleStrategy,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
   withViewTransitions,
 } from '@angular/router';
 
+import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
+import { TopicTitleStrategy } from './core/services/topic-title';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -29,6 +33,12 @@ export const appConfig: ApplicationConfig = {
       }),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
+    { provide: TitleStrategy, useExisting: TopicTitleStrategy },
     provideClientHydration(withEventReplay()),
+    // offline use and installing as an app (see ngsw-config.json); only in production builds
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

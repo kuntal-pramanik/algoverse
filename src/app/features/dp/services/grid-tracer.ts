@@ -1,3 +1,4 @@
+import { CallTracker } from '../../../shared/player/calls';
 import { Frame, FrameRecorder, VarValue } from '../../../shared/player/frame';
 import { VisualState } from '../../../shared/visual/visual-state';
 import { MatrixCell } from '../../../ui/matrix-grid/matrix-grid';
@@ -21,6 +22,8 @@ export class GridTracer {
     cols: number,
     private readonly rowHeaders?: string[],
     private readonly colHeaders?: string[],
+    /** Recursive (memo) runs: every frame also carries the call stack. */
+    private readonly calls?: CallTracker,
   ) {
     this.values = Array.from({ length: rows }, () => new Array<string | number>(cols).fill(''));
     this.base = Array.from({ length: rows }, () => new Array<VisualState>(cols).fill('default'));
@@ -52,7 +55,13 @@ export class GridTracer {
   }
 
   snap(note: string, line: number, vars: Vars = {}): boolean {
-    return this.rec.add({ state: this.state(), note, line, vars });
+    return this.rec.add({
+      state: this.state(),
+      note,
+      line,
+      vars,
+      calls: this.calls?.snapshot(),
+    });
   }
 
   /** Final frame is always appended, even past the frame cap. */
@@ -64,6 +73,7 @@ export class GridTracer {
       note: this.rec.truncated ? `${note} (frame limit reached)` : note,
       line,
       vars,
+      calls: this.calls?.snapshot(),
     });
     return frames;
   }

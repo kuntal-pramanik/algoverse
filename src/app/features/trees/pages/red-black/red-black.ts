@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
+import { freshSeed } from '../../../../shared/random/seeded-random';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { OpAction, OpEvent, OpField, TreeOps } from '../../components/tree-ops/tree-ops';
 import { TreeStage } from '../../components/tree-stage/tree-stage';
@@ -16,6 +18,19 @@ import { RedBlackStore } from '../../state/red-black-store';
 })
 export class RedBlackPage {
   protected readonly store = inject(RedBlackStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      insert: (key) => this.store.insert(key ?? ''),
+      search: (key) => this.store.search(key ?? ''),
+      delete: (key) => this.store.remove(key ?? ''),
+      build: (list) => this.store.build(list ?? ''),
+      random: (seed) => this.store.random(Number(seed)),
+      reset: () => this.store.reset(),
+      clear: () => this.store.clear(),
+    },
+    { reads: ['search'], fresh: ['build', 'random', 'reset', 'clear'] },
+  );
 
   protected readonly keyField: OpField[] = [
     { key: 'key', label: 'Key (0–999)', placeholder: 'e.g. 35', initial: '35', mono: true },
@@ -23,6 +38,7 @@ export class RedBlackPage {
   protected readonly keyOps: OpAction[] = [
     { id: 'insert', label: 'Insert', primary: true, needs: ['key'] },
     { id: 'search', label: 'Search', needs: ['key'] },
+    { id: 'delete', label: 'Delete', needs: ['key'] },
   ];
   protected readonly buildField: OpField[] = [
     {
@@ -40,23 +56,21 @@ export class RedBlackPage {
     { id: 'clear', label: 'Clear' },
   ];
   protected readonly legend: LegendItem[] = [
-    { state: 'swap', label: 'Red–red conflict' },
-    { state: 'compare', label: 'Uncle / comparing' },
+    { state: 'swap', label: 'Conflict / short side' },
+    { state: 'compare', label: 'Uncle / sibling / comparing' },
     { state: 'pivot', label: 'Rotation pivot' },
     { state: 'found', label: 'Recoloured / fixed' },
-    { state: 'new', label: 'New red node' },
+    { state: 'new', label: 'New / changed node' },
+    { state: 'removed', label: 'Being removed' },
   ];
 
   protected onOp(e: OpEvent): void {
-    const v = e.values['key'] ?? '';
-    if (e.id === 'insert') this.store.insert(v);
-    else this.store.search(v);
+    this.ops.run(e.id, e.values['key'] ?? '');
   }
 
   protected onBuild(e: OpEvent): void {
-    if (e.id === 'build') this.store.build(e.values['list'] ?? '');
-    else if (e.id === 'random') this.store.random();
-    else if (e.id === 'reset') this.store.reset();
-    else this.store.clear();
+    if (e.id === 'build') this.ops.run('build', e.values['list'] ?? '');
+    else if (e.id === 'random') this.ops.run('random', String(freshSeed()));
+    else this.ops.run(e.id);
   }
 }

@@ -1,13 +1,23 @@
 import { Injectable } from '@angular/core';
+import { CallTracker } from '../../../shared/player/calls';
 import { AlgorithmInfo, Frame, FrameRecorder, VarValue } from '../../../shared/player/frame';
 import { randomInt, seededRandom } from '../../../shared/random/seeded-random';
 import { VisualState } from '../../../shared/visual/visual-state';
 import { BarDatum } from '../../../ui/bar-chart/bar-chart';
 import { InputPreset, SortAlgorithmId, SortItem, SortState } from '../models/sorting';
+import {
+  HYBRID_INFO,
+  HYBRID_INTRO,
+  dualPivotQuick,
+  introsort,
+  threeWayQuick,
+  timsort,
+} from './sorting-engine-hybrid';
 
 type Vars = Record<string, VarValue>;
 
 const INFO: Record<SortAlgorithmId, AlgorithmInfo> = {
+  ...HYBRID_INFO,
   bubble: {
     id: 'bubble',
     name: 'Bubble Sort',
@@ -210,6 +220,7 @@ const INFO: Record<SortAlgorithmId, AlgorithmInfo> = {
 
 /** Beginner-level explanation of the strategy, shown on the first frame. */
 const INTRO: Record<SortAlgorithmId, string> = {
+  ...HYBRID_INTRO,
   bubble:
     'Goal: sort ascending. Bubble sort compares neighbours and swaps them if the left one is bigger – each pass pushes the largest remaining value to the end.',
   selection:
@@ -242,8 +253,23 @@ const INTRO: Record<SortAlgorithmId, string> = {
     'Goal: sort ascending by distribution. Bucket sort drops each value into a range bucket, sorts every small bucket, then concatenates them – fast when values are spread evenly.',
 };
 
+/** Algorithms whose frames carry the call stack and recursion tree. */
+const RECURSIVE: ReadonlySet<SortAlgorithmId> = new Set([
+  'merge',
+  'quick',
+  'three-way-quick',
+  'dual-pivot',
+  'introsort',
+]);
+
+/** Compact tree label for a range: "3–7", "4" or "∅". */
+function rangeLabel(lo: number, hi: number): string {
+  if (lo > hi) return '∅';
+  return lo === hi ? String(lo) : `${lo}–${hi}`;
+}
+
 /** Records a sorting run as frames. */
-class SortTracer {
+export class SortTracer {
   readonly rec = new FrameRecorder<SortState>();
   readonly sorted = new Set<number>();
   marks = new Map<number, VisualState>();
@@ -251,6 +277,8 @@ class SortTracer {
   auxLabel: string | undefined;
   comparisons = 0;
   writes = 0;
+  /** Set for recursive algorithms so frames carry the call stack / recursion tree. */
+  calls: CallTracker | undefined;
 
   constructor(public items: SortItem[]) {}
 
@@ -283,6 +311,7 @@ class SortTracer {
       note,
       line,
       vars: { ...vars, comparisons: this.comparisons, writes: this.writes },
+      calls: this.calls?.snapshot(),
     });
   }
 
@@ -368,6 +397,8 @@ export class SortingEngine {
     const t = new SortTracer(
       values.map((value, idx) => ({ id: idx, value: Math.max(0, Math.round(value)) })),
     );
+    // recursive algorithms show the call stack / recursion tree from the first step
+    if (RECURSIVE.has(id)) t.calls = new CallTracker();
     t.snap(`${INTRO[id]} (n = ${values.length})`, 0, { n: values.length });
     switch (id) {
       case 'bubble':
@@ -417,6 +448,18 @@ export class SortingEngine {
         break;
       case 'bucket':
         this.bucket(t);
+        break;
+      case 'three-way-quick':
+        threeWayQuick(t, 0, t.n - 1);
+        break;
+      case 'dual-pivot':
+        dualPivotQuick(t, 0, t.n - 1);
+        break;
+      case 'introsort':
+        introsort(t);
+        break;
+      case 'timsort':
+        timsort(t);
         break;
     }
     return t.done();
@@ -567,7 +610,14 @@ export class SortingEngine {
     }
   }
 
+  /** Records the call in the recursion tree around the actual work. */
   private mergeSort(t: SortTracer, lo: number, hi: number): void {
+    t.calls?.enter(`mergeSort(${lo}, ${hi})`, rangeLabel(lo, hi));
+    this.mergeSortBody(t, lo, hi);
+    t.calls?.exit(lo >= hi ? 'base case – one element' : `[${lo}..${hi}] sorted`);
+  }
+
+  private mergeSortBody(t: SortTracer, lo: number, hi: number): void {
     if (lo >= hi || t.rec.truncated) return;
     const mid = Math.floor((lo + hi) / 2);
     t.mark(
@@ -629,7 +679,14 @@ export class SortingEngine {
     if (lo === 0 && hi === t.n - 1) range(lo, hi).forEach((x) => t.sorted.add(x));
   }
 
+  /** Records the call in the recursion tree around the actual work. */
   private quickSort(t: SortTracer, lo: number, hi: number): void {
+    t.calls?.enter(`quickSort(${lo}, ${hi})`, rangeLabel(lo, hi));
+    this.quickSortBody(t, lo, hi);
+    t.calls?.exit(lo >= hi ? 'base case – nothing to split' : `[${lo}..${hi}] sorted`);
+  }
+
+  private quickSortBody(t: SortTracer, lo: number, hi: number): void {
     if (t.rec.truncated) return;
     if (lo >= hi) {
       if (lo === hi) t.sorted.add(lo);

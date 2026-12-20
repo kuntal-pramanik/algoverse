@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { CallTracker } from '../../../shared/player/calls';
 import { VisualState } from '../../../shared/visual/visual-state';
 import { BNode, CellRow, OpResult, Traversal, TreeModel, TreeState } from '../models/tree';
 import {
@@ -393,7 +394,9 @@ export class BstEngine {
     };
     const marks = (...extra: [number | undefined, VisualState][]) =>
       mk(...[...visited].map<[number, VisualState]>((id) => [id, 'visited']), ...extra);
-    const tr = new Tracer((m, r) => treeView(t.root, { marks: m, rows: r ?? rows() }));
+    // level-order uses a queue; the other three are recursive
+    const calls = kind === 'levelorder' ? undefined : new CallTracker();
+    const tr = new Tracer((m, r) => treeView(t.root, { marks: m, rows: r ?? rows() }), calls);
     const code = BST_CODE[kind];
     const visit = (n: BNode, line: number) => {
       out.push(n);
@@ -449,6 +452,7 @@ export class BstEngine {
       const lines = { inorder: [2, 3, 4], preorder: [3, 2, 4], postorder: [2, 4, 3] }[kind];
       const rec = (n: BNode | null, depth: number) => {
         if (!n) return;
+        calls?.enter(`${kind}(${n.key})`, String(n.key));
         tr.snap(`Enter ${n.key} (depth ${depth}).`, 0, marks([n.id, 'active']), {
           node: n.key,
           depth,
@@ -465,6 +469,7 @@ export class BstEngine {
         steps[2]();
         steps[3]();
         steps[4]();
+        calls?.exit('subtree done');
       };
       rec(t.root, 0);
     }

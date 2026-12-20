@@ -1,0 +1,40 @@
+<svg class="plane" [attr.viewBox]="viewBox" role="img" aria-label="Coordinate plane">
+  <g class="grid">
+    @for (t of ticks; track t) {
+      <line [attr.x1]="sx(t)" [attr.x2]="sx(t)" [attr.y1]="sy(0)" [attr.y2]="sy(100)" />
+      <line [attr.x1]="sx(0)" [attr.x2]="sx(100)" [attr.y1]="sy(t)" [attr.y2]="sy(t)" />
+      <text class="tick" [attr.x]="sx(t)" [attr.y]="sy(0) + 16" text-anchor="middle">{{ t }}</text>
+    }
+  </g>
+  @for (r of regions(); track r.id) {
+    <polygon class="region" [class]="r.cls" [attr.points]="r.points" />
+  }
+  @for (l of segments(); track l.s.id) {
+    <line
+      class="seg"
+      [class]="l.cls"
+      [class.dashed]="l.s.dashed"
+      [attr.x1]="sx(l.s.x1)"
+      [attr.y1]="sy(l.s.y1)"
+      [attr.x2]="sx(l.s.x2)"
+      [attr.y2]="sy(l.s.y2)"
+    />
+  }
+  @if (data().sweepX !== undefined) {
+    <g class="sweep" [style.transform]="'translateX(' + sx(data().sweepX!) + 'px)'">
+      <line x1="0" x2="0" [attr.y1]="sy(100)" [attr.y2]="sy(0)" />
+    </g>
+  }
+  @for (d of points(); track d.p.id) {
+    <g
+      class="pt"
+      [class]="d.cls"
+      [attr.transform]="'translate(' + sx(d.p.x) + ',' + sy(d.p.y) + ')'"
+    >
+      <circle r="6" />
+      @if (d.p.label) {
+        <text class="lbl" x="9" y="-8">{{ d.p.label }}</text>
+      }
+    </g>
+  }
+</svg>

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  linkedSignal,
+  signal,
+  computed,
+} from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
@@ -20,6 +28,10 @@ import { ENUM_LIMITS, EnumerationStore } from '../../state/enumeration-store';
 })
 export class SubsetsPage {
   protected readonly store = inject(EnumerationStore);
+  protected readonly share = computed(() => ({
+    mode: this.store.mode(),
+    items: this.store.items().join(','),
+  }));
   protected readonly limits = ENUM_LIMITS;
   protected readonly text = linkedSignal(() => this.store.items().join(', '));
   protected readonly error = signal('');
@@ -33,6 +45,14 @@ export class SubsetsPage {
     { state: 'visited', label: 'Fully explored' },
     { state: 'found', label: 'Leaf = one result' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      const mode = this.modes.find((m) => m.id === p['mode'])?.id;
+      if (mode) this.store.setMode(mode);
+      if (p['items']) this.error.set(this.store.setItems(p['items']) ?? '');
+    });
+  }
 
   protected setMode(mode: EnumerationMode): void {
     this.error.set('');

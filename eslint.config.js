@@ -13,6 +13,7 @@ module.exports = defineConfig([
       'out-tsc/**',
       'node_modules/**',
       'public/**',
+      'docs/**', // hand-written standalone HTML documents, not Angular templates
     ],
   },
   {
