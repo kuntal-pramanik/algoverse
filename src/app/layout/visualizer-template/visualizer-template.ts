@@ -18,12 +18,21 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CatalogService } from '../../core/services/catalog';
+import { EmbedService, withoutEmbed } from '../../core/services/embed';
 import { ASIDE_WIDTH, LayoutPrefs } from '../../core/services/layout-prefs';
-import { LibraryService, MAX_NOTE } from '../../core/services/library';
+import {
+  LibraryService,
+  MAX_MARK_TEXT,
+  MAX_NOTE,
+  decodeMarks,
+  encodeMarks,
+  runKey,
+} from '../../core/services/library';
 import { PresentationService } from '../../core/services/presentation';
 import { ProgressService } from '../../core/services/progress';
 import { SnackbarService } from '../../core/services/snackbar';
 import { SoundService } from '../../core/services/sound';
+import { SpeechService } from '../../core/services/speech';
 import { Frame } from '../../shared/player/frame';
 import { nextRunOfLine, timelineMarkers } from '../../shared/player/markers';
 import { TopicDto } from '../../data/models/topic';
@@ -54,8 +63,10 @@ import { TopicMenu } from '../topic-menu/topic-menu';
  *  - optional "Predict the next step" mode: at branch points playback pauses and a question
  *    card asks which narration comes next (gated through `FramePlayer.setGate`).
  *  - desktop: drag the divider to resize the side column, or hide it; each side panel folds.
+ *  - optional narration: each step's note is read aloud, and playback waits for the sentence.
+ *  - bookmarks: pinned steps of this run (with a note) as flags on the timeline; part of copied links.
  * Keyboard: Space play/pause, ←/→ step, Shift+←/→ previous / next timeline mark, Home/End jump,
- *  F presentation mode; in a question 1-3 answer, Enter continues.
+ *  F presentation mode, N narration, B bookmark; in a question 1-3 answer, Enter continues.
  */
 /** Step number from `?step=` (2 or more), or 0. */
 function sharedStepOf(raw: string | null): number {
@@ -100,13 +111,19 @@ export class VisualizerTemplate {
   protected readonly prefs = inject(LayoutPrefs);
   protected readonly aside = ASIDE_WIDTH;
   private readonly sound = inject(SoundService);
+  protected readonly speech = inject(SpeechService);
   private readonly library = inject(LibraryService);
   protected readonly presentation = inject(PresentationService);
+  /** Shown under `/embed/…`: title, canvas and transport only. */
+  protected readonly embedded = inject(EmbedService).on;
   /**
    * `?step=N` from a shared link: open the run paused on that step instead of auto-playing.
    * Kept until the run has that many frames (some pages produce frames asynchronously).
    */
-  private pendingStep = sharedStepOf(inject(ActivatedRoute).snapshot.queryParamMap.get('step'));
+  private readonly route = inject(ActivatedRoute);
+  private pendingStep = sharedStepOf(this.route.snapshot.queryParamMap.get('step'));
+  /** Bookmarks of a shared link, added to this browser's once the run has their steps. */
+  private pendingMarks = decodeMarks(this.route.snapshot.queryParamMap.get('marks'));
 
   readonly player = input.required<FramePlayer>();
   readonly code = input<readonly string[]>([]);
@@ -181,6 +198,62 @@ export class VisualizerTemplate {
     computation: () => untracked(() => !!this.myNote()),
   });
   protected readonly link = () => this.shareUrl();
+  /** The full page for this run, from an embedded one. */
+  protected readonly openHref = computed(() => this.shareUrl());
+
+  // bookmarks of this run (topic + input)
+  protected readonly maxMark = MAX_MARK_TEXT;
+  private readonly run = computed(() => {
+    const t = this.topic();
+    return t ? runKey(t.id, this.share()) : '';
+  });
+  protected readonly bookmarks = computed(() => {
+    const total = this.player().total();
+    return this.library.bookmarks(this.run()).filter((m) => m.step <= total);
+  });
+  protected readonly pins = computed(() =>
+    this.bookmarks().map((m) => ({ index: m.step - 1, text: m.text })),
+  );
+  protected readonly markedHere = computed(() =>
+    this.bookmarks().some((m) => m.step === this.player().index() + 1),
+  );
+  /** The bookmarks panel starts open when the run has some. */
+  protected readonly marksOpen = linkedSignal({
+    source: () => this.run(),
+    computation: () => untracked(() => this.bookmarks().length > 0),
+  });
+
+  protected bookmarkStep(): void {
+    const p = this.player();
+    if (!this.topic() || p.total() < 2) return;
+    const step = p.index() + 1;
+    if (this.markedHere()) {
+      this.snackbar.show(`Step ${step} is already bookmarked`, { duration: 1800 });
+      return;
+    }
+    if (!this.library.setBookmark(this.run(), step, '')) {
+      this.snackbar.error('This run has as many bookmarks as it can keep – remove one first');
+      return;
+    }
+    this.marksOpen.set(true);
+    this.snackbar.success(`Step ${step} bookmarked – add a note under Bookmarks`, {
+      duration: 2400,
+    });
+  }
+
+  protected editBookmark(step: number, event: Event): void {
+    this.library.setBookmark(this.run(), step, (event.target as HTMLInputElement).value);
+  }
+
+  protected removeBookmark(step: number): void {
+    this.library.removeBookmark(this.run(), step);
+  }
+
+  protected goToBookmark(step: number): void {
+    const p = this.player();
+    if (p.playing()) p.toggle();
+    p.seek(step - 1);
+  }
 
   protected toggleFavourite(): void {
     const t = this.topic();
@@ -265,6 +338,17 @@ export class VisualizerTemplate {
         p.seek(step - 1);
       });
     });
+    // bookmarks of a shared link: kept once the run is long enough to have their steps
+    effect(() => {
+      const total = this.player().total();
+      const marks = this.pendingMarks;
+      if (!marks.length || !this.run() || total < marks[marks.length - 1].step) return;
+      this.pendingMarks = [];
+      untracked(() => {
+        this.library.importBookmarks(this.run(), marks);
+        this.marksOpen.set(true);
+      });
+    });
     afterNextRender(() => {
       const p = this.player();
       if (this.pendingStep || p.index() > 0) return;
@@ -277,6 +361,17 @@ export class VisualizerTemplate {
       if (!frame || !toneOf || !this.sound.enabled()) return;
       const hz = untracked(() => toneOf(frame));
       if (hz) untracked(() => this.sound.tone(hz, Math.min(140, this.player().transitionMs())));
+    });
+    // narration: read each new note aloud; playback holds the step until the sentence is done
+    effect(() => {
+      const note = this.frame()?.note;
+      if (!note || !this.speech.enabled()) return;
+      untracked(() => this.speech.say(note, this.player().speed()));
+    });
+    effect(() => this.player().setHold(this.speech.enabled() && this.speech.speaking()));
+    inject(DestroyRef).onDestroy(() => {
+      this.speech.stop();
+      this.player().setHold(false);
     });
     // re-trigger the narration fade whenever the note text changes
     effect(() => {
@@ -353,6 +448,19 @@ export class VisualizerTemplate {
     });
   }
 
+  protected toggleNarration(): void {
+    const on = !this.speech.enabled();
+    if (on && !this.speech.supported) {
+      this.snackbar.error('Reading aloud is not available in this browser');
+      return;
+    }
+    this.speech.setEnabled(on);
+    this.snackbar.show(
+      on ? 'Narration on: every step is read aloud, and playback waits for it' : 'Narration off',
+      { duration: 2600 },
+    );
+  }
+
   /** Address of this page with the current input and step, for sharing. */
   shareUrl(): string {
     const loc = this.doc.location;
@@ -363,8 +471,9 @@ export class VisualizerTemplate {
     }
     const step = this.player().index() + 1;
     if (step > 1) params.set('step', String(step));
+    if (this.bookmarks().length) params.set('marks', encodeMarks(this.bookmarks()));
     const query = params.toString();
-    return `${loc.origin}${loc.pathname}${query ? '?' + query : ''}`;
+    return `${loc.origin}${withoutEmbed(loc.pathname)}${query ? '?' + query : ''}`;
   }
 
   protected copyLink(): void {
@@ -461,6 +570,16 @@ export class VisualizerTemplate {
       case 'F':
         event.preventDefault();
         this.presentation.toggle();
+        break;
+      case 'b':
+      case 'B':
+        event.preventDefault();
+        this.bookmarkStep();
+        break;
+      case 'n':
+      case 'N':
+        event.preventDefault();
+        this.toggleNarration();
         break;
       case 'Escape':
         if (this.presentation.on()) this.presentation.stop();

@@ -36,6 +36,30 @@
     border-color: var(--success);
     box-shadow: 0 0 0 1px var(--success);
   }
+
+  &.worst {
+    border-color: var(--warning);
+  }
+}
+
+/* three or four lanes (input cases): narrower columns, still one per lane on wide screens */
+.lanes:has(> .lane:nth-child(3)) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.best-tag {
+  color: var(--success);
+}
+
+.worst-tag {
+  color: var(--warning);
 }
 
 /* fixed height, so the drawings below do not jump from step to step */

@@ -79,4 +79,14 @@ describe('TopicMenu', () => {
       expect.any(Function),
     );
   });
+
+  it('copies an iframe that embeds this run', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const { press } = await render();
+    await press('Copy embed code');
+    expect(writeText).toHaveBeenCalledWith(
+      expect.stringContaining('src="http://x/embed/sorting/bubble?values=3,1&amp;step=2"'),
+    );
+  });
 });

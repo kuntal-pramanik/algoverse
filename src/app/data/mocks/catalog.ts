@@ -1,4 +1,4 @@
-import { CategoryDto, ComplexityDto, TopicDto } from '../models/topic';
+import { CategoryDto, ComplexityDto, DomainDto, TopicDto } from '../models/topic';
 
 const algo = (best: string, average: string, worst: string, space: string): ComplexityDto[] => [
   { label: 'Best', value: best },
@@ -10,10 +10,22 @@ const algo = (best: string, average: string, worst: string, space: string): Comp
 const ops = (...pairs: [string, string][]): ComplexityDto[] =>
   pairs.map(([label, value]) => ({ label, value }));
 
+/**
+ * Top-level navigation groups. Categories of one domain stay next to each other in `CATEGORIES`
+ * (checked by the catalog spec), so the learning path reads domain by domain.
+ */
+export const DOMAINS: readonly DomainDto[] = [
+  { id: 'core', title: 'Core DSA' },
+  { id: 'paradigms', title: 'Paradigms' },
+  { id: 'applied', title: 'Applied' },
+  { id: 'cs', title: 'CS Systems' },
+];
+
 /** Ordered as the recommended learning path (sidebar, home and prev/next follow it). */
 export const CATEGORIES: readonly CategoryDto[] = [
   {
     id: 'linear',
+    domain: 'core',
     title: 'Linear Structures',
     description: 'Arrays, stacks, queues, deques and linked lists.',
     glyph: '▤',
@@ -21,6 +33,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'searching',
+    domain: 'core',
     title: 'Searching',
     description: 'Narrow down a search space step by step.',
     glyph: '⌕',
@@ -28,6 +41,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'sorting',
+    domain: 'core',
     title: 'Sorting',
     description: 'Watch elements compare, swap and settle into order.',
     glyph: '⇅',
@@ -35,6 +49,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'analysis',
+    domain: 'core',
     title: 'Algorithm Analysis',
     description: 'Measure how the work grows with the input – Big-O you can see.',
     glyph: '↗',
@@ -42,6 +57,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'techniques',
+    domain: 'core',
     title: 'Array Techniques',
     description: 'Two pointers, sliding windows, prefix sums and other interview patterns.',
     glyph: '⇆',
@@ -49,6 +65,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'strings',
+    domain: 'core',
     title: 'String Algorithms',
     description:
       'Pattern matching, palindromes and text indexes: KMP, Boyer-Moore, Aho-Corasick and more.',
@@ -57,6 +74,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'trees',
+    domain: 'core',
     title: 'Trees',
     description: 'Hierarchies: BST, AVL, Red-Black, heaps, tries and more.',
     glyph: '⋔',
@@ -64,6 +82,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'hashing',
+    domain: 'core',
     title: 'Hashing',
     description: 'Hash functions, buckets, chaining and probing.',
     glyph: '#',
@@ -71,6 +90,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'graphs',
+    domain: 'core',
     title: 'Graphs',
     description: 'Traversals, shortest paths, spanning trees and pathfinding.',
     glyph: '◎',
@@ -78,6 +98,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'greedy',
+    domain: 'paradigms',
     title: 'Greedy Algorithms',
     description: 'Make the locally best choice at every step – and see when it works.',
     glyph: '★',
@@ -85,6 +106,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'dp',
+    domain: 'paradigms',
     title: 'Dynamic Programming',
     description: 'Fill tables from overlapping sub-problems.',
     glyph: '▦',
@@ -92,6 +114,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'backtracking',
+    domain: 'paradigms',
     title: 'Recursion & Backtracking',
     description: 'Explore, prune and backtrack through decision trees.',
     glyph: '↺',
@@ -99,6 +122,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'games',
+    domain: 'paradigms',
     title: 'Games & Decisions',
     description:
       'Search the moves of a game: minimax, alpha-beta pruning and Monte Carlo tree search.',
@@ -107,6 +131,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'math',
+    domain: 'paradigms',
     title: 'Math & Bits',
     description: 'Number theory and bit tricks: sieve, GCD, fast power, binary.',
     glyph: '∑',
@@ -114,6 +139,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'geometry',
+    domain: 'paradigms',
     title: 'Computational Geometry',
     description: 'Points and shapes: convex hull, closest pair, intersections and Voronoi cells.',
     glyph: '△',
@@ -121,6 +147,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'ml',
+    domain: 'applied',
     title: 'Machine Learning Basics',
     description:
       'Learning from data, number by number: clusters, gradients, neurons and decision trees.',
@@ -129,6 +156,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'systems',
+    domain: 'applied',
     title: 'Algorithms in Real Systems',
     description: 'What runs behind databases, search engines, caches and ZIP files.',
     glyph: '⚙',
@@ -136,6 +164,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'networks',
+    domain: 'applied',
     title: 'Networks & Cryptography',
     description:
       'How bits travel safely: TCP windows and congestion, error codes, key exchange and hashing.',
@@ -144,6 +173,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'design',
+    domain: 'cs',
     title: 'System Design',
     description:
       'Many machines working as one: balance load, split and copy data, agree despite failures – turn a server off and see what happens.',
@@ -152,6 +182,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'os',
+    domain: 'cs',
     title: 'Operating Systems',
     description: 'How one computer runs many programs: sharing the CPU, memory, locks and disks.',
     glyph: '◷',
@@ -159,6 +190,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
   },
   {
     id: 'compiler',
+    domain: 'cs',
     title: 'Compiler Design',
     description:
       'Follow one small program from text to running code: tokens, trees, checks, better code and a machine.',
@@ -325,6 +357,20 @@ export const TOPICS: readonly TopicDto[] = [
     summary: 'Two sorting algorithms race side by side on the same numbers, one step at a time.',
     complexity: ops(['Bubble', 'O(n²)'], ['Merge', 'O(n log n)'], ['Quick', 'O(n log n) avg']),
     tags: ['compare', 'race', 'side by side', 'versus'],
+  },
+  {
+    id: 'sorting-cases',
+    category: 'sorting',
+    title: 'Best vs Worst Input',
+    route: 'sorting/cases',
+    summary:
+      'One sorting algorithm on the same values already sorted, as typed and reversed – best, average and worst case side by side.',
+    complexity: ops(
+      ['Insertion best', 'O(n)'],
+      ['Insertion worst', 'O(n²)'],
+      ['Quick worst', 'O(n²)'],
+    ),
+    tags: ['best case', 'worst case', 'average case', 'input order', 'compare', 'side by side'],
   },
   {
     id: 'sort-sandbox',

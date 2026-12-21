@@ -7,7 +7,7 @@ export interface Box {
   readonly h: number;
 }
 
-export const MAX_ZOOM = 8;
+export const MAX_ZOOM = 12;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -52,6 +52,11 @@ export class ZoomView {
   pan(dx: number, dy: number): void {
     const b = this.box();
     this.lookAt(b.x + b.w / 2 + dx, b.y + b.h / 2 + dy);
+  }
+
+  /** Centres the view on a drawing point (e.g. a click on the minimap). */
+  centreOn(x: number, y: number): void {
+    this.lookAt(x, y);
   }
 
   fit(): void {

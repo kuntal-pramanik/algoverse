@@ -1,4 +1,5 @@
 import { EXTERNAL_MERGE_SORT, externalSortCount } from './external-merge-sort';
+import { SORTING_CASES, arrange } from './sorting-cases';
 
 describe('sorting scenarios', () => {
   it('external merge sort sorts and counts passes, reads and writes', () => {
@@ -29,5 +30,32 @@ describe('sorting scenarios', () => {
     expect(() => EXTERNAL_MERGE_SORT.run({ values: '1 2 3', memory: '2', k: '3' })).toThrow(
       /at most M/,
     );
+  });
+
+  it('best vs worst input: every lane sorts the same values, insertion sort is O(n) vs O(n²)', () => {
+    const values = '38 12 77 5 64 21 90 46 3 55';
+    const sorted = values
+      .split(' ')
+      .map(Number)
+      .sort((a, b) => a - b);
+    expect(arrange('reversed', [3, 1, 2])).toEqual([3, 2, 1]);
+    expect(arrange('typed', [3, 1, 2])).toEqual([3, 1, 2]);
+
+    const last = SORTING_CASES.run({ algo: 'insertion', values }).at(-1)!;
+    const lanes = last.state.lanes!;
+    for (const l of lanes) {
+      const bars = l.scene.panels[0];
+      expect(bars.kind === 'bars' && bars.bars.map((b) => b.value)).toEqual(sorted);
+    }
+    expect(lanes.map((l) => l.title)).toEqual(['Already sorted', 'As typed', 'Reversed']);
+    expect(lanes[0].best && lanes[2].worst).toBe(true);
+    expect(last.vars!['Already sorted: operations']).toBeLessThan(20);
+    expect(last.vars!['Reversed: operations']).toBeGreaterThan(80);
+
+    // a naive quick sort is the other way round: a shuffled order is its best case
+    const quick = SORTING_CASES.run({ algo: 'quick', values }).at(-1)!.state.lanes!;
+    expect(quick[1].best).toBe(true);
+    expect(quick[0].best || quick[2].best).toBe(false);
+    expect(() => SORTING_CASES.run({ algo: 'merge', values: '5 x 7' })).toThrow(/whole number/);
   });
 });

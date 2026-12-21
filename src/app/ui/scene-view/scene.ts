@@ -71,6 +71,8 @@ export interface SceneLane {
   readonly done: boolean;
   /** Won the comparison. */
   readonly best: boolean;
+  /** Did the most work of all lanes (input cases). */
+  readonly worst?: boolean;
   readonly scene: Scene;
 }
 

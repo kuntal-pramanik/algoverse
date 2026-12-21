@@ -1,11 +1,8 @@
 import { Routes } from '@angular/router';
+import { EMBED_PATH } from './core/services/embed';
 
-export const routes: Routes = [
-  {
-    path: '',
-    pathMatch: 'full',
-    loadChildren: () => import('./features/home/home.routes'),
-  },
+/** Every catalog feature; each is also reachable under `/embed/…` (animation and controls only). */
+const FEATURES: Routes = [
   { path: 'sorting', loadChildren: () => import('./features/sorting/sorting.routes') },
   { path: 'searching', loadChildren: () => import('./features/searching/searching.routes') },
   { path: 'linear', loadChildren: () => import('./features/linear/linear.routes') },
@@ -30,6 +27,16 @@ export const routes: Routes = [
   { path: 'games', loadChildren: () => import('./features/games/games.routes') },
   { path: 'ml', loadChildren: () => import('./features/ml/ml.routes') },
   { path: 'networks', loadChildren: () => import('./features/networks/networks.routes') },
+];
+
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadChildren: () => import('./features/home/home.routes'),
+  },
+  ...FEATURES,
   { path: 'patterns', loadChildren: () => import('./features/guide/guide.routes') },
+  { path: EMBED_PATH, children: FEATURES },
   { path: '**', redirectTo: '' },
 ];

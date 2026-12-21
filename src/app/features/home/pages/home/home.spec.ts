@@ -34,17 +34,27 @@ describe('HomePage', () => {
     el.remove();
   });
 
-  it('filters by category and search', async () => {
+  it('filters by area, category and search', async () => {
     const fixture = TestBed.createComponent(HomePage);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const catalog = TestBed.inject(CatalogService);
+    const first = catalog.domains()[0];
+    expect(el.querySelectorAll('.domain-title').length).toBe(catalog.domains().length);
+    expect(el.querySelectorAll('.fchip').length).toBe(0);
+
+    const areas = el.querySelectorAll<HTMLButtonElement>('.dchip');
+    areas[1].click(); // first area
+    await fixture.whenStable();
+    const inArea = first.groups.reduce((n, g) => n + g.topics.length, 0);
+    expect(el.querySelectorAll('a.card').length).toBe(inArea);
     const chips = el.querySelectorAll<HTMLButtonElement>('.fchip');
+    expect(chips.length).toBe(first.groups.length + 1);
     chips[1].click(); // first category
     await fixture.whenStable();
     expect(el.querySelectorAll('a.card').length).toBe(catalog.groups()[0].topics.length);
 
-    chips[0].click();
+    areas[0].click();
     const input = el.querySelector('input[type="search"]') as HTMLInputElement;
     input.value = 'manacher';
     input.dispatchEvent(new Event('input'));

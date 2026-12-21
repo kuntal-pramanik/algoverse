@@ -127,4 +127,28 @@ describe('GraphCanvas', () => {
     expect(scrolls.length).toBe(1);
     expect(scrolls[0]).toBeGreaterThan(400);
   });
+
+  it('shows a minimap while zoomed in and zooms with + / − / 0', async () => {
+    const fixture = TestBed.createComponent(GraphCanvas);
+    const nodes = Array.from({ length: 9 }, (_, i) => ({ id: i, x: i * 60, y: 0, label: `${i}` }));
+    fixture.componentRef.setInput('nodes', nodes);
+    fixture.componentRef.setInput('edges', [{ id: 'a', from: 0, to: 8 }]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const svg = el.querySelector('svg.canvas')!;
+    const key = (k: string) => svg.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
+    expect(el.querySelector('.minimap')).toBeNull();
+    key('+');
+    await fixture.whenStable();
+    const mini = el.querySelector('.minimap')!;
+    expect(mini.querySelectorAll('circle').length).toBe(9);
+    expect(mini.querySelectorAll('line').length).toBe(1);
+    const lens = mini.querySelector('.lens')!;
+    expect(Number(lens.getAttribute('width'))).toBeLessThan(
+      Number(mini.getAttribute('viewBox')!.split(' ')[2]),
+    );
+    key('0');
+    await fixture.whenStable();
+    expect(el.querySelector('.minimap')).toBeNull();
+  });
 });

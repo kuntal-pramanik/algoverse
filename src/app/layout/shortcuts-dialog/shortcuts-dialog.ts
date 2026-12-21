@@ -37,6 +37,8 @@ export class ShortcutsDialog {
         { keys: ['Shift', '← →'], text: 'Previous / next mark on the timeline' },
         { keys: ['Home', 'End'], text: 'First / last step' },
         { keys: ['F'], text: 'Presentation mode on / off' },
+        { keys: ['N'], text: 'Read every step aloud on / off' },
+        { keys: ['B'], text: 'Bookmark this step' },
         { keys: ['1', '2', '3'], text: 'Answer a prediction' },
         { keys: ['Enter'], text: 'Continue after a prediction' },
       ],
@@ -55,6 +57,7 @@ export class ShortcutsDialog {
       items: [
         { keys: ['Ctrl', 'wheel'], text: 'Zoom (or pinch)' },
         { keys: ['drag'], text: 'Move around while zoomed in' },
+        { keys: ['minimap'], text: 'Click or drag to jump to another part' },
       ],
     },
   ];

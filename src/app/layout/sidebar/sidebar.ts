@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -9,20 +11,22 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { CatalogService } from '../../core/services/catalog';
+import { CatalogService, DomainGroup } from '../../core/services/catalog';
 import { LayoutPrefs } from '../../core/services/layout-prefs';
-import { CategoryId } from '../../data/models/topic';
+import { CategoryId, DomainId } from '../../data/models/topic';
 import { Logo } from '../../ui/logo/logo';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 
 /**
  * Category navigation generated from the catalog.
- * - Full mode: collapsible groups (all collapsed except the active one) + quick filter.
- * - Rail mode (desktop, user toggle): category icons that open a flyout of topics.
+ * - Full mode: collapsible domains → collapsible categories (all collapsed except the active
+ *   ones) + quick filter, sticky headers, scroll-edge cues and a "collapse all" control.
+ * - Rail mode (desktop, user toggle): category icons, split by domain, that open a flyout of topics.
  */
 @Component({
   selector: 'sidebar',
@@ -39,6 +43,8 @@ export class Sidebar {
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   protected readonly prefs = inject(LayoutPrefs);
 
   /** Mobile drawer open. */
@@ -47,6 +53,10 @@ export class Sidebar {
 
   protected readonly query = signal('');
   private readonly expanded = signal<ReadonlySet<CategoryId>>(new Set());
+  private readonly openDomains = signal<ReadonlySet<DomainId>>(new Set());
+  /** The topic list has content hidden above / below the visible part. */
+  protected readonly moreAbove = signal(false);
+  protected readonly moreBelow = signal(false);
   protected readonly flyout = signal<CategoryId | null>(null);
   protected readonly flyoutTop = signal(0);
 
@@ -81,22 +91,104 @@ export class Sidebar {
       .filter((g) => g.topics.length > 0);
   });
 
+  /** Filtered groups under their domain (domains without a match left out). */
+  protected readonly sections = computed<DomainGroup[]>(() => {
+    const groups = this.groups();
+    return this.catalog
+      .domains()
+      .map((d) => ({
+        domain: d.domain,
+        groups: groups.filter((g) => g.category.domain === d.domain.id),
+      }))
+      .filter((d) => d.groups.length > 0);
+  });
+
+  /** Rail: every category, split by domain (the rail has no filter). */
+  protected readonly railDomains = this.catalog.domains;
+
+  protected readonly activeDomain = computed(() => {
+    const id = this.activeCategory();
+    return id ? (this.catalog.category(id)?.domain ?? null) : null;
+  });
+
+  /** Something can be collapsed (hidden while filtering, where everything is expanded). */
+  protected readonly anyExpanded = computed(
+    () => !this.query().trim() && (this.expanded().size > 0 || this.openDomains().size > 0),
+  );
+
   protected readonly flyoutGroup = computed(() => {
     const id = this.flyout();
     return id ? this.catalog.groups().find((g) => g.category.id === id) : undefined;
   });
 
   constructor() {
-    // keep the category of the current page expanded; close the flyout on navigation
+    // keep the category (and domain) of the current page expanded, bring its link into view and
+    // close the flyout on navigation
     effect(() => {
       const active = this.activeCategory();
+      const domain = this.activeDomain();
+      this.url();
       untracked(() => {
         this.flyout.set(null);
         if (active && !this.expanded().has(active)) {
           this.expanded.update((s) => new Set([...s, active]));
         }
+        if (domain && !this.openDomains().has(domain)) {
+          this.openDomains.update((s) => new Set([...s, domain]));
+        }
+        afterNextRender(() => this.revealActive(), { injector: this.injector });
       });
     });
+
+    // scroll-edge cues: re-measure when the list scrolls (template) or changes size
+    effect((onCleanup) => {
+      const el = this.scroller()?.nativeElement;
+      if (!el || typeof ResizeObserver === 'undefined') return;
+      const ro = new ResizeObserver(() => this.measureEdges());
+      ro.observe(el);
+      if (el.firstElementChild) ro.observe(el.firstElementChild);
+      onCleanup(() => ro.disconnect());
+    });
+  }
+
+  protected isDomainCollapsed(id: DomainId): boolean {
+    return !this.query().trim() && !this.openDomains().has(id);
+  }
+
+  protected toggleDomain(id: DomainId): void {
+    this.openDomains.update((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  protected collapseAll(): void {
+    this.expanded.set(new Set());
+    this.openDomains.set(new Set());
+    const el = this.scroller()?.nativeElement;
+    if (el) el.scrollTop = 0;
+  }
+
+  protected measureEdges(): void {
+    const el = this.scroller()?.nativeElement;
+    if (!el) return;
+    this.moreAbove.set(el.scrollTop > 1);
+    this.moreBelow.set(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+  }
+
+  /** Scroll the list (never the page) so the current topic sits clear of the sticky headers. */
+  private revealActive(): void {
+    const el = this.scroller()?.nativeElement;
+    const link = el?.querySelector<HTMLElement>('a.sub.active');
+    if (!el || !link) return;
+    const box = el.getBoundingClientRect();
+    const r = link.getBoundingClientRect();
+    const clearTop = 72; // domain + category header
+    if (r.top < box.top + clearTop || r.bottom > box.bottom) {
+      el.scrollTop += r.top - box.top - box.height / 3;
+    }
   }
 
   protected isCollapsed(id: CategoryId): boolean {

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { EmbedService } from '../../core/services/embed';
 import { LayoutPrefs } from '../../core/services/layout-prefs';
 import { CommandPalette } from '../command-palette/command-palette';
 import { SnackbarHost } from '../snackbar-host/snackbar-host';
@@ -23,6 +24,7 @@ const isTyping = (target: EventTarget | null): boolean => {
 })
 export class Shell {
   protected readonly prefs = inject(LayoutPrefs);
+  protected readonly embed = inject(EmbedService);
   protected readonly navOpen = signal(false);
   protected readonly paletteOpen = signal(false);
   protected readonly shortcutsOpen = signal(false);

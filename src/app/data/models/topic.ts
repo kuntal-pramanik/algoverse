@@ -21,6 +21,14 @@ export type CategoryId =
   | 'ml'
   | 'networks';
 
+/** Top-level navigation group of categories (sidebar sections). */
+export type DomainId = 'core' | 'paradigms' | 'applied' | 'cs';
+
+export interface DomainDto {
+  readonly id: DomainId;
+  readonly title: string;
+}
+
 /** One labelled Big-O figure, e.g. `{ label: 'Worst', value: 'O(n²)' }` or `{ label: 'Push', value: 'O(1)' }`. */
 export interface ComplexityDto {
   readonly label: string;
@@ -29,6 +37,8 @@ export interface ComplexityDto {
 
 export interface CategoryDto {
   readonly id: CategoryId;
+  /** Sidebar section the category belongs to. */
+  readonly domain: DomainId;
   readonly title: string;
   readonly description: string;
   /** Short glyph shown in navigation (text, no icon font needed). */

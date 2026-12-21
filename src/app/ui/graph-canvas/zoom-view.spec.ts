@@ -39,4 +39,13 @@ describe('ZoomView', () => {
     v.fit();
     expect(v.box()).toEqual(full());
   });
+
+  it('centres on a point, kept inside the drawing', () => {
+    const v = new ZoomView(full);
+    v.by(4);
+    v.centreOn(300, 100);
+    expect(v.box()).toEqual({ x: 250, y: 75, w: 100, h: 50 });
+    v.centreOn(1000, -50);
+    expect(v.box()).toEqual({ x: 300, y: 0, w: 100, h: 50 });
+  });
 });

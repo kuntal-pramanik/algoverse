@@ -6,6 +6,7 @@
     [class.zoomed]="zoomer.zoom() > 1"
     [class.dragging]="dragging()"
     (wheel)="onWheel($event)"
+    (keydown)="onKey($event)"
     (pointerdown)="onDown($event)"
     (pointermove)="onMove($event)"
     (pointerup)="onUp($event)"
@@ -17,6 +18,7 @@
     [style.aspect-ratio]="full().w + ' / ' + full().h"
     role="img"
     aria-label="Graph visualization"
+    [attr.tabindex]="zoomable() ? 0 : null"
   >
     <defs>
       @for (
@@ -160,4 +162,33 @@
       </svg>
     </button>
   </div>
+}
+@if (zoomer.zoom() > 1) {
+  <svg
+    #mini
+    class="minimap"
+    [style.aspect-ratio]="miniRatio()"
+    [attr.viewBox]="miniBox()"
+    preserveAspectRatio="xMidYMid meet"
+    role="img"
+    aria-label="Overview of the whole drawing – click or drag to move the view"
+    (pointerdown)="onMiniDown($event)"
+    (pointermove)="onMiniMove($event)"
+    (pointerup)="onMiniUp()"
+    (pointercancel)="onMiniUp()"
+  >
+    @for (e of miniEdges(); track e.id) {
+      <line [attr.x1]="e.x1" [attr.y1]="e.y1" [attr.x2]="e.x2" [attr.y2]="e.y2" />
+    }
+    @for (pn of placedNodes(); track pn.node.id) {
+      <circle [class]="pn.cls" [attr.cx]="pn.node.x" [attr.cy]="pn.node.y" [attr.r]="pn.r" />
+    }
+    <rect
+      class="lens"
+      [attr.x]="view().x"
+      [attr.y]="view().y"
+      [attr.width]="view().w"
+      [attr.height]="view().h"
+    />
+  </svg>
 }

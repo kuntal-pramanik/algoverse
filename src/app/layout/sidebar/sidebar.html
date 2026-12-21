@@ -11,54 +11,60 @@
 
   @if (rail()) {
     <!-- ── Rail: icons + flyouts ─────────────────────────────────── -->
-    <div class="scroll rail-list">
-      <a
-        routerLink="/"
-        class="rail-btn home"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        tooltip="Overview"
-        tooltipPlacement="right"
-        aria-label="Overview"
-        (click)="onNavigate()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M3 11.5 12 4l9 7.5M5 10v10h14V10" />
-        </svg>
-      </a>
-      <a
-        routerLink="/patterns"
-        class="rail-btn home"
-        routerLinkActive="active"
-        tooltip="Problem patterns"
-        tooltipPlacement="right"
-        aria-label="Problem patterns"
-        (click)="onNavigate()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="m15.5 8.5-2 5-5 2 2-5z" />
-        </svg>
-      </a>
-      <span class="sep"></span>
-      @for (g of groups(); track g.category.id) {
-        <button
-          type="button"
-          class="rail-btn cat-glyph"
-          [style.--acc]="g.category.accent"
-          [class.active]="activeCategory() === g.category.id"
-          [class.open]="flyout() === g.category.id"
-          [attr.aria-label]="g.category.title"
-          [attr.aria-expanded]="flyout() === g.category.id"
-          aria-haspopup="menu"
-          [tooltip]="flyout() === g.category.id ? null : g.category.title"
-          [tooltipHint]="g.topics.length + ''"
-          tooltipPlacement="right"
-          (click)="openFlyout(g.category.id, $event)"
-        >
-          {{ g.category.glyph }}
-        </button>
-      }
+    <div class="scroll-wrap" [class.more-above]="moreAbove()" [class.more-below]="moreBelow()">
+      <div #scroller class="scroll" (scroll)="measureEdges()">
+        <div class="rail-list">
+          <a
+            routerLink="/"
+            class="rail-btn home"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            tooltip="Overview"
+            tooltipPlacement="right"
+            aria-label="Overview"
+            (click)="onNavigate()"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 11.5 12 4l9 7.5M5 10v10h14V10" />
+            </svg>
+          </a>
+          <a
+            routerLink="/patterns"
+            class="rail-btn home"
+            routerLinkActive="active"
+            tooltip="Problem patterns"
+            tooltipPlacement="right"
+            aria-label="Problem patterns"
+            (click)="onNavigate()"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="m15.5 8.5-2 5-5 2 2-5z" />
+            </svg>
+          </a>
+          @for (d of railDomains(); track d.domain.id) {
+            <span class="sep" aria-hidden="true"></span>
+            @for (g of d.groups; track g.category.id) {
+              <button
+                type="button"
+                class="rail-btn cat-glyph"
+                [style.--acc]="g.category.accent"
+                [class.active]="activeCategory() === g.category.id"
+                [class.open]="flyout() === g.category.id"
+                [attr.aria-label]="g.category.title"
+                [attr.aria-expanded]="flyout() === g.category.id"
+                aria-haspopup="menu"
+                [tooltip]="flyout() === g.category.id ? null : g.category.title"
+                [tooltipHint]="g.topics.length + ''"
+                tooltipPlacement="right"
+                (click)="openFlyout(g.category.id, $event)"
+              >
+                {{ g.category.glyph }}
+              </button>
+            }
+          }
+        </div>
+      </div>
     </div>
   } @else {
     <!-- ── Full sidebar ──────────────────────────────────────────── -->
@@ -80,86 +86,144 @@
         [value]="query()"
         (input)="query.set($any($event.target).value)"
       />
+      @if (anyExpanded()) {
+        <button
+          type="button"
+          class="collapse-all -mr-1 grid size-5.5 cursor-pointer place-items-center rounded-md text-dim hover:bg-(--surface-hover) hover:text-(--text)"
+          aria-label="Collapse all"
+          tooltip="Collapse all"
+          tooltipPlacement="bottom"
+          (click)="collapseAll()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-3.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="m7 20 5-5 5 5M7 4l5 5 5-5" />
+          </svg>
+        </button>
+      }
     </div>
 
-    <div class="scroll">
-      <a
-        routerLink="/"
-        class="link mb-2"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        (click)="onNavigate()"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="size-4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-        >
-          <path d="M3 11.5 12 4l9 7.5M5 10v10h14V10" />
-        </svg>
-        Overview
-      </a>
-      <a routerLink="/patterns" class="link mb-2" routerLinkActive="active" (click)="onNavigate()">
-        <svg
-          viewBox="0 0 24 24"
-          class="size-4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-        >
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="m15.5 8.5-2 5-5 2 2-5z" />
-        </svg>
-        Problem patterns
-      </a>
-
-      @for (g of groups(); track g.category.id) {
-        <section class="mb-0.5">
-          <button
-            type="button"
-            class="group"
-            [class.current]="activeCategory() === g.category.id"
-            [attr.aria-expanded]="!isCollapsed(g.category.id)"
-            (click)="toggle(g.category.id)"
+    <div class="scroll-wrap" [class.more-above]="moreAbove()" [class.more-below]="moreBelow()">
+      <div #scroller class="scroll" (scroll)="measureEdges()">
+        <div>
+          <a
+            routerLink="/"
+            class="link mb-2"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="onNavigate()"
           >
-            <span class="cat-glyph glyph" [style.--acc]="g.category.accent">{{
-              g.category.glyph
-            }}</span>
-            <span class="flex-1 truncate text-left">{{ g.category.title }}</span>
-            <span class="count">{{ g.topics.length }}</span>
             <svg
               viewBox="0 0 24 24"
-              class="chev"
-              [class.rot]="isCollapsed(g.category.id)"
+              class="size-4"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="1.8"
             >
-              <path d="m6 9 6 6 6-6" />
+              <path d="M3 11.5 12 4l9 7.5M5 10v10h14V10" />
             </svg>
-          </button>
-          @if (!isCollapsed(g.category.id)) {
-            <ul class="topics">
-              @for (t of g.topics; track t.id) {
-                <li>
-                  <a
-                    [routerLink]="'/' + t.route"
-                    routerLinkActive="active"
-                    class="link sub"
-                    (click)="onNavigate()"
-                  >
-                    <span class="truncate">{{ t.title }}</span>
-                  </a>
-                </li>
+            Overview
+          </a>
+          <a
+            routerLink="/patterns"
+            class="link mb-2"
+            routerLinkActive="active"
+            (click)="onNavigate()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="m15.5 8.5-2 5-5 2 2-5z" />
+            </svg>
+            Problem patterns
+          </a>
+
+          @for (d of sections(); track d.domain.id) {
+            <section class="domain-sec not-first:mt-0.5">
+              <button
+                type="button"
+                class="domain"
+                [class.current]="activeDomain() === d.domain.id"
+                [attr.aria-expanded]="!isDomainCollapsed(d.domain.id)"
+                (click)="toggleDomain(d.domain.id)"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="chev"
+                  [class.rot]="isDomainCollapsed(d.domain.id)"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+                <span class="flex-1 truncate text-left">{{ d.domain.title }}</span>
+                <span class="count">{{ d.groups.length }}</span>
+              </button>
+              @if (!isDomainCollapsed(d.domain.id)) {
+                <div class="domain-body">
+                  @for (g of d.groups; track g.category.id) {
+                    <section class="mb-0.5">
+                      <button
+                        type="button"
+                        class="group"
+                        [class.expanded]="!isCollapsed(g.category.id)"
+                        [class.current]="activeCategory() === g.category.id"
+                        [attr.aria-expanded]="!isCollapsed(g.category.id)"
+                        (click)="toggle(g.category.id)"
+                      >
+                        <span class="cat-glyph glyph" [style.--acc]="g.category.accent">{{
+                          g.category.glyph
+                        }}</span>
+                        <span class="flex-1 truncate text-left">{{ g.category.title }}</span>
+                        <span class="count">{{ g.topics.length }}</span>
+                        <svg
+                          viewBox="0 0 24 24"
+                          class="chev"
+                          [class.rot]="isCollapsed(g.category.id)"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                      @if (!isCollapsed(g.category.id)) {
+                        <ul class="topics">
+                          @for (t of g.topics; track t.id) {
+                            <li>
+                              <a
+                                [routerLink]="'/' + t.route"
+                                routerLinkActive="active"
+                                class="link sub"
+                                (click)="onNavigate()"
+                              >
+                                <span class="truncate">{{ t.title }}</span>
+                              </a>
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </section>
+                  }
+                </div>
               }
-            </ul>
+            </section>
+          } @empty {
+            <p class="px-3 py-6 text-center text-xs text-dim">No topics match “{{ query() }}”.</p>
           }
-        </section>
-      } @empty {
-        <p class="px-3 py-6 text-center text-xs text-dim">No topics match “{{ query() }}”.</p>
-      }
+        </div>
+      </div>
     </div>
   }
 

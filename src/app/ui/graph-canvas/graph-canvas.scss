@@ -250,3 +250,36 @@ $ease: cubic-bezier(0.65, 0, 0.35, 1);
     transform: scale(0.3);
   }
 }
+
+/* overview of the whole drawing while zoomed in (bottom left, clear of the zoom buttons) */
+.minimap {
+  position: absolute;
+  left: 0.4rem;
+  bottom: 0.4rem;
+  width: 8.5rem;
+  max-height: 6.5rem;
+  padding: 0.2rem;
+  border-radius: 0.5rem;
+  background: var(--glass-strong);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  cursor: crosshair;
+  touch-action: none;
+
+  line {
+    stroke: var(--border-strong);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  circle {
+    fill: var(--vs-fill);
+  }
+
+  .lens {
+    fill: var(--primary-soft);
+    stroke: var(--primary);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+}

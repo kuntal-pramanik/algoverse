@@ -1,8 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { EmbedService } from '../../core/services/embed';
 import { LayoutPrefs } from '../../core/services/layout-prefs';
+import { LibraryService } from '../../core/services/library';
+import { SpeechService } from '../../core/services/speech';
 import { StepPlayer } from '../../shared/player/step-player';
 import { VisualizerTemplate } from './visualizer-template';
 
@@ -126,7 +129,7 @@ describe('VisualizerTemplate', () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const toggle = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      '.predict-toggle',
+      '[aria-label="Predict"]',
     )!;
     toggle.click();
     await fixture.whenStable();
@@ -165,5 +168,67 @@ describe('VisualizerTemplate', () => {
     expect(tpl.shareUrl()).toMatch(/\?step=2$/);
     fixture.componentInstance.player.seek(0);
     expect(tpl.shareUrl()).not.toContain('step=');
+  });
+
+  it('bookmarks steps with B, shows them as flags and puts them in the share link', async () => {
+    localStorage.clear();
+    const fixture = TestBed.createComponent(Host);
+    const player = fixture.componentInstance.player;
+    player.load(Array.from({ length: 6 }, (_, i) => ({ state: i, note: `note ${i}` })));
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const tpl = fixture.debugElement.query(By.directive(VisualizerTemplate))
+      .componentInstance as VisualizerTemplate;
+    player.seek(3);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'b' }));
+    await fixture.whenStable();
+    expect(el.querySelectorAll('.pin').length).toBe(1);
+    const note = el.querySelector<HTMLInputElement>('[aria-label="Note for step 4"]')!;
+    note.value = 'halfway';
+    note.dispatchEvent(new Event('input'));
+    expect(TestBed.inject(LibraryService).bookmarks('bubble')).toEqual([
+      { step: 4, text: 'halfway' },
+    ]);
+    expect(decodeURIComponent(tpl.shareUrl())).toContain('marks=4~halfway');
+
+    player.first();
+    el.querySelector<HTMLButtonElement>('[aria-label="Go to step 4"]')!.click();
+    expect(player.index()).toBe(3);
+    el.querySelector<HTMLButtonElement>('[aria-label="Remove the bookmark on step 4"]')!.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('.pin').length).toBe(0);
+    localStorage.clear();
+  });
+
+  it('reads each new step aloud while narration is on', async () => {
+    const speech = TestBed.inject(SpeechService);
+    const said: string[] = [];
+    Object.defineProperty(speech, 'supported', { get: () => true });
+    vi.spyOn(speech, 'setEnabled');
+    vi.spyOn(speech, 'say').mockImplementation((note: string) => void said.push(note));
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    speech.setEnabled(true);
+    await fixture.whenStable();
+    fixture.componentInstance.player.seek(1);
+    await fixture.whenStable();
+    expect(said).toEqual(['first note', 'second note']);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'n' }));
+    expect(speech.setEnabled).toHaveBeenCalledWith(false);
+  });
+
+  it('shows only the title, canvas and transport when embedded', async () => {
+    TestBed.overrideProvider(EmbedService, { useValue: { on: signal(true) } });
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent).toContain('Bubble Sort');
+    expect(el.querySelector('.canvas-content')).toBeTruthy();
+    expect(el.querySelector('player-controls')).toBeTruthy();
+    for (const gone of ['lesson-card', 'code-panel', 'topic-menu', '.pager', '.inputs'])
+      expect(el.querySelector(gone)).toBeNull();
+    const out = [...el.querySelectorAll('a')].find((a) => a.textContent?.includes('Open in'))!;
+    expect(out.getAttribute('target')).toBe('_blank');
+    expect(out.getAttribute('href')).not.toContain('/embed');
   });
 });

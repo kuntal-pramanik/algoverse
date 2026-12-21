@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { embedCode } from '../../core/services/embed';
 import { ExportService } from '../../core/services/exporter';
 import { LibraryService, SavedInput } from '../../core/services/library';
 import { PresentationService } from '../../core/services/presentation';
@@ -77,6 +78,20 @@ export class TopicMenu {
   protected present(): void {
     this.open.set(false);
     this.presentation.start();
+  }
+
+  /** Copies an iframe that shows this run (input, step and bookmarks) on another page. */
+  protected copyEmbed(): void {
+    this.open.set(false);
+    const clip = globalThis.navigator?.clipboard;
+    if (!clip) {
+      this.snackbar.error('Clipboard is not available in this browser');
+      return;
+    }
+    clip.writeText(embedCode(this.link()(), this.topic().title)).then(
+      () => this.snackbar.success('Embed code copied – paste it into a slide, course page or blog'),
+      () => this.snackbar.error('Could not copy – check the browser permission'),
+    );
   }
 
   protected async download(kind: 'png' | 'svg' | 'gif'): Promise<void> {

@@ -76,7 +76,18 @@
 
   <!-- phones: the scrubber takes its own row above the buttons -->
   <div class="order-first flex basis-full items-center gap-3 sm:order-none sm:flex-1 sm:basis-0">
-    <div class="track flex-1" [class.marked]="ticks().length">
+    <div class="track flex-1" [class.marked]="ticks().length" [class.pinned]="flags().length">
+      @for (f of flags(); track f.index) {
+        <button
+          type="button"
+          tabindex="-1"
+          class="pin"
+          [style.--at]="f.at"
+          [attr.aria-label]="f.label"
+          [tooltip]="f.label"
+          (click)="player().seek(f.index)"
+        ></button>
+      }
       <!-- shortcut for the mouse; the keyboard has Shift + ←/→ -->
       @for (t of ticks(); track t.index) {
         <button

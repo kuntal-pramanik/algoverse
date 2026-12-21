@@ -1,23 +1,34 @@
 <a href="#main" class="skip">Skip to content</a>
 <!-- the sidebar depends on a browser-only preference (rail mode): render it client-side -->
-<sidebar ngSkipHydration class="chrome" [open]="navOpen()" (navigate)="navOpen.set(false)" />
-@if (navOpen()) {
-  <div class="scrim lg:hidden" (click)="navOpen.set(false)" aria-hidden="true"></div>
+<!-- embedded (/embed/…, e.g. in an iframe on a slide): the page alone, no navigation -->
+@if (!embed.on()) {
+  <sidebar ngSkipHydration class="chrome" [open]="navOpen()" (navigate)="navOpen.set(false)" />
+  @if (navOpen()) {
+    <div class="scrim lg:hidden" (click)="navOpen.set(false)" aria-hidden="true"></div>
+  }
 }
-<div class="main" [class.rail]="prefs.sidebarCollapsed()">
-  <topbar
-    class="chrome"
-    (menu)="navOpen.set(true)"
-    (openSearch)="paletteOpen.set(true)"
-    (shortcuts)="shortcutsOpen.set(true)"
-  />
-  <main id="main" class="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+<div class="main" [class.rail]="prefs.sidebarCollapsed()" [class.bare]="embed.on()">
+  @if (!embed.on()) {
+    <topbar
+      class="chrome"
+      (menu)="navOpen.set(true)"
+      (openSearch)="paletteOpen.set(true)"
+      (shortcuts)="shortcutsOpen.set(true)"
+    />
+  }
+  <main
+    id="main"
+    class="w-full"
+    [class]="embed.on() ? 'p-2 sm:p-3' : 'px-4 py-6 sm:px-6 lg:px-8 lg:py-8'"
+  >
     <router-outlet />
   </main>
-  <footer class="chrome px-6 pb-8 text-center text-xs text-dim">
-    Kuntal Pramanik · AlgoVerse · built with Angular signals - all data is generated in your
-    browser.
-  </footer>
+  @if (!embed.on()) {
+    <footer class="chrome px-6 pb-8 text-center text-xs text-dim">
+      Kuntal Pramanik · AlgoVerse · built with Angular signals - all data is generated in your
+      browser.
+    </footer>
+  }
 </div>
 <command-palette [(open)]="paletteOpen" (shortcuts)="shortcutsOpen.set(true)" />
 <shortcuts-dialog [(open)]="shortcutsOpen" />

@@ -29,4 +29,21 @@ describe('PlayerControls', () => {
     tick.click();
     expect(player.index()).toBe(3);
   });
+
+  it('draws bookmarks as flags that jump to their step', async () => {
+    const player = new StepPlayer<number>();
+    player.load([0, 1, 2, 3, 4].map((state) => ({ state, note: '' })));
+    const fixture = TestBed.createComponent(PlayerControls);
+    fixture.componentRef.setInput('player', player);
+    fixture.componentRef.setInput('pins', [
+      { index: 2, text: 'pivot' },
+      { index: 9, text: 'not in this run' },
+    ]);
+    await fixture.whenStable();
+    const pins = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.pin');
+    expect(pins.length).toBe(1);
+    expect(pins[0].getAttribute('aria-label')).toBe('Bookmark, step 3: pivot');
+    pins[0].click();
+    expect(player.index()).toBe(2);
+  });
 });

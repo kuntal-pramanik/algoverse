@@ -13,6 +13,13 @@ export default [
     },
   },
   {
+    path: 'cases',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/sorting-cases').then((m) => m.SORTING_CASES),
+    },
+  },
+  {
     path: 'sandbox',
     loadComponent: () => import('./pages/sort-sandbox/sort-sandbox').then((m) => m.SortSandboxPage),
   },

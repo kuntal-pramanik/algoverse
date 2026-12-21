@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog';
 import { LibraryService } from '../../../../core/services/library';
 import { thumbKind } from '../../../../data/mocks/thumbs';
-import { CategoryId, TopicDto } from '../../../../data/models/topic';
+import { CategoryId, DomainId, TopicDto } from '../../../../data/models/topic';
 import { ComplexityBadges } from '../../../../ui/complexity-badges/complexity-badges';
 import { Select, SelectOption } from '../../../../ui/select/select';
 import { TopicThumb } from '../../../../ui/topic-thumb/topic-thumb';
@@ -68,22 +68,51 @@ export class HomePage {
   // ── topic explorer ──────────────────────────────────────────────
   protected readonly query = signal('');
   protected readonly filter = signal<CategoryFilter>('all');
+  protected readonly domain = signal<DomainId | 'all'>('all');
 
+  /** Domain chips with their number of topics. */
+  protected readonly domainChips = computed(() =>
+    this.catalog.domains().map((d) => ({
+      domain: d.domain,
+      count: d.groups.reduce((n, g) => n + g.topics.length, 0),
+    })),
+  );
+  /** Category chips of the chosen domain (none while every domain is shown). */
+  protected readonly categoryChips = computed(() => {
+    const d = this.domain();
+    return d === 'all' ? [] : (this.catalog.domains().find((x) => x.domain.id === d)?.groups ?? []);
+  });
+
+  /** Matching topics, by domain and then by category. */
   protected readonly explorer = computed(() => {
     const hits = this.query().trim() ? new Set(this.catalog.search(this.query())) : null;
     const f = this.filter();
+    const d = this.domain();
     return this.catalog
-      .groups()
-      .filter((g) => f === 'all' || g.category.id === f)
-      .map((g) => ({
-        ...g,
-        topics: hits ? g.topics.filter((t) => hits.has(t)) : g.topics,
+      .domains()
+      .filter((x) => d === 'all' || x.domain.id === d)
+      .map((x) => ({
+        domain: x.domain,
+        groups: x.groups
+          .filter((g) => f === 'all' || g.category.id === f)
+          .map((g) => ({ ...g, topics: hits ? g.topics.filter((t) => hits.has(t)) : g.topics }))
+          .filter((g) => g.topics.length > 0),
       }))
-      .filter((g) => g.topics.length > 0);
+      .filter((x) => x.groups.length > 0);
   });
   protected readonly resultCount = computed(() =>
-    this.explorer().reduce((n, g) => n + g.topics.length, 0),
+    this.explorer().reduce((n, x) => n + x.groups.reduce((m, g) => m + g.topics.length, 0), 0),
   );
+
+  protected setDomain(id: DomainId | 'all'): void {
+    this.domain.set(id);
+    this.filter.set('all');
+  }
+
+  protected clearSearch(): void {
+    this.query.set('');
+    this.setDomain('all');
+  }
 
   // ── cheat sheet ─────────────────────────────────────────────────
   protected readonly sheetCategory = signal<CategoryId>('sorting');
