@@ -24,6 +24,8 @@ paths:
 - Visual-state colours: `vs-default | vs-active | vs-compare | vs-swap | vs-sorted | vs-pivot |
 vs-visited | vs-path | vs-found | vs-muted | vs-new | vs-removed | vs-frontier` (global classes
   exposing `--vs-fill` / `--vs-stroke` / `--vs-text`).
+- Every new token needs values that work in `high-contrast` (dark and light), and every new visual state
+  an entry in the `color-safe` block of `src/styles.css`.
 - Layouts must work from 360 px wide upwards; canvases scroll horizontally instead of overflowing.
 
 ## Premium surfaces, tooltips & toasts

@@ -1,0 +1,64 @@
+@let s = scene();
+@if (s.chips?.length) {
+  <div class="flex flex-wrap gap-2">
+    @for (c of s.chips; track c.label) {
+      <span class="chip"
+        >{{ c.label }} <b class="font-mono">{{ c.value }}</b></span
+      >
+    }
+  </div>
+}
+@for (p of s.panels; track p.label) {
+  <section class="block">
+    <h3 class="panel-title mb-2">{{ p.label }}</h3>
+    @switch (p.kind) {
+      @case ('cells') {
+        @if (p.cells.length) {
+          <array-cells
+            [cells]="p.cells"
+            [pointers]="p.pointers ?? []"
+            [size]="p.size ?? 44"
+            [gap]="8"
+          />
+        } @else {
+          <p class="text-xs text-dim">empty</p>
+        }
+      }
+      @case ('bars') {
+        <bar-chart [bars]="p.bars" [height]="p.height ?? 180" [max]="p.max" />
+      }
+      @case ('graph') {
+        @if (p.nodes.length) {
+          <div class="stage">
+            <graph-canvas
+              class="mx-auto"
+              [style.min-width.px]="graphWidth(p) * 0.62"
+              [style.max-width.px]="graphWidth(p) * 1.2"
+              [nodes]="p.nodes"
+              [edges]="p.edges"
+              [radius]="p.radius ?? 22"
+              [minHeight]="0"
+            />
+          </div>
+        } @else {
+          <p class="text-xs text-dim">empty</p>
+        }
+      }
+      @case ('matrix') {
+        <matrix-grid
+          [rows]="p.rows"
+          [rowHeaders]="p.rowHeaders"
+          [colHeaders]="p.colHeaders"
+          [cellSize]="p.cellSize ?? 44"
+          [rowHeight]="rowHeight(p)"
+        />
+      }
+      @case ('spans') {
+        <span-chart [spans]="p.spans" [min]="p.min" [max]="p.max" />
+      }
+      @case ('plane') {
+        <plane-view [data]="p" />
+      }
+    }
+  </section>
+}

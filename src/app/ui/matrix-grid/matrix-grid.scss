@@ -30,16 +30,16 @@
 .cell {
   position: relative;
   width: var(--size);
-  height: var(--size);
+  height: var(--row);
   display: grid;
   place-items: center;
-  border-radius: calc(var(--size) * 0.18);
+  border-radius: calc(var(--row) * 0.18);
   background: var(--vs-fill);
   border: 1px solid var(--vs-stroke);
   color: var(--vs-text);
   box-shadow: 0 0 0 2px var(--vs-glow);
   font-family: var(--font-mono);
-  font-size: calc(var(--size) * 0.32);
+  font-size: calc(var(--row) * 0.32);
   font-weight: 600;
   transition:
     background 0.25s,

@@ -343,9 +343,9 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <p class="lede">AlgoVerse is a browser-only, interactive visualizer for data structures and algorithms. Every topic animates step by step, explains each move in plain language, highlights the matching pseudocode line and shows the live calculations behind it.</p>
   <p>It is built as a learning tool for beginners and a quick reference for experienced developers: open any topic, read a short lesson, press play (or step manually), feed in your own input and watch the algorithm react. There is no backend &mdash; all data is generated or mocked in the browser.</p>
   <div class="stats">
-    <div class="stat"><b>107</b><span>Visualizations</span></div>
-    <div class="stat"><b>14</b><span>Categories</span></div>
-    <div class="stat"><b>612</b><span>Unit tests &times; 2 runners</span></div>
+    <div class="stat"><b>149</b><span>Visualizations</span></div>
+    <div class="stat"><b>15</b><span>Categories</span></div>
+    <div class="stat"><b>820</b><span>Unit tests &times; 2 runners</span></div>
     <div class="stat"><b>0</b><span>Backend calls</span></div>
   </div>
   <div class="statusbar">
@@ -356,11 +356,11 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   </div>
   <h2 id="ov-read">How to read this guide</h2>
   <div class="cards">
-    <div class="card"><h4>What it does?</h4><p>Catalogue of the 14 categories, the features every visualizer shares and the learning tools.</p></div>
+    <div class="card"><h4>What it does?</h4><p>Catalogue of the 15 categories, the features every visualizer shares and the learning tools.</p></div>
     <div class="card"><h4>Why &amp; How</h4><p>The runtime model (engine → frames → player → renderer) and the reasoning behind each design decision.</p></div>
-    <div class="card"><h4>UI Behavior</h4><p>Navigation, theming, sidebar, palette, tooltips, toasts, clock and keyboard shortcuts.</p></div>
+    <div class="card"><h4>UI Behavior</h4><p>Navigation, theming and viewing aids, sidebar, palette, panels, zoom, tooltips, toasts and keyboard shortcuts.</p></div>
     <div class="card"><h4>Architecture</h4><p>Folder layout, dependency rules, routing and the catalogue as single source of truth.</p></div>
-    <div class="card"><h4>Developer Guide</h4><p>Setup, commands, conventions and a step-by-step recipe for adding a visualizer.</p></div>
+    <div class="card"><h4>Developer Guide</h4><p>Setup, commands, conventions and a step-by-step recipes for adding a visualizer.</p></div>
     <div class="card"><h4>Quality &amp; CI</h4><p>Lint, format, type-check, two test runners, git hooks and the GitHub Actions pipeline.</p></div>
   </div>
 </section>
@@ -371,39 +371,40 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <nav class="subnav"><a href="#f-catalog">1. Topic catalogue</a><a href="#f-page">2. Anatomy of a visualizer page</a><a href="#f-input">3. Your own input</a><a href="#f-tools">4. Learning tools</a></nav>
 
   <h2 id="f-catalog">1. Topic catalogue</h2>
-  <p>107 topics grouped into 14 categories. Categories only group topics &mdash; any topic can be opened at any time; there is no prescribed order or progress tracking.</p>
+  <p>149 topics grouped into 15 categories. Categories only group topics &mdash; any topic can be opened at any time; there is no prescribed order or progress tracking.</p>
   <div class="tscroll"><table>
     <thead><tr><th>Category</th><th>#</th><th>Topics</th></tr></thead>
     <tbody>
-      <tr><td><strong>Linear structures</strong></td><td>7</td><td>Array, stack (+ bracket checker), queue &amp; circular queue, deque, singly/doubly/circular linked list, Floyd cycle detection, merge two sorted lists</td></tr>
-      <tr><td><strong>Searching</strong></td><td>8</td><td>Linear, binary, jump, interpolation, exponential, ternary, Fibonacci search, lower &amp; upper bound</td></tr>
-      <tr><td><strong>Sorting</strong></td><td>18</td><td>Bubble, selection, insertion, cocktail, shell, merge, quick, heap, counting, radix, comb, gnome, odd-even, cycle, pancake, bucket + <strong>Sorting Race</strong> (two sorts side by side) + <strong>Write Your Own Sort</strong> (JavaScript sandbox)</td></tr>
+      <tr><td><strong>Linear structures</strong></td><td>8</td><td>Array, stack (+ bracket checker), queue &amp; circular queue, deque, singly/doubly/circular linked list, Floyd cycle detection, merge two sorted lists, reverse in k-groups</td></tr>
+      <tr><td><strong>Searching</strong></td><td>10</td><td>Linear, binary, jump, interpolation, exponential, ternary, Fibonacci search, lower &amp; upper bound, quickselect, binary search on the answer</td></tr>
+      <tr><td><strong>Sorting</strong></td><td>22</td><td>Bubble, selection, insertion, cocktail, shell, merge, quick, heap, counting, radix, comb, gnome, odd-even, cycle, pancake, bucket, 3-way quick, dual-pivot quick, introsort, Timsort + <strong>Sorting Race</strong> (two sorts side by side) + <strong>Write Your Own Sort</strong> (JavaScript sandbox)</td></tr>
       <tr><td><strong>Algorithm analysis</strong></td><td>1</td><td><strong>Complexity Lab</strong> &mdash; counts operations on growing inputs, plots them and fits the growth class</td></tr>
-      <tr><td><strong>Array techniques</strong></td><td>6</td><td>Two pointers, sliding window, prefix sums, Kadane, Dutch national flag, monotonic stack</td></tr>
-      <tr><td><strong>Strings</strong></td><td>6</td><td>Naive, KMP, Rabin-Karp, Boyer-Moore, Z-algorithm, Manacher</td></tr>
-      <tr><td><strong>Trees</strong></td><td>10</td><td>BST (+ traversals), AVL, red-black, binary heap, trie, segment tree, union-find, Fenwick tree, B-tree, LCA</td></tr>
-      <tr><td><strong>Hashing</strong></td><td>3</td><td>Hash table (chaining / linear / quadratic / double hashing, rehash), LRU cache, Bloom filter</td></tr>
-      <tr><td><strong>Graphs</strong></td><td>15</td><td>BFS, DFS, Dijkstra, Bellman-Ford, Prim, Kruskal, topological sort, grid pathfinding (A*, …), components, cycle detection, bipartite, Floyd-Warshall, SCC, bridges &amp; articulation points, max flow</td></tr>
+      <tr><td><strong>Array techniques</strong></td><td>8</td><td>Two pointers, sliding window, prefix sums, Kadane, Dutch national flag, monotonic stack, merge intervals, trapping rain water</td></tr>
+      <tr><td><strong>Strings</strong></td><td>9</td><td>Naive, KMP, Rabin-Karp, Boyer-Moore, Z-algorithm, Manacher, Aho-Corasick, suffix array, string hashing</td></tr>
+      <tr><td><strong>Trees</strong></td><td>19</td><td>BST (+ traversals), AVL, red-black, binary heap, trie, segment tree, union-find, Fenwick tree, B-tree, LCA, running median, top K, skip list, treap, splay tree, B+ tree, lazy propagation, sparse table, build tree from traversals</td></tr>
+      <tr><td><strong>Hashing</strong></td><td>4</td><td>Hash table (chaining / linear / quadratic / double hashing, rehash), LRU cache, LFU cache, Bloom filter</td></tr>
+      <tr><td><strong>Graphs</strong></td><td>19</td><td>BFS, DFS, Dijkstra, Bellman-Ford, Prim, Kruskal, topological sort, grid pathfinding (A*, bidirectional, jump point …), components, cycle detection, bipartite, Floyd-Warshall, SCC, bridges &amp; articulation points, max flow, Tarjan's SCC, Euler path, 0-1 BFS, bipartite matching</td></tr>
       <tr><td><strong>Greedy</strong></td><td>5</td><td>Activity selection, fractional knapsack, Huffman coding, job sequencing, coin change (vs DP)</td></tr>
-      <tr><td><strong>Dynamic programming</strong></td><td>12</td><td>Fibonacci, LCS, 0/1 knapsack, edit distance, coin change, LIS, matrix chain, rod cutting, subset sum, min path sum, LPS, word break</td></tr>
+      <tr><td><strong>Dynamic programming</strong></td><td>17</td><td>Fibonacci, LCS, 0/1 knapsack, edit distance, coin change, LIS, matrix chain, rod cutting, subset sum, min path sum, LPS, word break, travelling salesman (bitmask), tree DP, digit DP, egg drop, burst balloons</td></tr>
       <tr><td><strong>Backtracking</strong></td><td>9</td><td>N-Queens, Tower of Hanoi, Sudoku, subsets &amp; permutations, rat in a maze, graph colouring, knight's tour, combination sum, word search</td></tr>
-      <tr><td><strong>Math &amp; bits</strong></td><td>5</td><td>Sieve of Eratosthenes, GCD/LCM (extended Euclid), fast power, bit manipulation, base conversion</td></tr>
-      <tr><td><strong>Geometry</strong></td><td>2</td><td>Convex hull (Graham scan, Jarvis march), closest pair of points</td></tr>
+      <tr><td><strong>Math &amp; bits</strong></td><td>7</td><td>Sieve of Eratosthenes, GCD/LCM (extended Euclid), fast power, bit manipulation, base conversion, modular inverse, FFT</td></tr>
+      <tr><td><strong>Geometry</strong></td><td>5</td><td>Convex hull (Graham scan, Jarvis march), closest pair of points, segment intersection, sweep line, Voronoi diagram</td></tr>
+      <tr><td><strong>Algorithms in real systems</strong></td><td>6</td><td>Consistent hashing, rate limiter (token bucket / fixed / sliding window), LSM tree, Merkle tree, PageRank, LZ77</td></tr>
     </tbody>
   </table></div>
 
   <h2 id="f-page">2. Anatomy of a visualizer page</h2>
-  <p>Every topic uses the same page template, so the experience is identical across all 107 visualizers.</p>
+  <p>Every topic uses the same page template, so the experience is identical across all 149 visualizers.</p>
   <div class="tscroll"><table>
     <thead><tr><th>Region</th><th>What it shows</th></tr></thead>
     <tbody>
-      <tr><td>Header</td><td>Title, summary, Big-O badges (hover for an explanation), <strong>Predict</strong> toggle, copy-link button, algorithm/variant switcher</td></tr>
+      <tr><td>Header</td><td>Title, summary, Big-O badges (hover for an explanation), <strong>Predict</strong> toggle, copy-link button, algorithm/variant switcher (one row that scrolls, with arrows when options are hidden)</td></tr>
       <tr><td>Lesson card</td><td>Concept, analogy, numbered steps, tiny worked example, when to use / pitfalls. Open on first visit, collapsed afterwards</td></tr>
       <tr><td>Narration banner</td><td>"Step N of M" and one sentence saying <em>what</em> happens and <em>why</em>, with real numbers substituted; a thin progress line underneath. In Predict mode a question card appears below it at branch points</td></tr>
-      <tr><td>Canvas</td><td>The animated structure (bars, cells, graph, grid, tree, timeline …) with a colour legend</td></tr>
-      <tr><td>Transport</td><td>First / previous / play-pause / next / last, scrubber, speed 0.25×–8×</td></tr>
+      <tr><td>Canvas</td><td>The animated structure (bars, cells, graph, grid, tree, timeline …) with a colour legend; graphs and trees with 8+ nodes can be zoomed and panned</td></tr>
+      <tr><td>Transport</td><td>First / previous / play-pause / next / last, scrubber with timeline marks, speed 0.25×–8×. Docked to the bottom of the window while its own place is off screen</td></tr>
       <tr><td>Controls</td><td>Presets and validated custom input for that topic; a "Watch it fail" counterexample card where one exists</td></tr>
-      <tr><td>Side column</td><td>Pseudocode with the active line highlighted (wraps, copyable) and optional Python / JavaScript / Java / C++ tabs; call stack &amp; recursion tree for recursive algorithms; live variables &amp; calculations; keyboard shortcuts</td></tr>
+      <tr><td>Side column</td><td>Pseudocode with the active line highlighted (wraps, copyable, click a line to jump to its next run) and optional Python / JavaScript / Java / C++ tabs; call stack &amp; recursion tree for recursive algorithms; live variables &amp; calculations; keyboard shortcuts. On desktop the column can be resized or hidden, and each panel folds</td></tr>
       <tr><td>Footer links</td><td>Previous / next topic (convenience only)</td></tr>
     </tbody>
   </table></div>
@@ -416,13 +417,15 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <tbody>
       <tr><td><strong>Predict mode</strong></td><td>Every topic (header toggle; off on the race page)</td><td>Pauses at branch points and asks which narration comes next (real step + up to two distractors from the same run). Click or 1&ndash;3 to answer, Enter to continue. No score is kept</td></tr>
       <tr><td><strong>Real code tabs</strong></td><td>Bubble, selection, insertion, merge, quick; linear &amp; binary search</td><td>Python, JavaScript, Java, C++; each line is mapped to a pseudocode line and highlighted with it. Copy copies the visible language</td></tr>
-      <tr><td><strong>Call stack &amp; recursion tree</strong></td><td>Merge sort, quick sort, N-Queens, Tower of Hanoi</td><td>Running / waiting calls, tree of every call so far with return values on hover; trees over 160 calls are summarised</td></tr>
-      <tr><td><strong>Watch it fail</strong></td><td>Quick sort, interpolation search, greedy coin change, Dijkstra</td><td>One-click counterexample inputs with an explanation. Dijkstra runs on a negative edge on purpose and ends with a Bellman-Ford reality check</td></tr>
+      <tr><td><strong>Call stack &amp; recursion tree</strong></td><td>Merge, quick, 3-way, dual-pivot and intro sort; BST traversals; N-Queens, Tower of Hanoi; Fibonacci and LCS (recursion + memo); tree DP, build tree, lazy segment tree</td><td>Running / waiting calls, tree of every call so far with return values on hover; trees over 160 calls are summarised</td></tr>
+      <tr><td><strong>Watch it fail</strong></td><td>Quick sort, introsort, interpolation search, greedy coin change, Dijkstra</td><td>One-click counterexample inputs with an explanation. Dijkstra runs on a negative edge on purpose and ends with a Bellman-Ford reality check</td></tr>
       <tr><td><strong>Sorting Race</strong></td><td><code>/sorting/race</code></td><td>Two sorting algorithms on the same input, one shared transport, live step / comparison / write counters, winner badge and summary</td></tr>
       <tr><td><strong>Write Your Own Sort</strong></td><td><code>/sorting/sandbox</code></td><td>Learner writes the body of <code>sort(n, compare, swap)</code>; it runs in an isolated Web Worker (2 s timeout, 3 000 operations) and each recorded call becomes a frame</td></tr>
       <tr><td><strong>Graph drawing board</strong></td><td>Graph topics, <em>Your own graph → Draw</em></td><td>Add / connect / move / erase vertices, edit weights, directed and weighted toggles; "Use this graph" runs the algorithm on the drawing with its positions</td></tr>
       <tr><td><strong>Sound mode</strong></td><td>Sorting topics, sandbox (header toggle)</td><td>Web Audio tone per comparison / swap, pitch from the values involved; session only</td></tr>
-      <tr><td><strong>Shareable links</strong></td><td>Every topic (link button)</td><td><code>?step=N</code> on every page, plus the input on sorting (<code>values</code>), searching (<code>values</code>, <code>target</code>), graphs (<code>edges</code>, <code>start</code>) and the sandbox (<code>values</code>, <code>code</code>); opening a link restores the run paused on that step</td></tr>
+      <tr><td><strong>Shareable links</strong></td><td>Every topic (link button)</td><td><code>?step=N</code> plus the complete input on every page: form values, a graph preset or edge list with drawn positions, a run-length encoded grid, or the operations run on a data structure (<code>ops=build:5,3,8;insert:4</code>). Opening a link restores exactly that run, paused on that step</td></tr>
+      <tr><td><strong>Timeline marks</strong></td><td>Every topic</td><td>Ticks above the scrubber for swaps, new recursive calls, results and lines that run for the first time; click, or <kbd class="k2">Shift</kbd>+<kbd class="k2">←</kbd>/<kbd class="k2">→</kbd></td></tr>
+      <tr><td><strong>Clickable pseudocode</strong></td><td>Every topic with pseudocode</td><td>Jumps to the next frame that runs the clicked line, starting over after the last one</td></tr>
       <tr><td><strong>Complexity Lab</strong></td><td><code>/analysis/complexity-lab</code></td><td>Measures 6 sorts or 3 searches on sizes 16&ndash;4 096 (or custom), plays one frame per size, fits O(1) &hellip; O(n²) and shows linear or log&ndash;log charts with reference curves</td></tr>
     </tbody>
   </table></div>
@@ -470,7 +473,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <h2 id="b-flow">2. Life of a page visit</h2>
   <ol>
     <li><strong>Route</strong> &mdash; e.g. <code>/graphs/dijkstra</code>. The feature bundle is lazy-loaded; the route param binds to the page's <code>input()</code>.</li>
-    <li><strong>Store</strong> &mdash; the page provides its own store, which picks a deterministic default input and asks the engine for frames.</li>
+    <li><strong>Store</strong> &mdash; the page provides its own store, which picks a deterministic default input &mdash; or the input from a shared link &mdash; and asks the engine for frames. Scenario topics share one page and one store (see <em>Developer Guide → Adding a visualizer</em>).</li>
     <li><strong>Template</strong> &mdash; <code>VisualizerTemplate</code> resolves the topic from the catalogue by URL (title, summary, complexity, lesson) and auto-plays once if the player is on step 1.</li>
     <li><strong>Playback</strong> &mdash; the player advances one frame every 750 ms ÷ speed; renderers and the narration, pseudocode and variable panels update reactively.</li>
     <li><strong>Interaction</strong> &mdash; changing algorithm, preset or custom input regenerates the frames; the run restarts from step 1. A toast confirms when a run plays to the end.</li>
@@ -484,7 +487,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <ul>
     <li>Elements are rendered in a <strong>stable DOM order</strong> (sorted by id) and positioned with <code>transform: translate()</code>; CSS transitions do the motion. DOM nodes are never reordered, so swaps glide instead of jumping.</li>
     <li>Transition duration follows playback speed through the <code>--vz-dur</code> CSS variable.</li>
-    <li>Colors come from shared visual states (<code>vs-compare</code>, <code>vs-swap</code>, <code>vs-visited</code>, <code>vs-path</code> …) with separate tuned values for dark and light themes.</li>
+    <li>Colors come from shared visual states (<code>vs-compare</code>, <code>vs-swap</code>, <code>vs-visited</code>, <code>vs-path</code> …) with separate tuned values for dark, light, high contrast and the colour-blind safe palette.</li>
     <li>Runaway algorithms are capped at <code>MAX_FRAMES</code> (4 000); the summary frame says when an animation was shortened (e.g. a hard Sudoku).</li>
     <li><code>prefers-reduced-motion</code> disables transitions globally.</li>
   </ul>
@@ -493,7 +496,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <div class="tscroll"><table>
     <thead><tr><th>Step</th><th>Behavior</th></tr></thead>
     <tbody>
-      <tr><td>Boot script (<code>index.html</code>)</td><td>Before first paint applies the saved or system theme and the collapsed-sidebar class &rarr; no dark flash, no layout jump on refresh</td></tr>
+      <tr><td>Boot script (<code>index.html</code>)</td><td>Before first paint applies the saved or system theme, high contrast, the colour-safe palette and the collapsed-sidebar class &rarr; no dark flash, no layout jump on refresh</td></tr>
       <tr><td>Prerender</td><td>Only <code>/</code> is prerendered (fast first paint); visualizer routes render client-side because they are timer- and animation-driven</td></tr>
       <tr><td>Hydration</td><td>The home page hydrates; the sidebar skips hydration because it depends on a browser-only preference</td></tr>
       <tr><td><code>afterNextRender</code></td><td>Theme, sidebar prefs and private visit history initialise; the clock starts ticking (never in prerendered HTML)</td></tr>
@@ -507,10 +510,13 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <tbody>
       <tr><td>Pre-computed frames instead of live animation</td><td>Stepping backwards, scrubbing and speed changes are trivial; engines are pure functions that are easy to unit-test for correctness on the final frame</td></tr>
       <tr><td>No backend; deterministic mocks</td><td>Zero setup, works offline, prerendered HTML hydrates identically (seeded random), nothing to secure or host beyond static files</td></tr>
-      <tr><td>One shared page template</td><td>Consistent UX across 107 topics; features only write an engine, a store and a canvas</td></tr>
+      <tr><td>One shared page template</td><td>Consistent UX across 149 topics; features only write an engine, a store and a canvas</td></tr>
+      <tr><td>Scenarios: topics as data</td><td>Most new topics differ only in their inputs and engine. One shared page turns a <code>Scenario</code> object into a full visualizer, so sharing, examples, validation and errors are written once</td></tr>
+      <tr><td>Links replay operations instead of storing the result</td><td>The same shape, colours and animation come back; a stored final state could not be animated</td></tr>
+      <tr><td>Timeline marks derived from frames</td><td>They work on every topic without touching an engine, like Predict mode</td></tr>
       <tr><td>Catalogue as single source of truth</td><td>Sidebar, home explorer, command palette, page headers, lessons and routes cannot drift apart</td></tr>
       <tr><td>Page-scoped stores</td><td>State resets when the user leaves a topic; no global store to keep in sync</td></tr>
-      <tr><td>Free-form catalogue (no progress UI)</td><td>Users explore in any order; the app is a tool, not a course</td></tr>
+      <tr><td>Free-form catalogue (no progress UI)</td><td>Users explore in any order; the app is a tool, not a course. Opened topics are only used to fold lessons and to list recent ones in the search</td></tr>
       <tr><td>Validation inline, confirmations as toasts</td><td>Errors stay next to the field that caused them; transient successes don't interrupt</td></tr>
       <tr><td>Predict mode as a player gate</td><td>The quiz works on every topic without touching any engine: questions are derived from the frames already recorded</td></tr>
       <tr><td>Complexity Lab counts instead of animating</td><td>Frame engines stop at 4 000 frames; measuring n = 4 096 needs millions of operations, so the lab uses lightweight counting versions and plays one frame per size</td></tr>
@@ -522,6 +528,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     <thead><tr><th>Tool</th><th>How it works</th></tr></thead>
     <tbody>
       <tr><td>Predict mode</td><td><code>shared/player/predict.ts</code> picks checkpoints (the pseudocode line changes on the next frame, at least 4 steps apart, never the intro or summary) and builds a question from nearby notes. <code>VisualizerTemplate</code> installs a gate with <code>StepPlayer.setGate()</code>: <code>next()</code> and playback stop on an unanswered checkpoint, while <code>seek()</code> / scrubbing stay free. Answering marks the checkpoint and resumes playback if it was running</td></tr>
+      <tr><td>Timeline marks &amp; code jumps</td><td><code>shared/player/markers.ts</code>: <code>timelineMarkers()</code> scans each frame's state for the visual states <code>swap</code> / <code>found</code> (memoised per object), compares call counts and notes first-time lines; above 60 marks each stretch keeps its rarest kind. <code>nextRunOfLine()</code> serves clicks in <code>code-panel</code></td></tr>
       <tr><td>Call stack &amp; tree</td><td>Engines wrap recursive calls with <code>CallTracker.enter()</code> / <code>exit(result)</code> and put <code>calls.snapshot()</code> on each frame. Snapshots share one append-only node list plus a <code>size</code> and a copied stack, so they stay cheap; <code>ui/call-tree</code> lays the tree out with <code>shared/geometry/tree-layout</code></td></tr>
       <tr><td>Real code tabs</td><td><code>data/mocks/code-samples.ts</code> stores listings whose lines start with <code>N|</code> (implements pseudocode line N) or <code>-|</code>. <code>CatalogService.code(topicId)</code> feeds them to <code>code-panel</code>, which highlights every line whose step equals the active line</td></tr>
       <tr><td>Watch it fail</td><td><code>data/mocks/counterexamples.ts</code> (keyed by topic id) + <code>ui/counterexample-card</code>; each page loads the values through its store. For Dijkstra, <code>GraphStore.loadCounterexample()</code> bypasses the negative-weight check and appends a frame from <code>negative-check.ts</code> (Dijkstra vs Bellman-Ford)</td></tr>
@@ -529,7 +536,7 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
       <tr><td>Write Your Own Sort</td><td><code>executeSandbox()</code> (<code>sandbox-exec.ts</code>) is self-contained on purpose: <code>SandboxRunner</code> turns it into source text, starts a Blob-URL Web Worker per run, posts the code + values and terminates the worker on reply or after 2 s. The worker returns a list of <code>compare</code> / <code>swap</code> operations that <code>SandboxEngine</code> turns into <code>SortState</code> frames with a sorted / not-sorted / error summary. Specs swap the runner for an in-process one (jsdom has no Worker)</td></tr>
       <tr><td>Graph drawing board</td><td><code>features/graphs/components/graph-builder</code> keeps its own signals (nodes, edges, tool) in a 640 × 360 board; pointer positions are mapped from client to board units. "Use this graph" emits the edge list in the parser's syntax plus positions; <code>GraphStore.applyCustom(text, positions)</code> validates it like typed input and keeps the drawn layout</td></tr>
       <tr><td>Sound mode</td><td><code>core/services/sound.ts</code> creates an <code>AudioContext</code> lazily on the first tone (browser only) and plays a short triangle-wave envelope. Pages pass <code>[tone]</code> (frame → Hz) to the template, which shows the toggle and plays a tone on each frame change; sorting uses <code>sortTone()</code></td></tr>
-      <tr><td>Shareable links</td><td>Pages pass <code>[share]</code> (query params that recreate their input) and read the same names back as route inputs (<code>withComponentInputBinding</code>). The template adds <code>step</code>, and on open keeps a pending step until the run has that many frames (the sandbox produces frames asynchronously), then pauses there instead of auto-playing</td></tr>
+      <tr><td>Shareable links</td><td>Pages pass <code>[share]</code> (query params that recreate their input) and read them back once with <code>restoreShared()</code>; data structures run every operation through an <code>OpHistory</code> that records and replays it (<code>core/services/share-link.ts</code>). <code>share-links.spec.ts</code> opens every topic through the real router and checks that its link restores identical frames. The template adds <code>step</code>, and on open keeps a pending step until the run has that many frames (the sandbox produces frames asynchronously), then pauses there instead of auto-playing</td></tr>
       <tr><td>Complexity Lab</td><td><code>features/analysis</code>: <code>ComplexityEngine</code> counts comparisons and writes (random shapes averaged over 3 seeds), fits the class whose <code>ops ÷ f(n)</code> has the flattest log&ndash;log slope, and returns one frame per size; <code>ui/growth-chart</code> draws at its real pixel width</td></tr>
     </tbody>
   </table></div>
@@ -538,14 +545,14 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 <!-- ═════════════════════════ 04 UI BEHAVIOR ═════════════════════════ -->
 <section class="pane" id="pane-ux" role="tabpanel" data-label="UI behavior" hidden>
   <div class="panehead"><p class="pane-k"><span>Part 04</span> UI behavior</p><p class="pane-blurb">How navigation, theming and the shell components behave.</p></div>
-  <nav class="subnav"><a href="#u-nav">1. Navigation</a><a href="#u-shell">2. Shell components</a><a href="#u-keys">3. Keyboard shortcuts</a><a href="#u-storage">4. What is remembered</a></nav>
+  <nav class="subnav"><a href="#u-nav">1. Navigation</a><a href="#u-shell">2. Shell components</a><a href="#u-panels">3. Panels, zoom &amp; switcher</a><a href="#u-keys">4. Keyboard shortcuts</a><a href="#u-storage">5. What is remembered</a></nav>
 
   <h2 id="u-nav">1. Navigation</h2>
   <ul>
     <li><strong>Sidebar</strong> &mdash; categories start collapsed; the category of the current page expands automatically. A filter box narrows topics by title or tag.</li>
     <li><strong>Icon rail</strong> &mdash; "Collapse" (or <kbd class="k2">Ctrl</kbd>+<kbd class="k2">B</kbd>) shrinks the sidebar to a 68 px rail; the page body expands to full width. Category icons show a tooltip on hover and open a glass flyout of topics on click; Esc, outside click or navigation close it.</li>
-    <li><strong>Home explorer</strong> &mdash; search box + category chips over topic cards; "Explore all topics" scrolls to it and focuses the search. A Big-O cheat sheet can be switched per category.</li>
-    <li><strong>Command palette</strong> &mdash; <kbd class="k2">Ctrl</kbd>+<kbd class="k2">K</kbd> fuzzy-searches every topic.</li>
+    <li><strong>Home explorer</strong> &mdash; search box + category chips over topic cards with a small preview each (<code>ui/topic-thumb</code>, drawn from the topic id); "Explore all topics" scrolls to it and focuses the search. A Big-O cheat sheet can be switched per category.</li>
+    <li><strong>Command palette</strong> &mdash; <kbd class="k2">Ctrl</kbd>+<kbd class="k2">K</kbd> searches every topic and runs actions (theme, contrast, colours, predict, sidebar, shortcuts). Empty, it lists recently opened topics. Every typed word must match title, tags, category or summary; only if nothing does are typing slips forgiven (<code>shared/text/fuzzy.ts</code>).</li>
     <li><strong>Mobile</strong> &mdash; the sidebar becomes a drawer opened from the top bar.</li>
   </ul>
 
@@ -553,7 +560,10 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <div class="tscroll"><table>
     <thead><tr><th>Component</th><th>Behavior</th></tr></thead>
     <tbody>
-      <tr><td>Top bar</td><td>Glass bar with search trigger, live clock (<code>DD-MMM-YYYY</code> · <code>hh:mm:ss AM/PM</code>, ticks on the second, full date on hover; time only on narrow screens) and the theme toggle</td></tr>
+      <tr><td>Top bar</td><td>Glass bar with search trigger, live clock (<code>DD-MMM-YYYY</code> · <code>hh:mm:ss AM/PM</code>, ticks on the second, full date on hover; time only on narrow screens), the display menu and the theme toggle</td></tr>
+      <tr><td>Display menu</td><td>Switches for high contrast (also on by default when the OS asks for more contrast) and the colour-blind safe palette, plus the shortcut list. Both are classes on <code>&lt;html&gt;</code>: <code>high-contrast</code>, <code>color-safe</code></td></tr>
+      <tr><td>Shortcut dialog</td><td>Opened with <kbd class="k2">?</kbd> (not while typing), the display menu or the palette; keeps keys to itself so they don't step the animation behind it</td></tr>
+      <tr><td>Browser title</td><td><code>TopicTitleStrategy</code> sets title and description of every page from the catalogue</td></tr>
       <tr><td>Theme</td><td>Dark by default or follows the OS when nothing is saved; toggling persists the choice and shows a toast</td></tr>
       <tr><td>Dropdown</td><td>Custom combobox (<code>&lt;dropdown&gt;</code>): keyboard navigation, type-ahead, opens upward or right-aligned so it never leaves the viewport</td></tr>
       <tr><td>Tooltips</td><td><code>tooltip="…"</code> attribute: glass bubble after 280 ms, optional key hint, flips at screen edges, hides on scroll / click / Esc</td></tr>
@@ -562,28 +572,45 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
     </tbody>
   </table></div>
 
-  <h2 id="u-keys">3. Keyboard shortcuts</h2>
+  <h2 id="u-panels">3. Panels, zoom &amp; switcher</h2>
+  <div class="tscroll"><table>
+    <thead><tr><th>Part</th><th>Behavior</th></tr></thead>
+    <tbody>
+      <tr><td>Side column (<code>ui/split-handle</code>)</td><td>From 1280 px: drag the divider (260–720 px), arrow keys in 24 px steps, double-click to reset, round button to hide. Below that, everything is one column</td></tr>
+      <tr><td>Foldable panels (<code>ui/fold-panel</code>)</td><td>Pseudocode, call stack and variables fold to their title at any width</td></tr>
+      <tr><td>Zoom (<code>ui/graph-canvas</code>, <code>ZoomView</code>)</td><td>From 8 nodes: buttons, Ctrl + wheel, pinch, up to 8×; dragging pans and never counts as a node click. The centre is stored as a fraction, so the view stays put while the drawing grows</td></tr>
+      <tr><td>Docked player</td><td><code>position: sticky</code> while there is a run to control; below 1280 px it has its own surface and the content fades out behind it</td></tr>
+      <tr><td>Algorithm switcher (<code>ui/segmented-control</code>)</td><td>One row at every width; arrows and a fade show hidden options, the selected one stays centred, also after a resize</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="u-keys">4. Keyboard shortcuts</h2>
   <div class="tscroll"><table>
     <thead><tr><th>Keys</th><th>Action</th></tr></thead>
     <tbody>
       <tr><td><kbd class="k2">Space</kbd></td><td>Play / pause</td></tr>
       <tr><td><kbd class="k2">←</kbd> <kbd class="k2">→</kbd></td><td>Previous / next step</td></tr>
+      <tr><td><kbd class="k2">Shift</kbd>+<kbd class="k2">←</kbd> <kbd class="k2">→</kbd></td><td>Previous / next timeline mark</td></tr>
       <tr><td><kbd class="k2">Home</kbd> <kbd class="k2">End</kbd></td><td>First / last step</td></tr>
       <tr><td><kbd class="k2">Ctrl</kbd>+<kbd class="k2">K</kbd></td><td>Command palette</td></tr>
       <tr><td><kbd class="k2">Ctrl</kbd>+<kbd class="k2">B</kbd></td><td>Collapse / expand sidebar</td></tr>
+      <tr><td><kbd class="k2">?</kbd></td><td>All shortcuts</td></tr>
       <tr><td><kbd class="k2">1</kbd>&ndash;<kbd class="k2">3</kbd> &middot; <kbd class="k2">Enter</kbd></td><td>Answer / continue a Predict-mode question</td></tr>
       <tr><td><kbd class="k2">Ctrl</kbd>+<kbd class="k2">Enter</kbd> &middot; <kbd class="k2">Tab</kbd></td><td>Run code / indent in the sort sandbox editor</td></tr>
     </tbody>
   </table></div>
 
-  <h2 id="u-storage">4. What is remembered</h2>
+  <h2 id="u-storage">5. What is remembered</h2>
   <p>Everything stays in the user's own browser (localStorage); nothing is sent anywhere.</p>
   <div class="tscroll"><table>
     <thead><tr><th>Key</th><th>Stores</th><th>Used for</th></tr></thead>
     <tbody>
       <tr><td><code>dsa-theme</code></td><td><code>dark</code> / <code>light</code></td><td>Theme (only after an explicit toggle)</td></tr>
+      <tr><td><code>dsa-contrast</code></td><td><code>high</code> / <code>normal</code></td><td>High contrast (only after an explicit choice)</td></tr>
+      <tr><td><code>dsa-palette</code></td><td><code>safe</code> / <code>standard</code></td><td>Colour-blind safe state colours</td></tr>
+      <tr><td><code>dsa-aside</code></td><td>JSON: width, hidden, folded panels</td><td>Side column of the visualizer pages</td></tr>
       <tr><td><code>dsa-sidebar-collapsed</code></td><td><code>1</code> / <code>0</code></td><td>Icon-rail mode</td></tr>
-      <tr><td><code>dsa-progress</code></td><td>Opened topic ids</td><td>Private only: the lesson card starts collapsed on a repeat visit (never shown as progress)</td></tr>
+      <tr><td><code>dsa-progress</code></td><td>Opened topic ids</td><td>The lesson card starts collapsed on a repeat visit; the palette lists the last few as "Recently opened". Never shown as progress</td></tr>
     </tbody>
   </table></div>
   <p>Sound mode lives in <code>SoundService</code>, and Predict mode and the chosen code language live in <code>LayoutPrefs</code>, all for the session only &mdash; they are not stored and reset when the tab closes.</p>
@@ -609,26 +636,30 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
 
   <h2 id="a-tree">2. Folder layout</h2>
 <pre class="tree"><code>src/app/
-  core/services/      catalog · theme · layout-prefs · snackbar · clock · progress · sound   <span class="c">(providedIn: 'root')</span>
+  core/services/      catalog · theme · layout-prefs · share-link · topic-title · storage
+                      snackbar · clock · progress · sound                      <span class="c">(providedIn: 'root')</span>
   data/
     models/           topic.ts, lesson.ts, code-sample.ts, counterexample.ts     <span class="c">(contracts)</span>
-    mocks/            catalog.ts, lessons*.ts, code-samples.ts, counterexamples.ts,
+    mocks/            catalog.ts, lessons.ts, lessons/, code-samples.ts, counterexamples.ts, thumbs.ts,
                       presets per feature                                       <span class="c">(all data)</span>
   features/&lt;feature&gt;/   <span class="c">home · sorting · searching · linear · techniques · strings · trees</span>
-                      <span class="c">hashing · graphs · greedy · dp · backtracking · math · geometry · analysis</span>
+                      <span class="c">hashing · graphs · greedy · dp · backtracking · math · geometry · analysis · systems</span>
     pages/&lt;page&gt;/     &lt;page&gt;.ts | .html | .scss | .spec.ts
     components/       feature-only renderers and forms
+    scenarios/        one file per scenario topic: fields + pure engine  <span class="c">(+ one spec per folder)</span>
     services/         *-engine.ts  <span class="c">(pure frame generators)</span> + spec
     state/            *-store.ts   <span class="c">(page-scoped signal store)</span> + spec
     models/           view-models and UI types
     &lt;feature&gt;.routes.ts
-  layout/             shell · sidebar · topbar · command-palette · snackbar-host · visualizer-template
-  shared/             player (Frame, StepPlayer, CallTracker, predict) · geometry (tree layout)
-                      random (seeded) · visual (states)
+  layout/             shell · sidebar · topbar · display-menu · command-palette · shortcuts-dialog
+                      snackbar-host · visualizer-template · scenario-page
+  shared/             player (Frame, StepPlayer, CallTracker, predict, markers) · geometry (tree layout)
+                      input (parsing + InputError) · text (fuzzy) · random (seeded) · visual (states)
   ui/                 bar-chart · array-cells · graph-canvas · matrix-grid · player-controls · code-panel
                       vars-panel · legend · lesson-card · complexity-badges · segmented-control
                       select (dropdown) · tooltip · logo · growth-chart · predict-card · call-tree
-                      counterexample-card</code></pre>
+                      counterexample-card · scene-view · plane-view · span-chart · topic-thumb
+                      split-handle · fold-panel</code></pre>
 
   <h2 id="a-deps">3. Dependency direction</h2>
   <p><code>features → layout → ui → shared</code> and <code>features → core → data</code>.</p>
@@ -642,13 +673,14 @@ article pre::-webkit-scrollbar-track{margin:0 10px}
   <ul>
     <li>Each feature exports <code>export default [...] satisfies Routes</code> and is lazy-loaded from <code>app.routes.ts</code>.</li>
     <li>Route paths must equal the topic's <code>route</code> in <code>data/mocks/catalog.ts</code>; the template finds the topic by URL.</li>
+    <li>Scenario topics resolve their scenario lazily: <code>resolve: { scenario: () =&gt; import('./scenarios/lz77').then(m =&gt; m.LZ77) }</code>. Put them before any <code>:param</code> route.</li>
     <li>Route params bind to <code>input()</code> via <code>withComponentInputBinding()</code>; unknown URLs redirect home.</li>
     <li>Every topic must have a lesson &mdash; enforced by <code>catalog.spec.ts</code>.</li>
   </ul>
 
   <h2 id="a-ui">5. Design system</h2>
   <ul>
-    <li>Theme tokens (<code>--bg</code>, <code>--surface</code>, <code>--text</code>, <code>--primary</code>, <code>--shadow-*</code>, <code>--glass-*</code> …) defined for dark and light; never hard-coded hex.</li>
+    <li>Theme tokens (<code>--bg</code>, <code>--surface</code>, <code>--text</code>, <code>--primary</code>, <code>--shadow-*</code>, <code>--glass-*</code> …) defined for dark, light and high contrast; never hard-coded hex. A new <code>vs-*</code> state also needs an entry in the <code>color-safe</code> block.</li>
     <li><code>.panel</code> (sheen + inner highlight + layered shadow) for cards; <code>.glass</code> for chrome and overlays; <code>.btn</code>, <code>.btn-primary</code>, <code>.field</code>.</li>
     <li>One indigo brand colour, neutral slate surfaces, tonal gradients only, line icons (no emoji).</li>
   </ul>
@@ -691,7 +723,39 @@ npm run check      <span class="c"># everything CI runs, locally</span></code></
   </div>
 
   <h2 id="d-add">4. Adding a visualizer</h2>
-  <h3>Step 1 &mdash; catalogue entry and lesson</h3>
+  <p>There are two ways. Prefer a <strong>scenario</strong> for a new stand-alone topic; build an <strong>own page</strong> when it needs its own controls or renderer, or extends an existing engine (such as another sort).</p>
+  <h3>The short way &mdash; a scenario (one file, no page)</h3>
+<pre><code><span class="c">// features/searching/scenarios/first-even.ts</span>
+<span class="k">export const</span> <span class="f">FIRST_EVEN</span>: AlgorithmScenario = {
+  kind: <span class="s">'algorithm'</span>,
+  topicId: <span class="s">'first-even'</span>,
+  legend: [{ state: <span class="s">'compare'</span>, label: <span class="s">'Being checked'</span> }, { state: <span class="s">'found'</span>, label: <span class="s">'Answer'</span> }],
+  fields: [{ id: <span class="s">'values'</span>, label: <span class="s">'Numbers'</span>, kind: <span class="s">'text'</span>, default: <span class="s">'3, 7, 8, 5'</span> }],
+  code: () =&gt; [<span class="s">'for i ← 0 to n − 1'</span>, <span class="s">'  if a[i] is even: return i'</span>, <span class="s">'return "none"'</span>],
+  random: (rand) =&gt; ({ values: Array.from({ length: <span class="f">6</span> }, () =&gt; randomInt(rand, <span class="f">1</span>, <span class="f">99</span>)).join(<span class="s">', '</span>) }),
+  run: (v) =&gt; {
+    <span class="k">const</span> a = parseInts(v[<span class="s">'values'</span>]);            <span class="c">// throws InputError → shown next to the form</span>
+    <span class="k">let</span> marks: Marks = {};
+    <span class="k">const</span> t = <span class="k">new</span> SceneTracer(() =&gt; ({ panels: [cellsPanel(<span class="s">'array'</span>, a, marks)] }));
+    t.snap(<span class="s">'Goal: find the first even number. Check the values one by one.'</span>);
+    <span class="k">for</span> (<span class="k">let</span> i = <span class="f">0</span>; i &lt; a.length; i++) {
+      <span class="k">const</span> even = a[i] % <span class="f">2</span> === <span class="f">0</span>;
+      marks = { [i]: even ? <span class="s">'found'</span> : <span class="s">'compare'</span> };
+      <span class="k">if</span> (even) <span class="k">return</span> t.finish(<span class="s">`a[${i}] = ${a[i]} is even – found at index ${i}.`</span>, <span class="f">1</span>, { i });
+      t.snap(<span class="s">`a[${i}] = ${a[i]} is odd, so go on.`</span>, <span class="f">1</span>, { i });
+    }
+    <span class="k">return</span> t.finish(<span class="s">'No value is even.'</span>, <span class="f">2</span>);
+  },
+};</code></pre>
+  <ol>
+    <li>Add the topic to <code>data/mocks/catalog.ts</code> and its lesson to <code>data/mocks/lessons/</code>.</li>
+    <li>Write the scenario. <code>kind: 'algorithm'</code> runs once on the form; <code>kind: 'structure'</code> has operation buttons and a <code>create()</code> that returns a live machine.</li>
+    <li>Draw with the panel helpers of <code>ui/scene-view/scene.ts</code>: cells, bars, trees and graphs, tables, number-line spans and a coordinate plane.</li>
+    <li>Add the route with <code>resolve</code> (see <em>Architecture → Routing</em>) and correctness checks to the folder's <code>scenarios.spec.ts</code>.</li>
+  </ol>
+  <div class="note good">Shared links, examples, random input, error messages and the page itself come for free. <code>src/app/scenarios.spec.ts</code> checks every scenario: intro and summary, valid lines and ids, its own random inputs, and readable errors for nonsense.</div>
+
+  <h3>The long way, step 1 &mdash; catalogue entry and lesson</h3>
 <pre><code><span class="c">// data/mocks/catalog.ts</span>
 { id: <span class="s">'bogo'</span>, category: <span class="s">'sorting'</span>, title: <span class="s">'Bogo Sort'</span>, route: <span class="s">'sorting/bogo'</span>,
   summary: <span class="s">'Shuffle until sorted.'</span>, complexity: algo(<span class="s">'O(n)'</span>, <span class="s">'O(n·n!)'</span>, <span class="s">'∞'</span>, <span class="s">'O(1)'</span>), tags: [<span class="s">'joke'</span>] },
@@ -735,11 +799,13 @@ npm run check      <span class="c"># everything CI runs, locally</span></code></
 
   <h3>Optional &mdash; learning tools for a new topic</h3>
   <ul>
-    <li><strong>Shareable input:</strong> pass <code>[share]="{ values: … }"</code> to the template and declare matching <code>input()</code>s on the page that apply the values when present. <code>?step=</code> works without any page code.</li>
+    <li><strong>Shareable input</strong> (expected on every page): pass <code>[share]</code> to the template and read it back with <code>restoreShared()</code>; data structures use an <code>OpHistory</code>. Add a non-default input to <code>src/app/share-links.spec.ts</code>.</li>
+    <li><strong>Thumbnail:</strong> the Home card uses the category's picture; set another kind in <code>data/mocks/thumbs.ts</code> if it fits better.</li>
     <li><strong>Sound:</strong> pass <code>[tone]="fn"</code> (frame → Hz or <code>null</code>) to the template; the Sound toggle appears automatically.</li>
     <li><strong>Recursion panel:</strong> create a <code>CallTracker</code> before the intro frame, call <code>enter(label, short)</code> / <code>exit(result)</code> around each recursive call and add <code>calls: tracker.snapshot()</code> to every frame.</li>
     <li><strong>Real code:</strong> add listings to <code>data/mocks/code-samples.ts</code> under the topic id, prefixing each line with its pseudocode line (<code>3|</code>) or <code>-|</code>. <code>catalog.spec.ts</code> runs the JavaScript versions.</li>
     <li><strong>Counterexample:</strong> add an entry to <code>data/mocks/counterexamples.ts</code> and render <code>&lt;counterexample-card controls … (loadInput)="…"&gt;</code> on the page.</li>
+    <li><strong>Timeline marks</strong> need nothing: use the <code>swap</code> and <code>found</code> states as intended.</li>
     <li><strong>Predict mode</strong> needs nothing: it works from the frames' notes and lines. Pass <code>[predictable]="false"</code> to the template if a page's narration is not a single run.</li>
   </ul>
 
@@ -759,6 +825,8 @@ npm run check      <span class="c"># everything CI runs, locally</span></code></
       <tr><td>Stale template errors in the editor after a rename</td><td>Restart the Angular Language Service or <code>ng serve</code>; delete <code>.angular/cache</code> if needed</td></tr>
       <tr><td><code>NG5002 … can be self closed "select"</code></td><td>A selector clashes with a native tag &mdash; rename it to a hyphenated name</td></tr>
       <tr><td>Heavy page spec times out</td><td>Slow machine under parallel load; Vitest config already allows 60 s and half the cores</td></tr>
+      <tr><td>A scenario topic opens another page of its feature</td><td>Its route comes after a <code>:param</code> route &mdash; move it up</td></tr>
+      <tr><td><code>npm run check</code> stops at <em>format:check</em></td><td>Prettier lists the files; run <code>npm run format</code> and review the diff</td></tr>
       <tr><td>Port 4200 in use</td><td>Another dev server is running; stop it or use <code>ng serve --port 4201</code></td></tr>
     </tbody>
   </table></div>
@@ -777,9 +845,11 @@ npm run check      <span class="c"># everything CI runs, locally</span></code></
       <tr><td>Style lint</td><td>Stylelint · <code>.stylelintrc.json</code></td><td>SCSS/CSS; Tailwind v4 at-rules allowed</td></tr>
       <tr><td>Format</td><td>Prettier · <code>.prettierrc</code>, <code>.prettierignore</code></td><td>All TS, HTML, SCSS, JSON, Markdown, YAML</td></tr>
       <tr><td>Types</td><td><code>tsc --noEmit</code></td><td>App and spec TypeScript configs (templates are checked by the build)</td></tr>
-      <tr><td>Tests</td><td>Vitest via <code>ng test</code> and <code>vitest run</code></td><td>612 specs in 184 files: engines, stores, pages, UI, services</td></tr>
+      <tr><td>Tests</td><td>Vitest via <code>ng test</code> and <code>vitest run</code></td><td>820 specs in 218 files: engines, stores, pages, UI, services, plus app-wide checks of every shared link and scenario</td></tr>
       <tr><td>Build</td><td><code>ng build</code></td><td>AOT template type-checking, budgets, prerender</td></tr>
       <tr><td>Audit</td><td><code>npm audit --omit=dev --audit-level=high</code></td><td>Production dependencies</td></tr>
+      <tr><td>Code scanning (SAST)</td><td>CodeQL, <code>security-extended</code> queries</td><td>Security issues in the TypeScript code (CI only)</td></tr>
+      <tr><td>Dependency review (SCA)</td><td><code>actions/dependency-review-action</code></td><td>Newly added dependencies with high or critical vulnerabilities (CI only)</td></tr>
     </tbody>
   </table></div>
 
@@ -803,7 +873,7 @@ Feat: add clock                         <span class="c"># ✗ type must be lower
   <p>Allowed types: <code>feat</code>, <code>fix</code>, <code>docs</code>, <code>style</code>, <code>refactor</code>, <code>perf</code>, <code>test</code>, <code>build</code>, <code>ci</code>, <code>chore</code>, <code>revert</code>.</p>
 
   <h2 id="q-ci">4. CI pipeline</h2>
-  <p>Triggers: pull requests to <code>develop</code>; pushes to <code>release-*</code>, <code>feature-*</code>, <code>hotfix-*</code>. Superseded runs are cancelled; permissions are read-only; hooks are disabled in CI (<code>HUSKY=0</code>).</p>
+  <p>Triggers: pull requests to <code>develop</code>; pushes to <code>release-*</code>, <code>feature-*</code>, <code>hotfix-*</code>. Superseded runs are cancelled; permissions are read-only (CodeQL may also write its findings); hooks are disabled in CI (<code>HUSKY=0</code>).</p>
   <div class="tscroll"><table>
     <thead><tr><th>Job</th><th>Steps</th></tr></thead>
     <tbody>
@@ -812,9 +882,11 @@ Feat: add clock                         <span class="c"># ✗ type must be lower
       <tr><td>Unit tests</td><td><code>ng test --watch=false</code> · <code>vitest run</code></td></tr>
       <tr><td>Production build</td><td><code>ng build</code></td></tr>
       <tr><td>Dependency audit</td><td><code>npm audit</code> (prod deps, high+)</td></tr>
+      <tr><td>SAST - CodeQL</td><td>Analyse JavaScript / TypeScript</td></tr>
+      <tr><td>SCA - Dependency Review</td><td>Compare dependencies with the base branch or the previous push</td></tr>
     </tbody>
   </table></div>
-  <div class="note">All five jobs run in parallel on Node 24 with npm caching. <code>npm run check</code> reproduces everything except the build, commitlint and audit locally.</div>
+  <div class="note">All seven jobs run in parallel; those that need Node use version 24 with npm caching. <code>npm run check</code> reproduces everything except the build, commitlint, audit, CodeQL and dependency review locally.</div>
 </section>
 
 </article>

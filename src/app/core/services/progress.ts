@@ -14,6 +14,8 @@ export class ProgressService {
   /** Most recently opened topic id. */
   readonly last = this._last.asReadonly();
   readonly count = computed(() => this._visited().size);
+  /** Opened topics, newest first (the search overlay offers them again). */
+  readonly recent = computed(() => [...this._visited()].reverse());
 
   /** Loads stored progress – call once in the browser. */
   init(): void {
@@ -37,9 +39,8 @@ export class ProgressService {
 
   markVisited(topicId: string): void {
     this._last.set(topicId);
-    if (!this._visited().has(topicId)) {
-      this._visited.update((s) => new Set([...s, topicId]));
-    }
+    // the set keeps its insertion order: re-adding moves the topic to the end
+    this._visited.update((s) => new Set([...[...s].filter((id) => id !== topicId), topicId]));
     this.save();
   }
 

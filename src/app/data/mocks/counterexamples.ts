@@ -28,4 +28,10 @@ export const COUNTEREXAMPLES: Readonly<Record<string, CounterexampleDto>> = {
     why: 'Dijkstra finalises A at distance 1 before it ever looks at B. The edge B → A (−4) would make A = 4 − 4 = 0, but a finished vertex is never revisited, so A and everything reached through it (C) keep the wrong distance. Bellman-Ford handles negative edges.',
     text: 'S>A 1, S>B 4, B>A -4, A>C 1',
   },
+  introsort: {
+    topicId: 'introsort',
+    title: 'A median-of-three killer',
+    why: 'This order is built so that the median of the first, middle and last value is always the second largest. Each partition removes only two values, and plain quick sort would need n² steps. Watch introsort use up its depth limit and switch to heap sort.',
+    values: [1, 2, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24],
+  },
 };

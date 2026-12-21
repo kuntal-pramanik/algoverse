@@ -8,22 +8,25 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog';
+import { thumbKind } from '../../../../data/mocks/thumbs';
 import { CategoryId } from '../../../../data/models/topic';
 import { ComplexityBadges } from '../../../../ui/complexity-badges/complexity-badges';
 import { Select, SelectOption } from '../../../../ui/select/select';
+import { TopicThumb } from '../../../../ui/topic-thumb/topic-thumb';
 
 type CategoryFilter = CategoryId | 'all';
 
 /** Landing page: hero, feature overview, searchable topic explorer and Big-O cheat sheet. */
 @Component({
   selector: 'home-page',
-  imports: [RouterLink, ComplexityBadges, Select],
+  imports: [RouterLink, ComplexityBadges, Select, TopicThumb],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage {
   protected readonly catalog = inject(CatalogService);
+  protected readonly thumbKind = thumbKind;
   private readonly doc = inject(DOCUMENT);
 
   protected readonly stats = computed(() => [
@@ -57,21 +60,14 @@ export class HomePage {
   protected readonly filter = signal<CategoryFilter>('all');
 
   protected readonly explorer = computed(() => {
-    const q = this.query().trim().toLowerCase();
+    const hits = this.query().trim() ? new Set(this.catalog.search(this.query())) : null;
     const f = this.filter();
     return this.catalog
       .groups()
       .filter((g) => f === 'all' || g.category.id === f)
       .map((g) => ({
         ...g,
-        topics: q
-          ? g.topics.filter(
-              (t) =>
-                t.title.toLowerCase().includes(q) ||
-                t.summary.toLowerCase().includes(q) ||
-                t.tags.some((tag) => tag.toLowerCase().includes(q)),
-            )
-          : g.topics,
+        topics: hits ? g.topics.filter((t) => hits.has(t)) : g.topics,
       }))
       .filter((g) => g.topics.length > 0);
   });

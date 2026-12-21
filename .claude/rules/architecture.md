@@ -14,6 +14,7 @@ src/app/
   features/<feature>/
     pages/<page>/       <page>.ts | .html | .scss | .spec.ts
     components/<name>/  <name>.ts | .html | .scss | .spec.ts
+    scenarios/          topics shown by layout/scenario-page: input fields + pure engine in one file
     services/           feature engine/API service (pure frame generators) + spec
     state/              feature signal store + spec
     models/             feature view-models and UI types only
@@ -46,5 +47,6 @@ src/app/
   completion ticks, progress bars or "step N of the path" UI.
 - `CATEGORIES` order in `data/mocks/catalog.ts` only groups topics (sidebar, home explorer, Previous /
   Next topic links via `CatalogService.path()`).
-- `core/services/progress.ts` remembers opened topics privately (localStorage) only so the lesson panel
-  starts collapsed on a repeat visit – it is never shown to the user.
+- `core/services/progress.ts` remembers opened topics privately (localStorage): the lesson panel starts
+  collapsed on a repeat visit, and the search overlay lists the last few under "Recently opened". Never
+  turn it into progress UI.

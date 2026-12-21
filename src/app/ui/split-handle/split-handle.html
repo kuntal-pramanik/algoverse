@@ -1,0 +1,31 @@
+@if (!collapsed()) {
+  <div
+    class="bar"
+    role="separator"
+    aria-orientation="vertical"
+    tabindex="0"
+    [attr.aria-label]="'Resize the ' + label()"
+    [attr.aria-valuenow]="width()"
+    [attr.aria-valuemin]="min()"
+    [attr.aria-valuemax]="max()"
+    (pointerdown)="start($event)"
+    (pointermove)="move($event)"
+    (pointerup)="end()"
+    (pointercancel)="end()"
+    (dblclick)="reset()"
+    (keydown)="onKey($event)"
+  ></div>
+}
+<button
+  type="button"
+  class="fold"
+  [attr.aria-expanded]="!collapsed()"
+  [attr.aria-label]="(collapsed() ? 'Show the ' : 'Hide the ') + label()"
+  [tooltip]="(collapsed() ? 'Show the ' : 'Hide the ') + label()"
+  tooltipPlacement="left"
+  (click)="toggle()"
+>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+    <path [attr.d]="collapsed() ? 'm14 6-6 6 6 6' : 'm10 6 6 6-6 6'" />
+  </svg>
+</button>

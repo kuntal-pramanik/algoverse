@@ -22,4 +22,61 @@ describe('GraphCanvas', () => {
     el.querySelectorAll('g.node')[1].dispatchEvent(new MouseEvent('click'));
     expect(clicks).toEqual(['B']);
   });
+
+  it('makes room for wide rectangular nodes', async () => {
+    const viewWidth = async (width?: number) => {
+      const fixture = TestBed.createComponent(GraphCanvas);
+      fixture.componentRef.setInput('nodes', [
+        { id: 'A', x: 0, y: 0, label: 'A', shape: 'rect', width },
+        { id: 'B', x: 300, y: 0, label: 'B' },
+      ]);
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      return Number(el.querySelector('svg')!.getAttribute('viewBox')!.split(' ')[2]);
+    };
+    expect(await viewWidth(120)).toBeGreaterThan(await viewWidth());
+  });
+
+  it('zooms large drawings with the buttons and pans by dragging, without clicking a node', async () => {
+    const fixture = TestBed.createComponent(GraphCanvas);
+    const nodes = Array.from({ length: 9 }, (_, i) => ({ id: i, x: i * 60, y: 0, label: `${i}` }));
+    fixture.componentRef.setInput('nodes', nodes.slice(0, 3));
+    fixture.componentRef.setInput('interactive', true);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.tools')).toBeNull();
+    fixture.componentRef.setInput('nodes', nodes);
+    await fixture.whenStable();
+    const box = () =>
+      el.querySelector('svg.canvas')!.getAttribute('viewBox')!.split(' ').map(Number);
+    const [x, , w] = box();
+    const button = (name: string) => el.querySelector<HTMLElement>(`[aria-label="${name}"]`)!;
+    button('Zoom in').click();
+    await fixture.whenStable();
+    expect(box()[2]).toBeCloseTo(w / 1.5);
+
+    let clicked = 0;
+    fixture.componentInstance.nodeClick.subscribe(() => clicked++);
+    const svg = el.querySelector('svg.canvas')!;
+    const send = (type: string, clientX: number) =>
+      svg.dispatchEvent(
+        Object.assign(new Event(type, { bubbles: true }), {
+          pointerId: 1,
+          button: 0,
+          clientX,
+          clientY: 0,
+        }),
+      );
+    const before = box()[0];
+    send('pointerdown', 100);
+    send('pointermove', 70);
+    send('pointerup', 70);
+    el.querySelector('g.node')!.dispatchEvent(new MouseEvent('click'));
+    await fixture.whenStable();
+    expect(box()[0]).toBeCloseTo(before + 30);
+    expect(clicked).toBe(0);
+    button('Fit to screen').click();
+    await fixture.whenStable();
+    expect([box()[0], box()[2]]).toEqual([x, w]);
+  });
 });
