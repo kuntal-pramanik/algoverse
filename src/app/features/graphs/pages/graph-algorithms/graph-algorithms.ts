@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog';
+import { CounterexampleDto } from '../../../../data/models/counterexample';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import {
@@ -9,6 +19,7 @@ import {
   GraphNodeDatum,
   NodeId,
 } from '../../../../ui/graph-canvas/graph-canvas';
+import { CounterexampleCard } from '../../../../ui/counterexample-card/counterexample-card';
 import { MatrixGrid } from '../../../../ui/matrix-grid/matrix-grid';
 import {
   SegmentOption,
@@ -16,6 +27,7 @@ import {
 } from '../../../../ui/segmented-control/segmented-control';
 import { Select, SelectOption } from '../../../../ui/select/select';
 import { GraphAside } from '../../components/graph-aside/graph-aside';
+import { GraphBuilder } from '../../components/graph-builder/graph-builder';
 import { GraphEditor } from '../../components/graph-editor/graph-editor';
 import { GRAPH_ALGORITHMS, GraphAlgorithmId } from '../../models/graph';
 import { edgeId } from '../../services/graph-engine';
@@ -36,11 +48,17 @@ const SHORT: Record<GraphAlgorithmId, string> = {
   scc: 'SCC',
   articulation: 'Bridges',
   'max-flow': 'Max flow',
+  'tarjan-scc': 'Tarjan SCC',
+  'euler-path': 'Euler path',
+  'zero-one-bfs': '0-1 BFS',
+  'bipartite-matching': 'Matching',
 };
 
 @Component({
   selector: 'graph-algorithms-page',
   imports: [
+    GraphBuilder,
+    CounterexampleCard,
     VisualizerTemplate,
     GraphCanvas,
     SegmentedControl,
@@ -59,13 +77,27 @@ export class GraphAlgorithmsPage {
   private readonly catalog = inject(CatalogService);
   protected readonly store = inject(GraphStore);
 
+  /** "Watch it fail" input for the current algorithm, if any (e.g. Dijkstra + negative edge). */
+  protected readonly counter = computed(() =>
+    this.catalog.counterexample(this.catalog.byRoute('graphs/' + this.store.algorithm())?.id ?? ''),
+  );
+
+  protected loadCounter(c: CounterexampleDto): void {
+    if (c.text !== undefined) this.store.loadCounterexample(c.text);
+  }
+
   /** Route param `:algo`. */
   readonly algo = input<string>('bfs');
-
   protected readonly options: SegmentOption<GraphAlgorithmId>[] = GRAPH_ALGORITHMS.map((id) => ({
     id,
     label: SHORT[id],
   }));
+  /** How the learner edits the graph: typing an edge list or drawing on a board. */
+  protected readonly editMode = signal<'type' | 'draw'>('type');
+  protected readonly editModes: SegmentOption<'type' | 'draw'>[] = [
+    { id: 'type', label: 'Type edges' },
+    { id: 'draw', label: 'Draw' },
+  ];
   protected readonly clickModes: SegmentOption<ClickMode>[] = [
     { id: 'start', label: 'Set start' },
     { id: 'target', label: 'Set target' },
@@ -146,6 +178,7 @@ export class GraphAlgorithmsPage {
       const id = this.algo() as GraphAlgorithmId;
       if (GRAPH_ALGORITHMS.includes(id)) this.store.selectAlgorithm(id);
     });
+    restoreShared((p) => this.store.restore(p));
   }
 
   protected choose(id: GraphAlgorithmId): void {

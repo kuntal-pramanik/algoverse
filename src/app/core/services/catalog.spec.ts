@@ -49,4 +49,80 @@ describe('CatalogService', () => {
     expect(service.search('LIFO').some((t) => t.id === 'stack')).toBe(true);
     expect(service.search('zzzz')).toEqual([]);
   });
+
+  it('needs every typed word and forgives typos only when nothing matches exactly', () => {
+    expect(service.search('tree b+')[0].id).toBe('b-plus-tree');
+    expect(service.search('stable quick')).toEqual([]);
+    expect(service.search('sort stable')[0].category).toBe('sorting');
+    for (const [typed, id] of [
+      ['djikstra', 'dijkstra'],
+      ['fibonaci', 'fibonacci'],
+      ['bubbel sort', 'bubble'],
+      ['knapsak', 'knapsack'],
+      ['consistant hashing', 'consistent-hashing'],
+    ])
+      expect(
+        service
+          .search(typed)
+          .slice(0, 3)
+          .map((t) => t.id),
+        typed,
+      ).toContain(id);
+    expect(service.search('qwertyuiop')).toEqual([]);
+  });
+
+  it('offers real code in four languages for its code topics, mapped to pseudocode lines', () => {
+    for (const id of ['bubble', 'selection', 'insertion', 'merge', 'quick', 'binary-search']) {
+      const samples = service.code(id);
+      expect(
+        samples.map((s) => s.lang),
+        id,
+      ).toEqual(['python', 'javascript', 'java', 'cpp']);
+      for (const s of samples) {
+        expect(
+          s.lines.some((l) => l.step !== undefined),
+          `${id}/${s.lang}`,
+        ).toBe(true);
+        expect(s.lines.every((l) => l.step === undefined || l.step >= 0)).toBe(true);
+      }
+    }
+    expect(service.code('stack')).toEqual([]);
+  });
+
+  it('runs the JavaScript samples correctly', () => {
+    const load = (id: string, fn: string) => {
+      const js = service.code(id).find((s) => s.lang === 'javascript')!;
+      return new Function(`${js.lines.map((l) => l.text).join('\n')}; return ${fn};`)() as (
+        a: number[],
+        t?: number,
+      ) => unknown;
+    };
+    const input = [5, -2, 9, 0, 5, 3, 12, -7];
+    const sorted = [...input].sort((a, b) => a - b);
+    for (const [id, fn] of [
+      ['bubble', 'bubbleSort'],
+      ['selection', 'selectionSort'],
+      ['insertion', 'insertionSort'],
+      ['merge', 'mergeSort'],
+      ['quick', 'quickSort'],
+    ]) {
+      const a = [...input];
+      load(id, fn)(a);
+      expect(a, id).toEqual(sorted);
+    }
+    const s = [-7, -2, 0, 3, 5, 9, 12];
+    expect(load('binary-search', 'binarySearch')(s, 9)).toBe(5);
+    expect(load('binary-search', 'binarySearch')(s, 4)).toBe(-1);
+    expect(load('linear-search', 'linearSearch')(s, 0)).toBe(2);
+  });
+
+  it('has counterexamples only for real topics', () => {
+    for (const id of ['quick', 'interpolation-search', 'greedy-coin', 'dijkstra']) {
+      const c = service.counterexample(id);
+      expect(c?.topicId).toBe(id);
+      expect(service.byId(id), id).toBeTruthy();
+      expect(c!.why.length).toBeGreaterThan(40);
+    }
+    expect(service.counterexample('bubble')).toBeUndefined();
+  });
 });

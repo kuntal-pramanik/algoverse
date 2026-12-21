@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
+import { freshSeed } from '../../../../shared/random/seeded-random';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { OpAction, OpEvent, OpField, TreeOps } from '../../components/tree-ops/tree-ops';
 import { TreeStage } from '../../components/tree-stage/tree-stage';
-import { Traversal } from '../../models/tree';
 import { heightOf, inorderKeys, size } from '../../services/binary-tree';
 import { BST_SEED } from '../../services/bst-engine';
 import { BstStore } from '../../state/bst-store';
@@ -18,6 +19,28 @@ import { BstStore } from '../../state/bst-store';
 })
 export class BstPage {
   protected readonly store = inject(BstStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      insert: (key) => this.store.insert(key ?? ''),
+      search: (key) => this.store.search(key ?? ''),
+      delete: (key) => this.store.remove(key ?? ''),
+      min: () => this.store.extreme('min'),
+      max: () => this.store.extreme('max'),
+      inorder: () => this.store.traverse('inorder'),
+      preorder: () => this.store.traverse('preorder'),
+      postorder: () => this.store.traverse('postorder'),
+      levelorder: () => this.store.traverse('levelorder'),
+      build: (list) => this.store.build(list ?? ''),
+      random: (seed) => this.store.random(Number(seed)),
+      reset: () => this.store.reset(),
+      clear: () => this.store.clear(),
+    },
+    {
+      reads: ['search', 'min', 'max', 'inorder', 'preorder', 'postorder', 'levelorder'],
+      fresh: ['build', 'random', 'reset', 'clear'],
+    },
+  );
 
   protected readonly stats = computed(() => {
     const root = this.store.model().root;
@@ -66,30 +89,13 @@ export class BstPage {
   ];
 
   protected onOp(e: OpEvent): void {
-    const v = e.values['key'] ?? '';
-    switch (e.id) {
-      case 'insert':
-        this.store.insert(v);
-        break;
-      case 'search':
-        this.store.search(v);
-        break;
-      case 'delete':
-        this.store.remove(v);
-        break;
-      case 'min':
-      case 'max':
-        this.store.extreme(e.id);
-        break;
-      default:
-        this.store.traverse(e.id as Traversal);
-    }
+    const usesKey = ['insert', 'search', 'delete'].includes(e.id);
+    this.ops.run(e.id, ...(usesKey ? [e.values['key'] ?? ''] : []));
   }
 
   protected onBuild(e: OpEvent): void {
-    if (e.id === 'build') this.store.build(e.values['list'] ?? '');
-    else if (e.id === 'random') this.store.random();
-    else if (e.id === 'reset') this.store.reset();
-    else this.store.clear();
+    if (e.id === 'build') this.ops.run('build', e.values['list'] ?? '');
+    else if (e.id === 'random') this.ops.run('random', String(freshSeed()));
+    else this.ops.run(e.id);
   }
 }

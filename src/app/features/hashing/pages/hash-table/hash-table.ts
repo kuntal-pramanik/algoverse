@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
 import { HASH_PRIME_SIZES } from '../../../../data/mocks/hashing';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
+import { freshSeed } from '../../../../shared/random/seeded-random';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import {
   SegmentOption,
@@ -20,6 +22,23 @@ import { MAX_M, MIN_M, HashingStore } from '../../state/hashing-store';
 })
 export class HashTablePage {
   protected readonly store = inject(HashingStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      mode: (m) => {
+        const mode = this.modes.find((x) => x.id === m)?.id;
+        return mode ? this.store.setMode(mode) : false;
+      },
+      size: (m) => this.store.setSize(m ?? ''),
+      insert: (key) => this.store.insert(key ?? ''),
+      search: (key) => this.store.search(key ?? ''),
+      remove: (key) => this.store.remove(key ?? ''),
+      random: (seed) => this.store.insertRandom(Number(seed)),
+      reset: () => this.store.reset(),
+      clear: () => this.store.clear(),
+    },
+    { reads: ['search'], fresh: ['reset', 'clear'], settings: ['mode', 'size'] },
+  );
   protected readonly primes = HASH_PRIME_SIZES;
   protected readonly minM = MIN_M;
   protected readonly maxM = MAX_M;
@@ -44,15 +63,15 @@ export class HashTablePage {
   ];
 
   protected run(op: 'insert' | 'search' | 'remove'): void {
-    this.error.set(this.store[op](this.key()) ?? '');
+    this.error.set(this.ops.run(op, this.key()));
   }
 
   protected random(): void {
     this.error.set('');
-    this.store.insertRandom();
+    this.ops.run('random', String(freshSeed()));
   }
 
   protected resize(m: string | number): void {
-    this.error.set(this.store.setSize(m) ?? '');
+    this.error.set(this.ops.run('size', String(m)));
   }
 }

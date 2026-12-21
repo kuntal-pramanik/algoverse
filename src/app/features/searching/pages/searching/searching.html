@@ -4,6 +4,7 @@
   [code]="store.info().pseudocode"
   [legend]="legend"
   [canvasMinHeight]="300"
+  [share]="share()"
 >
   <segmented-control
     toolbar
@@ -107,4 +108,13 @@
       <p class="w-full text-xs text-dim">{{ message() }}</p>
     }
   </div>
+  @if (counter(); as c) {
+    <counterexample-card
+      controls
+      class="mt-4"
+      [title]="c.title"
+      [why]="c.why"
+      (loadInput)="loadCounter(c)"
+    />
+  }
 </visualizer-template>

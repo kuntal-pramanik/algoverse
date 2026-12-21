@@ -1,12 +1,14 @@
-<header class="mb-5 animate-fade-in">
-  <nav class="mb-2 flex items-center gap-2 text-xs text-dim" aria-label="Breadcrumb">
+<!-- relative z-20: the fade-in animation makes the header a stacking context; keep it (and any
+     toolbar dropdown opened from it) above the lesson card and panels that follow -->
+<header class="relative z-20 mb-3 animate-fade-in">
+  <nav class="mb-1 flex items-center gap-2 text-xs text-dim" aria-label="Breadcrumb">
     <a routerLink="/" class="hover:text-(--text)">Home</a>
     @if (category(); as c) {
       <span>/</span>
       <span>{{ c.title }}</span>
     }
   </nav>
-  <div class="flex flex-wrap items-end justify-between gap-4">
+  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
     <div class="min-w-0">
       <h1 class="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
         <span class="gradient-text">{{ heading() ?? topic()?.title ?? 'Visualizer' }}</span>
@@ -15,15 +17,91 @@
         <p class="mt-1 max-w-2xl text-sm text-muted">{{ t.summary }}</p>
       }
     </div>
-    <div class="flex flex-wrap items-center gap-3">
+    <!-- phones: one row – the badges scroll sideways, the buttons shrink to icons -->
+    <div class="flex w-full items-center gap-1 sm:w-auto sm:flex-wrap sm:gap-3">
       @if (topic(); as t) {
-        <complexity-badges [items]="t.complexity" />
+        <complexity-badges class="badges" [items]="t.complexity" />
+      }
+      @if (tone()) {
+        <button
+          type="button"
+          class="btn btn-ghost predict-toggle"
+          [class.on]="soundOn()"
+          aria-label="Sound"
+          [attr.aria-pressed]="soundOn()"
+          tooltip="Play a tone for every comparison and swap"
+          tooltipPlacement="bottom"
+          (click)="toggleSound()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+            @if (soundOn()) {
+              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+            } @else {
+              <path d="m16 9.5 5 5m0-5-5 5" />
+            }
+          </svg>
+          <span class="hidden sm:inline">Sound</span>
+        </button>
+      }
+      @if (predictable()) {
+        <button
+          type="button"
+          class="btn btn-ghost predict-toggle"
+          [class.on]="predictOn()"
+          aria-label="Predict"
+          [attr.aria-pressed]="predictOn()"
+          tooltip="Pause at key moments and guess what happens next"
+          tooltipPlacement="bottom"
+          (click)="togglePredict()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17h.01" />
+          </svg>
+          <span class="hidden sm:inline">Predict</span>
+        </button>
+      }
+      @if (topic(); as t) {
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon shrink-0 star"
+          [class.on]="favourite()"
+          aria-label="Favourite"
+          [attr.aria-pressed]="favourite()"
+          [tooltip]="favourite() ? 'Remove from favourites' : 'Add to favourites'"
+          tooltipPlacement="bottom"
+          (click)="toggleFavourite()"
+        >
+          <svg viewBox="0 0 24 24" class="size-4" stroke="currentColor" stroke-width="1.8">
+            <path
+              d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
       }
       <button
         type="button"
-        class="btn btn-ghost btn-icon"
-        aria-label="Copy link"
-        tooltip="Copy link to this visualizer"
+        class="btn btn-ghost btn-icon shrink-0 copy"
+        aria-label="Copy link to this step"
+        tooltip="Copy a link to this exact run and step"
         tooltipPlacement="bottom"
         (click)="copyLink()"
       >
@@ -39,20 +117,30 @@
           />
         </svg>
       </button>
+      @if (topic(); as t) {
+        <topic-menu [topic]="t" [player]="player()" [target]="shot" [link]="link" />
+      }
     </div>
   </div>
-  <div class="mt-4">
+  <div class="toolbar mt-3">
     <ng-content select="[toolbar]" />
   </div>
 </header>
 
 @if (lesson(); as l) {
-  <lesson-card class="mb-4 block" [lesson]="l" [(open)]="lessonOpen" />
+  <lesson-card class="lesson mb-3 block" [lesson]="l" [(open)]="lessonOpen" />
 }
 
-<div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-  <section class="flex min-w-0 flex-col gap-4">
-    <div class="panel overflow-hidden">
+<!-- below xl both columns dissolve into one flex column (display: contents), so the transport can stay
+     docked while the code and variables scroll by -->
+<div
+  class="columns flex flex-col gap-4"
+  [class.solo]="prefs.asideHidden() && !wide()"
+  [class.wide]="wide()"
+  [style.--aside.px]="prefs.asideWidth()"
+>
+  <section class="contents min-w-0 flex-col gap-4 xl:flex">
+    <div #shot class="panel overflow-hidden">
       <div class="narration">
         <span class="step">{{ stepLabel() }}</span>
         <p #note class="note" aria-live="polite">
@@ -62,6 +150,15 @@
           ><span [style.width.%]="progressPct()"></span
         ></span>
       </div>
+      @if (question(); as q) {
+        <predict-card
+          [options]="q.options"
+          [answer]="q.answer"
+          [chosen]="chosen()"
+          (choose)="choose($event)"
+          (proceed)="proceed()"
+        />
+      }
       <div class="canvas grid-bg" [style.min-height.px]="canvasMinHeight()">
         <ng-content />
       </div>
@@ -72,26 +169,85 @@
       }
     </div>
 
-    <div class="panel px-4 py-3">
-      <player-controls [player]="player()" />
+    <div
+      class="transport panel order-last px-3 py-2 sm:px-4 xl:order-none"
+      [class.docked]="player().total() > 1"
+    >
+      <player-controls [player]="player()" [markers]="markers()" />
     </div>
 
-    <div class="panel p-4 empty:hidden">
+    <div class="panel inputs p-4 empty:hidden">
       <ng-content select="[controls]" />
     </div>
   </section>
 
-  <aside class="flex min-w-0 flex-col gap-4">
+  <split-handle
+    class="split"
+    label="code and variables"
+    [min]="aside.min"
+    [max]="aside.max"
+    [initial]="aside.initial"
+    [width]="prefs.asideWidth()"
+    (widthChange)="prefs.setAsideWidth($event)"
+    [collapsed]="prefs.asideHidden()"
+    (collapsedChange)="prefs.setAsideHidden($event)"
+    (settled)="prefs.saveAside()"
+  />
+
+  <aside class="side contents min-w-0 flex-col gap-4 xl:flex">
     @if (code().length) {
-      <div class="panel p-4">
-        <code-panel [lines]="code()" [active]="frame()?.line" (copyCode)="copyCode($event)" />
-      </div>
+      <fold-panel
+        class="panel p-4"
+        heading="Pseudocode"
+        [open]="!prefs.isFolded('code')"
+        (openChange)="prefs.setFolded('code', !$event)"
+      >
+        <code-panel
+          [lines]="code()"
+          [active]="frame()?.line"
+          [tabs]="codeTabs()"
+          [tab]="codeTab()"
+          (tabChange)="setCodeTab($event)"
+          [runnable]="runnable()"
+          (lineJump)="jumpToLine($event)"
+          (copyCode)="copyCode($event)"
+        />
+      </fold-panel>
     }
-    <div class="panel p-4">
+    @if (frame()?.calls; as calls) {
+      <fold-panel
+        class="panel p-4"
+        heading="Call stack"
+        [open]="!prefs.isFolded('calls')"
+        (openChange)="prefs.setFolded('calls', !$event)"
+      >
+        <call-tree [calls]="calls" />
+      </fold-panel>
+    }
+    <fold-panel
+      class="panel p-4"
+      heading="Variables & calculations"
+      [open]="!prefs.isFolded('vars')"
+      (openChange)="prefs.setFolded('vars', !$event)"
+    >
       <vars-panel [vars]="frame()?.vars" />
-    </div>
+    </fold-panel>
     <ng-content select="[aside]" />
-    <div class="panel hidden p-4 text-xs text-dim sm:block">
+    @if (topic()) {
+      <fold-panel class="panel extra p-4" heading="My notes" [(open)]="noteOpen">
+        <h3 class="panel-title mb-2">My notes</h3>
+        <textarea
+          class="notes"
+          rows="4"
+          placeholder="Only you can see this – it stays in this browser."
+          aria-label="My notes on this topic"
+          [attr.maxlength]="maxNote"
+          [value]="myNote()"
+          (input)="onNote($event)"
+        ></textarea>
+      </fold-panel>
+    }
+    <div class="panel extra hidden p-4 text-xs text-dim sm:block">
       <h3 class="panel-title mb-2">Shortcuts</h3>
       <ul class="grid grid-cols-2 gap-1.5">
         <li><kbd>Space</kbd> play / pause</li>
@@ -99,7 +255,11 @@
         <li><kbd>Home</kbd> first step</li>
         <li><kbd>End</kbd> last step</li>
         <li><kbd>Ctrl</kbd> + <kbd>K</kbd> search</li>
-        <li><kbd>Ctrl</kbd> + <kbd>B</kbd> sidebar</li>
+        <li><kbd>?</kbd> all shortcuts</li>
+        @if (predictOn()) {
+          <li><kbd>1</kbd>-<kbd>3</kbd> answer</li>
+          <li><kbd>Enter</kbd> continue</li>
+        }
       </ul>
     </div>
   </aside>
@@ -122,4 +282,9 @@
       </a>
     }
   </nav>
+}
+@if (presentation.on()) {
+  <button type="button" class="leave btn" (click)="presentation.stop()">
+    End presentation <kbd>F</kbd>
+  </button>
 }

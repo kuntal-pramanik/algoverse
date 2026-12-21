@@ -57,8 +57,8 @@ export class HeapStore extends TreeOpStore<HeapModel> {
     );
   }
 
-  random(): void {
-    const rand = seededRandom(freshSeed());
+  random(seed = freshSeed()): void {
+    const rand = seededRandom(seed);
     const values = Array.from({ length: 10 }, () => randomInt(rand, 1, 99));
     this.apply(this.engine.build(values, this.kind()));
   }

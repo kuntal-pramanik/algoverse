@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { OpAction, OpEvent, OpField, TreeOps } from '../../components/tree-ops/tree-ops';
@@ -16,6 +17,16 @@ import { FenwickStore } from '../../state/fenwick-store';
 })
 export class FenwickPage {
   protected readonly store = inject(FenwickStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      prefix: (i) => this.store.prefix(i ?? ''),
+      range: (l, r) => this.store.range(l ?? '', r ?? ''),
+      update: (i, v) => this.store.update(i ?? '', v ?? ''),
+      build: (list) => this.store.build(list ?? ''),
+    },
+    { reads: ['prefix', 'range'], fresh: ['build'] },
+  );
 
   protected readonly queryFields = computed<OpField[]>(() => [
     { key: 'l', label: `Left (1–${this.store.n()})`, initial: '3', mono: true },
@@ -52,15 +63,16 @@ export class FenwickPage {
   ];
 
   protected onQuery(e: OpEvent): void {
-    if (e.id === 'prefix') this.store.prefix(e.values['r'] ?? '');
-    else this.store.range(e.values['l'] ?? '', e.values['r'] ?? '');
+    const r = e.values['r'] ?? '';
+    if (e.id === 'prefix') this.ops.run('prefix', r);
+    else this.ops.run('range', e.values['l'] ?? '', r);
   }
 
   protected onUpdate(e: OpEvent): void {
-    this.store.update(e.values['i'] ?? '', e.values['v'] ?? '');
+    this.ops.run('update', e.values['i'] ?? '', e.values['v'] ?? '');
   }
 
   protected onBuild(e: OpEvent): void {
-    this.store.build(e.values['list'] ?? '');
+    this.ops.run('build', e.values['list'] ?? '');
   }
 }

@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  width: 6rem;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.l {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text-dim) 55%, transparent);
+  stroke-width: 1.2;
+}
+
+.b {
+  fill: color-mix(in srgb, var(--text-dim) 32%, var(--surface));
+}
+
+.a {
+  fill: var(--acc, var(--primary));
+}

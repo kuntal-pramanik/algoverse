@@ -21,6 +21,10 @@ export const routes: Routes = [
     loadChildren: () => import('./features/backtracking/backtracking.routes'),
   },
   { path: 'math', loadChildren: () => import('./features/math/math.routes') },
+  { path: 'analysis', loadChildren: () => import('./features/analysis/analysis.routes') },
   { path: 'geometry', loadChildren: () => import('./features/geometry/geometry.routes') },
+  { path: 'systems', loadChildren: () => import('./features/systems/systems.routes') },
+  { path: 'os', loadChildren: () => import('./features/os/os.routes') },
+  { path: 'patterns', loadChildren: () => import('./features/guide/guide.routes') },
   { path: '**', redirectTo: '' },
 ];

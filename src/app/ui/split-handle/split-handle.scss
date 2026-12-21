@@ -1,0 +1,62 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.bar {
+  position: absolute;
+  inset: 0 -2px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - 1px);
+    border-radius: 2px;
+    background: transparent;
+    transition: background 0.15s;
+  }
+
+  &:hover::before,
+  &:focus-visible::before {
+    background: color-mix(in srgb, var(--primary) 60%, transparent);
+  }
+}
+
+:host(.dragging) .bar::before {
+  background: var(--primary);
+}
+
+.fold {
+  position: sticky;
+  top: 4.75rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.9rem 0 0 -0.25rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+
+  svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  &:hover {
+    color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+}

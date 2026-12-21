@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.frame {
+  overflow-x: auto;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  min-width: 520px;
+  height: auto;
+  font-family: var(--font-mono);
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.axis {
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.tick {
+  fill: var(--text-dim);
+  font-size: 10.5px;
+}
+
+.axis-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.marker {
+  stroke: var(--primary);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+
+.guide {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.7;
+}
+
+.guide-label {
+  fill: var(--text-dim);
+  font-size: 10px;
+}
+
+.line {
+  fill: none;
+  stroke: var(--vs-stroke);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px var(--vs-glow));
+  transition: d var(--vz-dur, 500ms) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.dot {
+  fill: var(--surface);
+  stroke: var(--vs-stroke);
+  stroke-width: 2.2;
+  transition: transform var(--vz-dur, 500ms) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.end-label {
+  fill: var(--vs-stroke);
+  font-size: 11px;
+  font-weight: 600;
+}

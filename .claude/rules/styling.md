@@ -24,6 +24,8 @@ paths:
 - Visual-state colours: `vs-default | vs-active | vs-compare | vs-swap | vs-sorted | vs-pivot |
 vs-visited | vs-path | vs-found | vs-muted | vs-new | vs-removed | vs-frontier` (global classes
   exposing `--vs-fill` / `--vs-stroke` / `--vs-text`).
+- Every new token needs values that work in `high-contrast` (dark and light), and every new visual state
+  an entry in the `color-safe` block of `src/styles.css`.
 - Layouts must work from 360 px wide upwards; canvases scroll horizontally instead of overflowing.
 
 ## Premium surfaces, tooltips & toasts
@@ -42,3 +44,15 @@ vs-visited | vs-path | vs-found | vs-muted | vs-new | vs-removed | vs-frontier` 
   next to the field (`.text-danger`), not in toasts.
 - Sidebar: categories start collapsed (the active one auto-expands); `LayoutPrefs` persists the
   desktop icon-rail mode (`Ctrl+B`), where category icons open flyouts.
+
+## Small screens
+
+Check every new page at 360, 486 and 700 px (phones are the most common way a layout breaks):
+
+- The canvas of `visualizer-template` is a size container. `array-cells` and `matrix-grid` shrink to it
+  (`100cqi`) and scroll only below a readable size; give grids without text `[fit]="true"`.
+- `graph-canvas` scrolls sideways on phones instead of shrinking its labels, and follows the active node.
+  Own SVG drawings need larger label sizes below 640 px.
+- Text next to other things needs a layout for narrow widths: never rely on wrapping in a box of fixed
+  height.
+- Do not name a class like a Tailwind utility (`ring`, `table`, `shadow`…): the utility applies as well.

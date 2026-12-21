@@ -1,4 +1,9 @@
-<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+<visualizer-template
+  [player]="store.player"
+  [share]="ops.share()"
+  [code]="store.code()"
+  [legend]="legend"
+>
   <segmented-control
     toolbar
     label="B-tree order"
@@ -16,7 +21,7 @@
 
   <div controls class="flex flex-col gap-5">
     <tree-ops
-      heading="Insert or search"
+      heading="Insert, search or delete"
       [fields]="keyFields"
       [actions]="keyOps"
       [error]="store.error()"
@@ -35,7 +40,8 @@
     <p class="text-xs text-muted">
       A node is a whole disk page holding many keys, so the tree stays very short: with order 100, a
       million keys fit in 3 levels. Inserts never make one branch deeper – a full node splits and
-      pushes its median up, so every leaf stays at the same depth.
+      pushes its median up, so every leaf stays at the same depth. Deletes work the other way round:
+      a node that gets too small borrows a key or merges with a sibling.
     </p>
   </div>
 </visualizer-template>

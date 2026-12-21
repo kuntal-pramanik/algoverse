@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, computed } from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import {
@@ -20,6 +21,10 @@ import { GeometryStore } from '../../state/geometry-store';
 })
 export class ConvexHullPage {
   protected readonly store = inject(GeometryStore);
+  protected readonly share = computed(() => ({
+    mode: this.mode(),
+    points: this.store.shareText(),
+  }));
 
   protected readonly modes: SegmentOption<HullMode>[] = [
     { id: 'graham', label: 'Graham scan' },
@@ -35,6 +40,14 @@ export class ConvexHullPage {
     { state: 'found', label: 'Final hull' },
     { state: 'muted', label: 'Inside' },
   ];
+
+  constructor() {
+    restoreShared((p) => {
+      const mode = this.modes.find((m) => m.id === p['mode'])?.id;
+      if (mode) this.store.setAlgorithm(mode);
+      if (p['points']) this.store.applyText(p['points']);
+    });
+  }
 
   protected mode(): HullMode {
     const a = this.store.algorithm();

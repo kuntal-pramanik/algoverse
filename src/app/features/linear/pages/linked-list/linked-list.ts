@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { GraphCanvas } from '../../../../ui/graph-canvas/graph-canvas';
@@ -7,7 +8,7 @@ import {
   SegmentedControl,
 } from '../../../../ui/segmented-control/segmented-control';
 import { OpLog } from '../../components/op-log/op-log';
-import { intField, listField } from '../../models/form';
+import { indexField, intField, listField, withInt } from '../../models/form';
 import { ListMode } from '../../models/linear';
 import { LIST_MAX } from '../../services/linked-list-engine';
 import { LinkedListStore } from '../../state/linked-list-store';
@@ -24,6 +25,33 @@ type ListOp = 'head' | 'tail' | 'at' | 'deleteAt' | 'deleteValue' | 'search';
 })
 export class LinkedListPage {
   protected readonly store = inject(LinkedListStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      mode: (m) => {
+        const mode = this.modes.find((x) => x.id === m)?.id;
+        return mode ? this.store.setMode(mode) : false;
+      },
+      head: (v) => !this.store.full() && withInt(v, (x) => this.store.insertHead(x)),
+      tail: (v) => !this.store.full() && withInt(v, (x) => this.store.insertTail(x)),
+      insertAt: (at, v) => {
+        const i = indexField(at, this.store.size());
+        return i !== null && !this.store.full() && withInt(v, (x) => this.store.insertAt(i, x));
+      },
+      deleteAt: (at) => {
+        const i = indexField(at, this.store.size() - 1);
+        return i === null ? false : this.store.deleteAt(i);
+      },
+      deleteValue: (v) => withInt(v, (x) => this.store.deleteValue(x)),
+      search: (v) => withInt(v, (x) => this.store.search(x)),
+      reverse: () => this.store.size() > 1 && this.store.reverse(),
+      load: (list) => {
+        const { values, error } = listField(list ?? '', LIST_MAX);
+        return error ? false : this.store.load(values);
+      },
+    },
+    { reads: ['search'], fresh: ['load'], settings: ['mode'] },
+  );
   protected readonly max = LIST_MAX;
   protected readonly valueText = signal('35');
   protected readonly indexText = signal('1');
@@ -64,27 +92,24 @@ export class LinkedListPage {
     const n = this.store.size();
     if (op === 'deleteAt') {
       const i = this.index(n - 1);
-      if (i !== null) this.store.deleteAt(i);
+      if (i !== null) this.ops.run('deleteAt', String(i));
       return;
     }
     if (op === 'at') {
       const i = this.index(n);
       const v = i === null ? null : this.value();
-      if (i !== null && v !== null) this.store.insertAt(i, v);
+      if (i !== null && v !== null) this.ops.run('insertAt', String(i), String(v));
       return;
     }
     const v = this.value();
     if (v === null) return;
-    if (op === 'head') this.store.insertHead(v);
-    else if (op === 'tail') this.store.insertTail(v);
-    else if (op === 'deleteValue') this.store.deleteValue(v);
-    else this.store.search(v);
+    this.ops.run(op, String(v));
   }
 
   protected load(): void {
     const { values, error } = listField(this.listText(), LIST_MAX);
     if (error) return this.error.set(error);
     this.error.set('');
-    this.store.load(values);
+    this.ops.run('load', values.join(','));
   }
 }

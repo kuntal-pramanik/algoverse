@@ -16,7 +16,11 @@ export type SortAlgorithmId =
   | 'odd-even'
   | 'cycle'
   | 'pancake'
-  | 'bucket';
+  | 'bucket'
+  | 'three-way-quick'
+  | 'dual-pivot'
+  | 'introsort'
+  | 'timsort';
 
 export const SORT_ALGORITHMS: readonly SortAlgorithmId[] = [
   'bubble',
@@ -35,6 +39,10 @@ export const SORT_ALGORITHMS: readonly SortAlgorithmId[] = [
   'cycle',
   'pancake',
   'bucket',
+  'three-way-quick',
+  'dual-pivot',
+  'introsort',
+  'timsort',
 ];
 
 export type InputPreset = 'random' | 'nearly-sorted' | 'reversed' | 'few-unique';
@@ -52,4 +60,27 @@ export interface SortState {
 export interface SortItem {
   readonly id: number;
   readonly value: number;
+}
+
+/** One lane of a sorting race. */
+export interface RaceLane {
+  readonly id: SortAlgorithmId;
+  readonly name: string;
+  readonly sort: SortState;
+  /** Narration of the lane's own current step. */
+  readonly note: string;
+  /** Steps taken so far (animation frames after the intro). */
+  readonly step: number;
+  /** Steps this algorithm needs in total. */
+  readonly steps: number;
+  readonly done: boolean;
+}
+
+/** Snapshot of a sorting race: both lanes at the same race step. */
+export interface RaceState {
+  readonly lanes: readonly [RaceLane, RaceLane];
+  /** Race step (both lanes advance together). */
+  readonly step: number;
+  /** Lane id that finished first (set once someone has finished). */
+  readonly winner?: SortAlgorithmId | 'tie';
 }

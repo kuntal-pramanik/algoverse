@@ -1,0 +1,14 @@
+@for (f of inputs(); track f.id) {
+  <label class="flex flex-col gap-1.5" [class]="f.kind === 'number' ? 'w-36' : 'min-w-60 flex-1'">
+    <span class="panel-title">{{ f.label }}</span>
+    <input
+      class="field font-mono"
+      [type]="f.kind === 'number' ? 'number' : 'text'"
+      [attr.min]="f.min"
+      [attr.max]="f.max"
+      [placeholder]="f.placeholder ?? f.default"
+      [value]="values()[f.id] ?? ''"
+      (input)="edit.emit({ id: f.id, value: $any($event.target).value })"
+    />
+  </label>
+}

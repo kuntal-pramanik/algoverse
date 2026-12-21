@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import {
@@ -21,6 +22,15 @@ import { LcaStore } from '../../state/lca-store';
 })
 export class LcaPage {
   protected readonly store = inject(LcaStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      method: (m) => (m === 'recursive' || m === 'lifting' ? this.store.setMethod(m) : false),
+      query: (a, b) => this.store.query(a ?? '', b ?? ''),
+      build: (list) => this.store.build(list ?? ''),
+    },
+    { fresh: ['build'], settings: ['method'] },
+  );
 
   protected readonly methods: SegmentOption<LcaMethod>[] = [
     { id: 'recursive', label: 'Recursive' },
@@ -54,10 +64,10 @@ export class LcaPage {
   ];
 
   protected onQuery(e: OpEvent): void {
-    this.store.query(e.values['a'] ?? '', e.values['b'] ?? '');
+    this.ops.run('query', e.values['a'] ?? '', e.values['b'] ?? '');
   }
 
   protected onBuild(e: OpEvent): void {
-    this.store.build(e.values['list'] ?? '');
+    this.ops.run('build', e.values['list'] ?? '');
   }
 }

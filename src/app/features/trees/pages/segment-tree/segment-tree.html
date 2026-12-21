@@ -1,4 +1,9 @@
-<visualizer-template [player]="store.player" [code]="store.code()" [legend]="legend">
+<visualizer-template
+  [player]="store.player"
+  [share]="ops.share()"
+  [code]="store.code()"
+  [legend]="legend"
+>
   <tree-stage [state]="store.view()" [radius]="20" [minHeight]="300" />
 
   <div controls class="flex flex-col gap-5">
