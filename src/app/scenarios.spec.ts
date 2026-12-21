@@ -1,9 +1,12 @@
 import { Routes } from '@angular/router';
 import { TOPICS } from './data/mocks/catalog';
+import { PracticeScenario } from './layout/practice-page/practice';
+import { SandboxScenario } from './layout/sandbox-page/sandbox';
 import { Scenario, defaultsOf } from './layout/scenario-page/scenario';
 import { InputError } from './shared/input/parse';
 import { Frame, MAX_FRAMES } from './shared/player/frame';
 import { seededRandom } from './shared/random/seeded-random';
+import { executeLab } from './shared/sandbox/lab-exec';
 import { Scene } from './ui/scene-view/scene';
 
 const FEATURES: Record<string, () => Promise<{ default: Routes }>> = {
@@ -12,6 +15,7 @@ const FEATURES: Record<string, () => Promise<{ default: Routes }>> = {
   linear: () => import('./features/linear/linear.routes'),
   hashing: () => import('./features/hashing/hashing.routes'),
   trees: () => import('./features/trees/trees.routes'),
+  graphs: () => import('./features/graphs/graphs.routes'),
   strings: () => import('./features/strings/strings.routes'),
   dp: () => import('./features/dp/dp.routes'),
   math: () => import('./features/math/math.routes'),
@@ -19,16 +23,23 @@ const FEATURES: Record<string, () => Promise<{ default: Routes }>> = {
   systems: () => import('./features/systems/systems.routes'),
 };
 
+type AnyScenario = Scenario | PracticeScenario | SandboxScenario;
+
 /** Every scenario, found through the real route files. */
-async function scenarios(): Promise<[route: string, scenario: Scenario][]> {
-  const out: [string, Scenario][] = [];
+async function all(): Promise<[route: string, scenario: AnyScenario][]> {
+  const out: [string, AnyScenario][] = [];
   for (const [feature, load] of Object.entries(FEATURES))
     for (const r of (await load()).default) {
-      const resolve = r.resolve?.['scenario'] as (() => Promise<Scenario>) | undefined;
+      const resolve = r.resolve?.['scenario'] as (() => Promise<AnyScenario>) | undefined;
       if (resolve) out.push([`${feature}/${r.path}`, await resolve()]);
     }
   return out;
 }
+
+const scenarios = async () =>
+  (await all()).filter(
+    (x): x is [string, Scenario] => x[1].kind === 'algorithm' || x[1].kind === 'structure',
+  );
 
 function checkFrames(name: string, frames: Frame<Scene>[], code: readonly string[]): void {
   expect(frames.length, name).toBeGreaterThan(0);
@@ -37,11 +48,13 @@ function checkFrames(name: string, frames: Frame<Scene>[], code: readonly string
     expect(f.note.length, name).toBeGreaterThan(10);
     expect(f.note, name).not.toMatch(/undefined|NaN|\[object/);
     expect(f.line ?? -1, `${name}: ${f.note}`).toBeLessThan(code.length);
-    expect(f.state.panels.length, name).toBeGreaterThan(0);
+    expect(f.state.panels.length + (f.state.lanes?.length ?? 0), name).toBeGreaterThan(0);
     // panels are tracked by label, drawings by id
     const labels = f.state.panels.map((p) => p.label);
     expect(new Set(labels).size, name).toBe(labels.length);
-    for (const p of f.state.panels) {
+    for (const p of [f.state, ...(f.state.lanes ?? []).map((l) => l.scene)].flatMap(
+      (s) => s.panels,
+    )) {
       if (p.kind !== 'graph') continue;
       const ids = new Set(p.nodes.map((n) => n.id));
       expect(ids.size, `${name}: node ids`).toBe(p.nodes.length);
@@ -60,9 +73,9 @@ function checkFrames(name: string, frames: Frame<Scene>[], code: readonly string
 
 describe('scenarios', () => {
   it('belong to a catalog topic with the same route', async () => {
-    const all = await scenarios();
-    expect(all.length).toBeGreaterThan(30);
-    for (const [route, s] of all)
+    const found = await all();
+    expect(found.length).toBeGreaterThan(40);
+    for (const [route, s] of found)
       expect(TOPICS.find((t) => t.route === route)?.id, route).toBe(s.topicId);
   });
 
@@ -113,9 +126,58 @@ describe('scenarios', () => {
       }
   }, 60_000);
 
+  it('practice tasks can be solved step by step, for every choice and random input', async () => {
+    for (const [route, s] of await all()) {
+      if (s.kind !== 'practice') continue;
+      const tasks = s.fields.find((f) => f.kind === 'choice')!.options!.map((o) => o.id);
+      for (const task of tasks)
+        for (let seed = 1; seed <= 8; seed++) {
+          const base = { ...defaultsOf(s), task };
+          const rand = seededRandom(seed * 101);
+          const ex = s.create(seed === 1 ? base : { ...base, ...s.random(rand, base) });
+          let steps = 0;
+          while (ex.question() !== null && steps < 200) {
+            const wrong = ex.answer('999');
+            expect(wrong.right, route).toBe(false);
+            expect(wrong.note.length, route).toBeGreaterThan(10);
+            const { right, note } = ex.answer(ex.solution());
+            expect(right, `${route} ${task}`).toBe(true);
+            checkFrames(route, [{ state: ex.view(), note }], []);
+            steps++;
+          }
+          expect(steps, `${route} ${task}`).toBeGreaterThan(1);
+          expect(ex.question()).toBeNull();
+          expect(ex.summary().length).toBeGreaterThan(10);
+        }
+    }
+  });
+
+  it('sandbox starters run on their own task and end with a verdict', async () => {
+    for (const [route, s] of await all()) {
+      if (s.kind !== 'sandbox') continue;
+      for (const starter of s.starters)
+        for (let seed = 1; seed <= 6; seed++) {
+          const base = { ...defaultsOf(s), ...starter.values };
+          const values = seed === 1 ? base : { ...base, ...s.random(seededRandom(seed), base) };
+          const result = executeLab(starter.code, s.prepare(values), 1500);
+          expect(result.error, `${route} ${starter.id}`).toBeNull();
+          const frames = s.frames(values, result);
+          expect(frames[0].note).toMatch(/^Goal/);
+          checkFrames(`${route} ${starter.id}`, frames, []);
+        }
+      const broken = s.frames(defaultsOf(s), {
+        ops: [],
+        returned: null,
+        error: 'Error: x',
+        truncated: false,
+      });
+      expect(broken.at(-1)!.note).toContain('Your code stopped');
+    }
+  });
+
   it('reject empty and nonsense input with a readable message', async () => {
     for (const [route, s] of await scenarios()) {
-      const typed = s.fields.filter((f) => f.kind !== 'choice');
+      const typed = s.fields.filter((f) => !f.options);
       for (const junk of ['', '???', '-99999', 'a,b,,c>>']) {
         const values = { ...defaultsOf(s), ...Object.fromEntries(typed.map((f) => [f.id, junk])) };
         const tries =

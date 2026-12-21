@@ -19,6 +19,8 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/rout
 import { filter, map } from 'rxjs';
 import { CatalogService } from '../../core/services/catalog';
 import { ASIDE_WIDTH, LayoutPrefs } from '../../core/services/layout-prefs';
+import { LibraryService, MAX_NOTE } from '../../core/services/library';
+import { PresentationService } from '../../core/services/presentation';
 import { ProgressService } from '../../core/services/progress';
 import { SnackbarService } from '../../core/services/snackbar';
 import { SoundService } from '../../core/services/sound';
@@ -39,6 +41,7 @@ import { PlayerControls } from '../../ui/player-controls/player-controls';
 import { SplitHandle } from '../../ui/split-handle/split-handle';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 import { VarsPanel } from '../../ui/vars-panel/vars-panel';
+import { TopicMenu } from '../topic-menu/topic-menu';
 
 /**
  * Page template for every visualizer:
@@ -51,7 +54,8 @@ import { VarsPanel } from '../../ui/vars-panel/vars-panel';
  *  - optional "Predict the next step" mode: at branch points playback pauses and a question
  *    card asks which narration comes next (gated through `FramePlayer.setGate`).
  *  - desktop: drag the divider to resize the side column, or hide it; each side panel folds.
- * Keyboard: Space play/pause, ←/→ step, Shift+←/→ previous / next timeline mark, Home/End jump; in a question 1-3 answer, Enter continues.
+ * Keyboard: Space play/pause, ←/→ step, Shift+←/→ previous / next timeline mark, Home/End jump,
+ *  F presentation mode; in a question 1-3 answer, Enter continues.
  */
 /** Step number from `?step=` (2 or more), or 0. */
 function sharedStepOf(raw: string | null): number {
@@ -76,6 +80,7 @@ export type ToneFn = (frame: Frame<unknown>) => number | null;
     LessonCard,
     PredictCard,
     SplitHandle,
+    TopicMenu,
     Tooltip,
   ],
   templateUrl: './visualizer-template.html',
@@ -95,6 +100,8 @@ export class VisualizerTemplate {
   protected readonly prefs = inject(LayoutPrefs);
   protected readonly aside = ASIDE_WIDTH;
   private readonly sound = inject(SoundService);
+  private readonly library = inject(LibraryService);
+  protected readonly presentation = inject(PresentationService);
   /**
    * `?step=N` from a shared link: open the run paused on that step instead of auto-playing.
    * Kept until the run has that many frames (some pages produce frames asynchronously).
@@ -113,6 +120,8 @@ export class VisualizerTemplate {
   readonly autoplay = input(true);
   /** Offer "Predict the next step" mode (off for pages whose narration is not a single run). */
   readonly predictable = input(true);
+  /** Gives the canvas the full width; the side panels move below it (for side-by-side views). */
+  readonly wide = input(false);
   /**
    * Query parameters that recreate the page's current input (e.g. `{ values: '5,1,4' }`).
    * "Copy link" adds them, plus `step`, so a shared link opens exactly this run at this step.
@@ -161,6 +170,31 @@ export class VisualizerTemplate {
       : [];
   });
   protected readonly codeTab = this.prefs.codeTab;
+
+  // favourites and notes (kept in this browser)
+  protected readonly maxNote = MAX_NOTE;
+  protected readonly favourite = computed(() => this.library.isFavourite(this.topic()?.id ?? ''));
+  protected readonly myNote = computed(() => this.library.note(this.topic()?.id ?? ''));
+  /** The notes panel starts open when there is something in it. */
+  protected readonly noteOpen = linkedSignal({
+    source: () => this.topic()?.id,
+    computation: () => untracked(() => !!this.myNote()),
+  });
+  protected readonly link = () => this.shareUrl();
+
+  protected toggleFavourite(): void {
+    const t = this.topic();
+    if (!t) return;
+    const on = this.library.toggleFavourite(t.id);
+    this.snackbar.show(on ? 'Added to your favourites' : 'Removed from your favourites', {
+      duration: 1800,
+    });
+  }
+
+  protected onNote(event: Event): void {
+    const t = this.topic();
+    if (t) this.library.setNote(t.id, (event.target as HTMLTextAreaElement).value);
+  }
 
   /** Ticks on the timeline: swaps, calls, results and first-time lines. */
   protected readonly markers = computed(() => timelineMarkers(this.player().frames()));
@@ -218,6 +252,7 @@ export class VisualizerTemplate {
       });
     });
     inject(DestroyRef).onDestroy(() => this.player().setGate(null));
+    inject(DestroyRef).onDestroy(() => this.presentation.on() && this.presentation.stop());
     // a shared link: show exactly that step, paused, as soon as the run is long enough
     effect(() => {
       const p = this.player();
@@ -421,6 +456,14 @@ export class VisualizerTemplate {
         event.preventDefault();
         if (event.shiftKey) this.jumpToMark(-1);
         else p.prev();
+        break;
+      case 'f':
+      case 'F':
+        event.preventDefault();
+        this.presentation.toggle();
+        break;
+      case 'Escape':
+        if (this.presentation.on()) this.presentation.stop();
         break;
       case 'Home':
         p.first();

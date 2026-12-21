@@ -11,10 +11,11 @@ import {
 import { restoreShared } from '../../core/services/share-link';
 import { freshSeed, seededRandom } from '../../shared/random/seeded-random';
 import { SceneView } from '../../ui/scene-view/scene-view';
-import { SegmentedControl } from '../../ui/segmented-control/segmented-control';
 import { VisualizerTemplate } from '../visualizer-template/visualizer-template';
 import { Scenario } from './scenario';
+import { ScenarioFields } from './scenario-fields';
 import { ScenarioStore } from './scenario-store';
+import { ScenarioToolbar } from './scenario-toolbar';
 
 /**
  * Page for topics described by a {@link Scenario} (form fields + pure engine). Routes load the
@@ -22,7 +23,7 @@ import { ScenarioStore } from './scenario-store';
  */
 @Component({
   selector: 'scenario-page',
-  imports: [VisualizerTemplate, SceneView, SegmentedControl],
+  imports: [VisualizerTemplate, SceneView, ScenarioFields, ScenarioToolbar],
   providers: [ScenarioStore],
   templateUrl: './scenario-page.html',
   styleUrl: './scenario-page.scss',
@@ -34,12 +35,8 @@ export class ScenarioPage {
   /** Route data `scenario`. */
   readonly scenario = input.required<Scenario>();
 
-  protected readonly choice = computed(() =>
-    this.scenario().fields.find((f) => f.kind === 'choice'),
-  );
-  protected readonly choices = computed(() => [...(this.choice()?.options ?? [])]);
-  protected readonly inputs = computed(() =>
-    this.scenario().fields.filter((f) => f.kind !== 'choice'),
+  protected readonly hasInputs = computed(() =>
+    this.scenario().fields.some((f) => f.kind === 'text' || f.kind === 'number'),
   );
   protected readonly structure = computed(() => {
     const s = this.scenario();
@@ -56,10 +53,8 @@ export class ScenarioPage {
     restoreShared((p) => this.store.restore(p));
   }
 
-  protected choose(id: string): void {
-    const field = this.choice();
-    if (!field) return;
-    this.store.setField(field.id, id);
+  protected choose(id: string, value: string): void {
+    this.store.setField(id, value);
     this.store.run();
   }
 

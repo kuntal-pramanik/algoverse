@@ -4,9 +4,14 @@
   width: 100%;
 }
 
+.pane {
+  overflow-x: auto;
+}
+
 .canvas {
   display: block;
   width: 100%;
+  min-width: calc(var(--w) * var(--min-scale, 0));
   height: auto;
   max-height: 72vh;
   overflow: visible;
@@ -21,6 +26,13 @@
 
   &.dragging {
     cursor: grabbing;
+  }
+}
+
+/* phones: scroll sideways rather than shrink the labels until nobody can read them */
+@media (max-width: 767.98px) {
+  .canvas {
+    --min-scale: 0.76;
   }
 }
 

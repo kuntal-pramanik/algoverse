@@ -1,3 +1,6 @@
+import { defaultsOf } from '../../../layout/scenario-page/scenario';
+import { TREE_PRACTICE } from './tree-practice';
+import { TREE_RACE } from './tree-race';
 import { randomInt, seededRandom } from '../../../shared/random/seeded-random';
 import { BPlusMachine } from './b-plus-tree';
 import { BUILD_TREE } from './build-tree';
@@ -136,5 +139,35 @@ describe('tree scenarios', () => {
       expect(TOP_K.run({ values: a.join(), k: String(k) }).at(-1)!.vars!['result']).toBe(
         sorted.slice(0, k).join(' '),
       );
+  });
+
+  it('tree race shows that sorted keys only ruin the plain tree', () => {
+    const last = TREE_RACE.run(defaultsOf(TREE_RACE)).at(-1)!;
+    expect(last.vars!['Plain BST: height']).toBe(7);
+    expect(last.vars!['AVL tree: height']).toBe(3);
+    for (const right of ['red-black', 'treap', 'splay'])
+      expect(TREE_RACE.run({ ...defaultsOf(TREE_RACE), right }).length).toBeGreaterThan(10);
+  });
+
+  it('traversal practice asks for the textbook orders', () => {
+    const orders: Record<string, string> = {
+      inorder: '1 2 3 4 5',
+      preorder: '4 2 1 3 5',
+      postorder: '1 3 2 5 4',
+      levelorder: '4 2 5 1 3',
+    };
+    for (const [task, order] of Object.entries(orders)) {
+      const ex = TREE_PRACTICE.create({ task, keys: '4, 2, 5, 1, 3' });
+      const got: string[] = [];
+      while (ex.question()) {
+        got.push(ex.solution());
+        ex.answer(ex.solution());
+      }
+      expect(got.join(' '), task).toBe(order);
+    }
+    const ex = TREE_PRACTICE.create({ task: 'inorder', keys: '2, 1, 3' });
+    expect(ex.answer('2')).toMatchObject({ right: false });
+    expect(ex.answer('1').right).toBe(true);
+    expect(ex.answer('1').note).toContain('already visited');
   });
 });

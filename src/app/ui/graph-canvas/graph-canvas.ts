@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  afterRenderEffect,
   computed,
   input,
   output,
@@ -54,6 +55,8 @@ interface PlacedEdge {
 
 /** Smaller drawings are readable as they are and get no zoom buttons. */
 const ZOOM_FROM = 8;
+/** States that mark the place of the action, most telling first. */
+const FOLLOW: readonly VisualState[] = ['active', 'compare', 'swap', 'new', 'found'];
 /** Movement in px before a press counts as dragging instead of a click. */
 const DRAG_FROM = 4;
 
@@ -79,6 +82,26 @@ export class GraphCanvas {
   readonly interactive = input(false);
   readonly nodeClick = output<NodeId>();
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
+  private readonly pane = viewChild.required<ElementRef<HTMLElement>>('pane');
+
+  constructor() {
+    afterRenderEffect(() => this.follow(this.nodes()));
+  }
+
+  /** Where the drawing is wider than the screen, keeps the node being worked on in view. */
+  private follow(nodes: readonly GraphNodeDatum[]): void {
+    const pane = this.pane().nativeElement;
+    const room = pane.scrollWidth - pane.clientWidth;
+    if (room <= 1 || !nodes.length) return;
+    const hot =
+      FOLLOW.map((s) => nodes.find((n) => n.state === s)).find((n) => !!n) ??
+      nodes.reduce((a, b) => (b.y < a.y ? b : a)); // a tree starts at its root
+    const { x, w } = this.full();
+    const at = ((hot.x - x) / w) * pane.scrollWidth;
+    const margin = Math.min(60, pane.clientWidth / 4);
+    if (at > pane.scrollLeft + margin && at < pane.scrollLeft + pane.clientWidth - margin) return;
+    pane.scrollTo({ left: at - pane.clientWidth / 2, behavior: 'smooth' });
+  }
 
   /** The whole drawing; `view` is the part on screen. */
   protected readonly full = computed(() => {

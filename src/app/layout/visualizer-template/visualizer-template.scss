@@ -25,6 +25,21 @@
   .split {
     display: block;
   }
+
+  .columns.wide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+
+    .split {
+      display: none;
+    }
+
+    .side {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
 }
 
 .narration {
@@ -36,6 +51,14 @@
   padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--border);
   background: linear-gradient(90deg, var(--primary-soft), transparent 60%);
+}
+
+/* phones: the explanation gets the full width below the step number */
+@media (max-width: 639.98px) {
+  .narration {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
 }
 
 .step {
@@ -111,6 +134,91 @@
   }
 }
 
+.star {
+  svg {
+    fill: none;
+  }
+
+  &.on {
+    color: var(--warning);
+
+    svg {
+      fill: currentcolor;
+    }
+  }
+}
+
+.notes {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  resize: vertical;
+  border-radius: 0.55rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface-strong);
+  border: 1px solid var(--border-strong);
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: var(--ring);
+  }
+}
+
+/* presentation mode: the animation, its explanation and the code – nothing else */
+:host-context(.presenting) {
+  header nav,
+  header p,
+  .badges,
+  .toolbar,
+  .lesson,
+  .inputs,
+  .extra,
+  .pager,
+  .star,
+  .copy,
+  topic-menu {
+    display: none;
+  }
+
+  /* room for the button that ends the mode */
+  header {
+    padding-right: 12rem;
+  }
+
+  .note {
+    font-size: clamp(1.1rem, 1.9vw, 1.7rem);
+  }
+
+  .step {
+    font-size: 1rem;
+  }
+
+  .canvas {
+    min-height: 58vh !important;
+    zoom: 1.2;
+  }
+
+  .side {
+    zoom: 1.15;
+  }
+}
+
+.leave {
+  position: fixed;
+  right: 1rem;
+  top: 1rem;
+  z-index: 50;
+  opacity: 0.55;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
 .badges {
   min-width: 0;
 
@@ -129,6 +237,13 @@
   gap: 1rem;
   padding: 1.25rem;
   overflow-x: auto;
+
+  /* cells and tables inside measure themselves against this box (cqi units) */
+  container-type: inline-size;
+
+  @media (max-width: 639.98px) {
+    padding: 1rem 0.75rem;
+  }
 }
 
 kbd {

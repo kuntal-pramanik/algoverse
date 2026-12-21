@@ -76,6 +76,16 @@ const BY_TOPIC: Readonly<Record<string, ThumbKind>> = {
   'merkle-tree': 'tree',
   pagerank: 'arrows',
   lz77: 'text',
+  'search-race': 'cells',
+  'search-sandbox': 'cells',
+  'path-race': 'grid',
+  'graph-race': 'graph',
+  'graph-practice': 'graph',
+  'graph-sandbox': 'arrows',
+  'tree-race': 'tree',
+  'tree-practice': 'tree',
+  'dp-practice': 'matrix',
+  'dp-sandbox': 'matrix',
 };
 
 export const thumbKind = (t: TopicDto): ThumbKind => BY_TOPIC[t.id] ?? BY_CATEGORY[t.category];

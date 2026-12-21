@@ -49,3 +49,18 @@
     filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.6));
   }
 }
+
+/* phones: the drawing shrinks, its labels must not */
+@media (max-width: 639.98px) {
+  .board {
+    overflow: visible;
+  }
+
+  .name {
+    font-size: 24px;
+  }
+
+  .disk text {
+    font-size: 19px;
+  }
+}

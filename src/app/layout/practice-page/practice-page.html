@@ -1,0 +1,77 @@
+@let s = scenario();
+<visualizer-template
+  [player]="store.player"
+  [share]="store.share()"
+  [legend]="s.legend"
+  [canvasMinHeight]="320"
+  [predictable]="false"
+  [autoplay]="false"
+>
+  <scenario-toolbar
+    toolbar
+    [fields]="s.fields"
+    [values]="store.values()"
+    (pick)="choose($event.id, $event.value)"
+  />
+
+  @if (store.question(); as q) {
+    <div class="task" [class.slip]="store.feedback()">
+      <p class="q" aria-live="polite">{{ q }}</p>
+      @if (store.feedback()) {
+        <p class="nudge" role="alert">{{ store.feedback() }}</p>
+      }
+      @if (s.answerBy === 'type') {
+        <form
+          class="flex flex-wrap items-center gap-2"
+          (submit)="$event.preventDefault(); submit()"
+        >
+          <input
+            class="field w-32 font-mono"
+            aria-label="Your answer"
+            placeholder="Your answer"
+            autocomplete="off"
+            [value]="text()"
+            (input)="text.set($any($event.target).value)"
+          />
+          <button type="submit" class="btn btn-primary" [disabled]="!text().trim()">Check</button>
+          <button type="button" class="btn btn-ghost" (click)="store.reveal()">Show me</button>
+        </form>
+      } @else {
+        <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+          <span>Click a vertex in the drawing.</span>
+          <button type="button" class="btn btn-ghost" (click)="store.reveal()">Show me</button>
+        </div>
+      }
+    </div>
+  }
+
+  <scene-view
+    [scene]="store.view()"
+    [interactive]="s.answerBy === 'click' && !!store.question() && store.current()"
+    (pick)="store.answer($event)"
+  />
+
+  <div controls class="flex flex-col gap-4">
+    <form
+      class="flex flex-wrap items-end gap-4"
+      (submit)="$event.preventDefault(); store.restart()"
+    >
+      <scenario-fields
+        [fields]="s.fields"
+        [values]="store.values()"
+        (edit)="store.setField($event.id, $event.value)"
+      />
+      <div class="flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Start over</button>
+        <button type="button" class="btn" (click)="store.randomize()">New task</button>
+        <button type="button" class="btn btn-ghost" (click)="store.example()">Example</button>
+      </div>
+    </form>
+    @if (store.error()) {
+      <p class="text-xs text-danger" role="alert">{{ store.error() }}</p>
+    }
+    @if (s.help) {
+      <p class="text-xs text-muted">{{ s.help }}</p>
+    }
+  </div>
+</visualizer-template>

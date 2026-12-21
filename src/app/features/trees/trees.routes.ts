@@ -3,6 +3,9 @@ import { Routes } from '@angular/router';
 const scenarioPage = () =>
   import('../../layout/scenario-page/scenario-page').then((m) => m.ScenarioPage);
 
+const practicePage = () =>
+  import('../../layout/practice-page/practice-page').then((m) => m.PracticePage);
+
 export default [
   { path: '', pathMatch: 'full', redirectTo: 'bst' },
   { path: 'bst', loadComponent: () => import('./pages/bst/bst').then((m) => m.BstPage) },
@@ -88,6 +91,20 @@ export default [
     loadComponent: scenarioPage,
     resolve: {
       scenario: () => import('./scenarios/build-tree').then((m) => m.BUILD_TREE),
+    },
+  },
+  {
+    path: 'tree-race',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/tree-race').then((m) => m.TREE_RACE),
+    },
+  },
+  {
+    path: 'practice',
+    loadComponent: practicePage,
+    resolve: {
+      scenario: () => import('./scenarios/tree-practice').then((m) => m.TREE_PRACTICE),
     },
   },
 ] satisfies Routes;
