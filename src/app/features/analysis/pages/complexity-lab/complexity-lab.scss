@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+
+.algo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+
+  .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    border: 2px solid var(--vs-stroke);
+    transition: background 0.2s;
+  }
+
+  &:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  &.on {
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--vs-stroke) 55%, transparent);
+    background: color-mix(in srgb, var(--vs-stroke) 12%, var(--surface));
+
+    .dot {
+      background: var(--vs-stroke);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.verdict {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 0.6rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  border: 1px solid color-mix(in srgb, var(--vs-stroke) 35%, transparent);
+  border-left: 3px solid var(--vs-stroke);
+  background: var(--surface-hover);
+
+  b {
+    color: var(--text);
+  }
+}
+
+.results {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+  }
+
+  th,
+  td {
+    padding: 0.35rem 0.75rem;
+    text-align: right;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+
+  th {
+    font-weight: 600;
+    color: var(--text-dim);
+    background: var(--surface-hover);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tr.now td {
+    background: var(--primary-soft);
+    color: var(--text);
+  }
+
+  .ratio {
+    display: inline-block;
+    min-width: 2.6rem;
+    color: var(--text-dim);
+    font-size: 0.7rem;
+  }
+}

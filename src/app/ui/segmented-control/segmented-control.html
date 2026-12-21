@@ -1,15 +1,32 @@
-<div class="seg" role="radiogroup" [attr.aria-label]="label()">
-  @for (o of options(); track o.id) {
-    <button
-      type="button"
-      role="radio"
-      class="opt"
-      [class.on]="o.id === value()"
-      [attr.aria-checked]="o.id === value()"
-      [disabled]="disabled()"
-      (click)="value.set(o.id)"
-    >
-      {{ o.label }}
+<div class="wrap" [class.before]="before()" [class.after]="after()">
+  <div #row class="seg" role="radiogroup" [attr.aria-label]="label()" (scroll)="measure()">
+    @for (o of options(); track o.id) {
+      <button
+        type="button"
+        role="radio"
+        class="opt"
+        [class.on]="o.id === value()"
+        [attr.aria-checked]="o.id === value()"
+        [disabled]="disabled()"
+        (click)="value.set(o.id)"
+      >
+        {{ o.label }}
+      </button>
+    }
+  </div>
+  <!-- for the mouse only: the keyboard scrolls by moving the focus -->
+  @if (before()) {
+    <button type="button" class="nav prev" tabindex="-1" aria-hidden="true" (click)="page(-1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="m14 6-6 6 6 6" />
+      </svg>
+    </button>
+  }
+  @if (after()) {
+    <button type="button" class="nav next" tabindex="-1" aria-hidden="true" (click)="page(1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="m10 6 6 6-6 6" />
+      </svg>
     </button>
   }
 </div>

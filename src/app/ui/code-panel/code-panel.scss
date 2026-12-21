@@ -61,6 +61,43 @@
   overflow-wrap: anywhere;
 }
 
+/* the button covers the whole row, so the line number is clickable too */
+.jump {
+  padding-block: 0;
+  padding-right: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.4rem;
+  }
+
+  &:hover::after {
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+  }
+}
+
+/* room for the fold arrow when the listing sits in a fold-panel */
+.head {
+  padding-right: var(--fold-space, 0);
+}
+
 .copy {
   display: grid;
   place-items: center;
@@ -86,4 +123,55 @@
     background: var(--surface-hover);
     border-color: var(--border);
   }
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.tab {
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &.on {
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+}
+
+/* real code is denser than pseudocode; show operators as typed (no >= → ≥ ligatures) */
+.code.real {
+  font-size: 0.72rem;
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0;
+}
+
+.hint {
+  margin-top: 0.5rem;
+  font-size: 0.68rem;
+  color: var(--text-dim);
 }

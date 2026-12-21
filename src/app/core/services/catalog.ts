@@ -1,8 +1,13 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { CATEGORIES, TOPICS } from '../../data/mocks/catalog';
+import { CODE_SAMPLES } from '../../data/mocks/code-samples';
+import { COUNTEREXAMPLES } from '../../data/mocks/counterexamples';
+import { CounterexampleDto } from '../../data/models/counterexample';
 import { LESSONS } from '../../data/mocks/lessons';
+import { CodeSampleDto } from '../../data/models/code-sample';
 import { LessonDto } from '../../data/models/lesson';
 import { CategoryDto, CategoryId, TopicDto } from '../../data/models/topic';
+import { fuzzyWord, words } from '../../shared/text/fuzzy';
 
 export interface CategoryGroup {
   readonly category: CategoryDto;
@@ -26,6 +31,16 @@ export class CatalogService {
 
   /** Every topic in recommended learning order (category order, then catalog order). */
   readonly path = computed<TopicDto[]>(() => this.groups().flatMap((g) => [...g.topics]));
+
+  /** "Watch it fail" input for a topic, if it has one. */
+  counterexample(topicId: string): CounterexampleDto | undefined {
+    return COUNTEREXAMPLES[topicId];
+  }
+
+  /** Real-code implementations (Python, JavaScript, Java, C++) of a topic, if any. */
+  code(topicId: string): readonly CodeSampleDto[] {
+    return CODE_SAMPLES[topicId] ?? [];
+  }
 
   lesson(topicId: string): LessonDto | undefined {
     return LESSONS[topicId];
@@ -52,17 +67,39 @@ export class CatalogService {
     return this._topics().find((t) => t.id === id);
   }
 
+  /**
+   * Topics matching every typed word, best first. Titles count most, then tags and category, then
+   * the summary. Only when nothing matches exactly are typing slips forgiven ("djikstra").
+   */
   search(query: string): TopicDto[] {
-    const q = query.trim().toLowerCase();
-    if (!q) return [...this._topics()];
-    const score = (t: TopicDto): number => {
+    const typed = words(query);
+    if (!typed.length) return [...this._topics()];
+    const whole = query.trim().toLowerCase();
+    const exact = this.rank((t) => {
       const title = t.title.toLowerCase();
-      if (title.startsWith(q)) return 3;
-      if (title.includes(q)) return 2;
-      if (t.tags.some((tag) => tag.includes(q)) || t.category.includes(q)) return 1;
-      if (t.summary.toLowerCase().includes(q)) return 0.5;
-      return 0;
-    };
+      if (title.startsWith(whole)) return 5;
+      if (title.includes(whole)) return 4;
+      const about = `${t.tags.join(' ')} ${this.category(t.category)?.title ?? ''}`.toLowerCase();
+      const all = typed.map((w) =>
+        title.includes(w) ? 3 : about.includes(w) ? 2 : t.summary.toLowerCase().includes(w) ? 1 : 0,
+      );
+      return all.includes(0) ? 0 : all.reduce<number>((a, b) => a + b, 0) / all.length;
+    });
+    if (exact.length) return exact;
+    return this.rank((t) => {
+      const inTitle = words(t.title);
+      const inTags = words(t.tags.join(' '));
+      let score = 1;
+      for (const w of typed) {
+        const title = Math.min(...inTitle.map((x) => fuzzyWord(w, x)));
+        const tag = Math.min(...inTags.map((x) => fuzzyWord(w, x)), Infinity) + 0.5;
+        score += 3 - Math.min(title, tag);
+      }
+      return Math.max(0, score);
+    });
+  }
+
+  private rank(score: (t: TopicDto) => number): TopicDto[] {
     return this._topics()
       .map((t) => ({ t, s: score(t) }))
       .filter((x) => x.s > 0)

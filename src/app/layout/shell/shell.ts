@@ -3,13 +3,19 @@ import { RouterOutlet } from '@angular/router';
 import { LayoutPrefs } from '../../core/services/layout-prefs';
 import { CommandPalette } from '../command-palette/command-palette';
 import { SnackbarHost } from '../snackbar-host/snackbar-host';
+import { ShortcutsDialog } from '../shortcuts-dialog/shortcuts-dialog';
 import { Sidebar } from '../sidebar/sidebar';
 import { Topbar } from '../topbar/topbar';
+
+const isTyping = (target: EventTarget | null): boolean => {
+  const el = target as HTMLElement | null;
+  return !!el?.isContentEditable || ['INPUT', 'TEXTAREA'].includes(el?.tagName ?? '');
+};
 
 /** Application frame: sidebar navigation, top bar, routed content and overlays. */
 @Component({
   selector: 'shell',
-  imports: [RouterOutlet, Sidebar, Topbar, CommandPalette, SnackbarHost],
+  imports: [RouterOutlet, Sidebar, Topbar, CommandPalette, ShortcutsDialog, SnackbarHost],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,6 +25,7 @@ export class Shell {
   protected readonly prefs = inject(LayoutPrefs);
   protected readonly navOpen = signal(false);
   protected readonly paletteOpen = signal(false);
+  protected readonly shortcutsOpen = signal(false);
 
   protected onKey(event: KeyboardEvent): void {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -27,6 +34,10 @@ export class Shell {
     } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
       event.preventDefault();
       this.prefs.toggleSidebar();
+    } else if (event.key === '?' && !isTyping(event.target)) {
+      event.preventDefault();
+      this.paletteOpen.set(false);
+      this.shortcutsOpen.set(true);
     } else if (event.key === 'Escape') {
       this.navOpen.set(false);
     }

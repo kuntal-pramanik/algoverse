@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { JOB_PRESETS } from '../../../../data/mocks/greedy';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { ArrayCells } from '../../../../ui/array-cells/array-cells';
@@ -17,6 +18,11 @@ import { JobsStore } from '../../state/jobs-store';
 })
 export class JobSequencingPage {
   protected readonly store = inject(JobsStore);
+
+  constructor() {
+    restoreShared((p) => this.store.restore(p));
+  }
+
   protected readonly code = JOBS_CODE;
   protected readonly presets = JOB_PRESETS;
   protected readonly legend: LegendItem[] = [

@@ -35,18 +35,34 @@ export class ArrayCells {
   readonly gap = input(10);
   readonly showIndex = input(true);
 
-  protected readonly step = computed(() => this.size() + this.gap());
-  protected readonly width = computed(
-    () => Math.max(1, this.cells().length) * this.step() - this.gap(),
-  );
+  protected readonly count = computed(() => Math.max(1, this.cells().length));
+  /** Cells get smaller on narrow screens, but not below this size (long values need more room). */
+  protected readonly smallest = computed(() => {
+    const longest = Math.max(1, ...this.cells().map((c) => String(c.value).length));
+    return Math.min(this.size(), Math.max(34, longest * 5.2 + 12));
+  });
 
   protected readonly placed = computed(() =>
     this.cells()
-      .map((cell, pos) => ({ cell, pos, cls: `vs-${cell.state ?? 'default'}` }))
+      .map((cell, pos) => ({
+        cell,
+        pos,
+        cls: `vs-${cell.state ?? 'default'}`,
+        font: this.fontSize(String(cell.value)),
+      }))
       .sort((a, b) =>
         String(a.cell.id).localeCompare(String(b.cell.id), undefined, { numeric: true }),
       ),
   );
+
+  /** Long values (more than about 4 characters) get smaller text so they still fit the box. */
+  private fontSize(text: string): string | null {
+    const chars = text.length * 0.61;
+    const fits = (this.smallest() - 11) / chars;
+    if (fits >= this.smallest() * 0.3) return null;
+    // follows the real cell size, which depends on the screen (see the style sheet)
+    return `clamp(8.5px, calc((var(--c) - 11px) / ${chars.toFixed(2)}), calc(var(--c) * 0.3))`;
+  }
 
   /** Pointers sharing an index are stacked. */
   protected readonly placedPointers = computed(() => {

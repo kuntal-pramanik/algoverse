@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { restoreShared } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { CellRef, MatrixGrid } from '../../../../ui/matrix-grid/matrix-grid';
@@ -20,6 +21,10 @@ import { PathfindingStore } from '../../state/pathfinding-store';
 export class PathfindingPage {
   protected readonly store = inject(PathfindingStore);
 
+  constructor() {
+    restoreShared((p) => this.store.restore(p));
+  }
+
   protected readonly algorithms: SegmentOption<PathAlgorithmId>[] = PATH_ALGORITHMS.map((a) => ({
     ...a,
   }));
@@ -37,6 +42,7 @@ export class PathfindingPage {
     { state: 'wall', label: 'Wall' },
     { state: 'frontier', label: 'Frontier (to explore)' },
     { state: 'visited', label: 'Explored' },
+    { state: 'compare', label: 'Explored from the end' },
     { state: 'active', label: 'Current' },
     { state: 'path', label: 'Final path' },
   ];

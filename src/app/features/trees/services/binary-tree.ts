@@ -1,3 +1,4 @@
+import { CallTracker } from '../../../shared/player/calls';
 import { Frame, FrameRecorder, VarValue } from '../../../shared/player/frame';
 import { layoutTree } from '../../../shared/geometry/tree-layout';
 import { VisualState } from '../../../shared/visual/visual-state';
@@ -170,9 +171,16 @@ export function bookend<M>(r: OpResult<M>, intro: string, summary: string): OpRe
   return {
     ...r,
     frames: [
-      { state: first.state, note: intro, line: 0, vars: {} },
+      {
+        state: first.state,
+        note: intro,
+        line: 0,
+        vars: {},
+        // keeps the call panel in place from the first step of a recursive run
+        calls: first.calls && { nodes: [], size: 0, stack: [] },
+      },
       ...r.frames,
-      { state: last.state, note: summary, line: last.line, vars: last.vars },
+      { state: last.state, note: summary, line: last.line, vars: last.vars, calls: last.calls },
     ],
   };
 }
@@ -181,7 +189,11 @@ export function bookend<M>(r: OpResult<M>, intro: string, summary: string): OpRe
 export class Tracer {
   readonly rec = new FrameRecorder<TreeState>();
 
-  constructor(private readonly draw: (marks: Marks, rows?: readonly CellRow[]) => TreeState) {}
+  constructor(
+    private readonly draw: (marks: Marks, rows?: readonly CellRow[]) => TreeState,
+    /** Recursive operations: every frame also carries the call stack. */
+    private readonly calls?: CallTracker,
+  ) {}
 
   snap(
     note: string,
@@ -190,7 +202,13 @@ export class Tracer {
     vars: Record<string, VarValue> = {},
     rows?: readonly CellRow[],
   ): void {
-    this.rec.add({ state: this.draw(marks, rows), note, line, vars });
+    this.rec.add({
+      state: this.draw(marks, rows),
+      note,
+      line,
+      vars,
+      calls: this.calls?.snapshot(),
+    });
   }
 
   frames(): Frame<TreeState>[] {

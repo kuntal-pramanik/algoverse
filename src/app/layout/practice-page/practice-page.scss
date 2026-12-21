@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+
+  &.slip {
+    border-color: color-mix(in srgb, var(--warning) 60%, transparent);
+  }
+}
+
+.q {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.nudge {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--warning);
+}

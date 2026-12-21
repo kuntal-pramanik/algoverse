@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
+import { freshSeed } from '../../../../shared/random/seeded-random';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import {
   SegmentOption,
@@ -21,6 +23,18 @@ import { HeapStore } from '../../state/heap-store';
 })
 export class HeapPage {
   protected readonly store = inject(HeapStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      kind: (k) => (k === 'min' || k === 'max' ? this.store.setKind(k) : false),
+      insert: (v) => this.store.insert(v ?? ''),
+      extract: () => this.store.extract(),
+      build: (list) => this.store.build(list ?? ''),
+      random: (seed) => this.store.random(Number(seed)),
+      reset: () => this.store.reset(),
+    },
+    { fresh: ['build', 'random', 'reset'], settings: ['kind'] },
+  );
 
   protected readonly kinds: SegmentOption<HeapKind>[] = [
     { id: 'min', label: 'Min-heap' },
@@ -59,13 +73,12 @@ export class HeapPage {
   ];
 
   protected onOp(e: OpEvent): void {
-    if (e.id === 'insert') this.store.insert(e.values['v'] ?? '');
-    else this.store.extract();
+    this.ops.run(e.id, ...(e.id === 'insert' ? [e.values['v'] ?? ''] : []));
   }
 
   protected onBuild(e: OpEvent): void {
-    if (e.id === 'build') this.store.build(e.values['list'] ?? '');
-    else if (e.id === 'random') this.store.random();
-    else this.store.reset();
+    if (e.id === 'build') this.ops.run('build', e.values['list'] ?? '');
+    else if (e.id === 'random') this.ops.run('random', String(freshSeed()));
+    else this.ops.run(e.id);
   }
 }

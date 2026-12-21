@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { OpHistory } from '../../../../core/services/share-link';
 import { VisualizerTemplate } from '../../../../layout/visualizer-template/visualizer-template';
 import { LegendItem } from '../../../../shared/visual/visual-state';
 import { OpAction, OpEvent, OpField, TreeOps } from '../../components/tree-ops/tree-ops';
@@ -16,6 +17,17 @@ import { SegmentTreeStore } from '../../state/segment-tree-store';
 })
 export class SegmentTreePage {
   protected readonly store = inject(SegmentTreeStore);
+  /** Runs operations and remembers them, so "Copy link" can recreate this exact structure. */
+  protected readonly ops = new OpHistory(
+    {
+      query: (l, r) => this.store.query(l ?? '', r ?? ''),
+      update: (i, v) => this.store.update(i ?? '', v ?? ''),
+      build: (list) => this.store.build(list ?? ''),
+      rebuild: () => this.store.rebuild(),
+      reset: () => this.store.reset(),
+    },
+    { reads: ['query', 'rebuild'], fresh: ['build', 'reset'] },
+  );
 
   protected readonly queryFields = computed<OpField[]>(() => [
     { key: 'l', label: `Left index (0–${this.store.n() - 1})`, initial: '2', mono: true },
@@ -54,16 +66,14 @@ export class SegmentTreePage {
   ];
 
   protected onQuery(e: OpEvent): void {
-    this.store.query(e.values['l'] ?? '', e.values['r'] ?? '');
+    this.ops.run('query', e.values['l'] ?? '', e.values['r'] ?? '');
   }
 
   protected onUpdate(e: OpEvent): void {
-    this.store.update(e.values['i'] ?? '', e.values['v'] ?? '');
+    this.ops.run('update', e.values['i'] ?? '', e.values['v'] ?? '');
   }
 
   protected onBuild(e: OpEvent): void {
-    if (e.id === 'build') this.store.build(e.values['list'] ?? '');
-    else if (e.id === 'rebuild') this.store.rebuild();
-    else this.store.reset();
+    this.ops.run(e.id, ...(e.id === 'build' ? [e.values['list'] ?? ''] : []));
   }
 }

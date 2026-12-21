@@ -31,6 +31,14 @@ export class GeometryStore {
   readonly info = computed(() => this.engine.info(this._algorithm()));
   readonly minPoints = computed(() => (this._algorithm() === 'closest' ? 2 : 3));
   readonly pointsText = computed(() => this.engine.format(this._points()));
+  /** Points as a compact query parameter (empty until there are enough to run). */
+  readonly shareText = computed(() =>
+    this._points().length < this.minPoints()
+      ? ''
+      : this._points()
+          .map((p) => `${p.x},${p.y}`)
+          .join(' '),
+  );
   readonly view = computed<GeoState>(
     () =>
       this.player.current()?.state ?? {
