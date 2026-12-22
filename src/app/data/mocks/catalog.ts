@@ -28,7 +28,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'core',
     title: 'Linear Structures',
     description: 'Arrays, stacks, queues, deques and linked lists.',
-    glyph: '▤',
+    icon: 'M3 8h18v8H3zM9 8v8M15 8v8',
     accent: '#10b981',
   },
   {
@@ -36,7 +36,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'core',
     title: 'Searching',
     description: 'Narrow down a search space step by step.',
-    glyph: '⌕',
+    icon: 'M4.0 10.5a6.5 6.5 0 1 0 13.0 0a6.5 6.5 0 1 0-13.0 0M15.2 15.2 20 20',
     accent: '#0ea5e9',
   },
   {
@@ -44,7 +44,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'core',
     title: 'Sorting',
     description: 'Watch elements compare, swap and settle into order.',
-    glyph: '⇅',
+    icon: 'M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4',
     accent: '#8b5cf6',
   },
   {
@@ -52,7 +52,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'core',
     title: 'Algorithm Analysis',
     description: 'Measure how the work grows with the input – Big-O you can see.',
-    glyph: '↗',
+    icon: 'M4 4v16h16M8 15l4-5 3 3 5-7',
     accent: '#6366f1',
   },
   {
@@ -60,7 +60,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'core',
     title: 'Array Techniques',
     description: 'Two pointers, sliding windows, prefix sums and other interview patterns.',
-    glyph: '⇆',
+    icon: 'M20 8H4M8 4 4 8l4 4M4 16h16M16 12l4 4-4 4',
     accent: '#14b8a6',
   },
   {
@@ -69,7 +69,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     title: 'String Algorithms',
     description:
       'Pattern matching, palindromes and text indexes: KMP, Boyer-Moore, Aho-Corasick and more.',
-    glyph: 'Aa',
+    icon: 'M5 7V4h14v3M12 4v16M9 20h6',
     accent: '#3b82f6',
   },
   {
@@ -77,7 +77,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'core',
     title: 'Trees',
     description: 'Hierarchies: BST, AVL, Red-Black, heaps, tries and more.',
-    glyph: '⋔',
+    icon: 'M9.5 6a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0-5.0 0M3.5 18a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0-5.0 0M15.5 18a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0-5.0 0M10.9 8.2 7.1 15.8M13.1 8.2l3.8 7.6',
     accent: '#22c55e',
   },
   {
@@ -85,7 +85,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'core',
     title: 'Hashing',
     description: 'Hash functions, buckets, chaining and probing.',
-    glyph: '#',
+    icon: 'M5 9h14M5 15h14M10 4 8 20M16 4l-2 16',
     accent: '#f59e0b',
   },
   {
@@ -93,7 +93,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'core',
     title: 'Graphs',
     description: 'Traversals, shortest paths, spanning trees and pathfinding.',
-    glyph: '◎',
+    icon: 'M3.5 6a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0-5.0 0M15.5 6a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0-5.0 0M9.5 18a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0-5.0 0M8.5 6h7M7.1 8.2l3.8 7.6M16.9 8.2l-3.8 7.6',
     accent: '#f43f5e',
   },
   {
@@ -101,7 +101,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'paradigms',
     title: 'Greedy Algorithms',
     description: 'Make the locally best choice at every step – and see when it works.',
-    glyph: '★',
+    icon: 'M12 3.9 14.2 9.8 20.6 10.1 15.6 14 17.3 20.1 12 16.7 6.7 20.1 8.4 14 3.4 10.1 9.8 9.8z',
     accent: '#eab308',
   },
   {
@@ -109,7 +109,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'paradigms',
     title: 'Dynamic Programming',
     description: 'Fill tables from overlapping sub-problems.',
-    glyph: '▦',
+    icon: 'M4 4h16v16H4zM4 12h16M12 4v16',
     accent: '#6366f1',
   },
   {
@@ -117,7 +117,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'paradigms',
     title: 'Recursion & Backtracking',
     description: 'Explore, prune and backtrack through decision trees.',
-    glyph: '↺',
+    icon: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
     accent: '#f97316',
   },
   {
@@ -126,7 +126,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     title: 'Games & Decisions',
     description:
       'Search the moves of a game: minimax, alpha-beta pruning and Monte Carlo tree search.',
-    glyph: '♟',
+    icon: 'M9 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M10.5 10 8 20M13.5 10 16 20M6 20h12',
     accent: '#db2777',
   },
   {
@@ -134,7 +134,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'paradigms',
     title: 'Math & Bits',
     description: 'Number theory and bit tricks: sieve, GCD, fast power, binary.',
-    glyph: '∑',
+    icon: 'M18 7V4H6l7 8-7 8h12v-3',
     accent: '#64748b',
   },
   {
@@ -142,7 +142,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'paradigms',
     title: 'Computational Geometry',
     description: 'Points and shapes: convex hull, closest pair, intersections and Voronoi cells.',
-    glyph: '△',
+    icon: 'M12 4 21 20H3z',
     accent: '#a855f7',
   },
   {
@@ -151,7 +151,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     title: 'Machine Learning Basics',
     description:
       'Learning from data, number by number: clusters, gradients, neurons and decision trees.',
-    glyph: '◍',
+    icon: 'M4 20 20 4M7 7h.01M11 5h.01M13 19h.01M18 14h.01',
     accent: '#7c3aed',
   },
   {
@@ -159,7 +159,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'applied',
     title: 'Algorithms in Real Systems',
     description: 'What runs behind databases, search engines, caches and ZIP files.',
-    glyph: '⚙',
+    icon: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',
     accent: '#0d9488',
   },
   {
@@ -168,7 +168,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     title: 'Networks & Cryptography',
     description:
       'How bits travel safely: TCP windows and congestion, error codes, key exchange and hashing.',
-    glyph: '⇄',
+    icon: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18',
     accent: '#0369a1',
   },
   {
@@ -177,7 +177,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     title: 'System Design',
     description:
       'Many machines working as one: balance load, split and copy data, agree despite failures – turn a server off and see what happens.',
-    glyph: '⧉',
+    icon: 'M9 9h11v11H9zM15 9V4H4v11h5',
     accent: '#0891b2',
   },
   {
@@ -185,7 +185,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     domain: 'cs',
     title: 'Operating Systems',
     description: 'How one computer runs many programs: sharing the CPU, memory, locks and disks.',
-    glyph: '◷',
+    icon: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
     accent: '#0284c7',
   },
   {
@@ -194,7 +194,7 @@ export const CATEGORIES: readonly CategoryDto[] = [
     title: 'Compiler Design',
     description:
       'Follow one small program from text to running code: tokens, trees, checks, better code and a machine.',
-    glyph: '{}',
+    icon: 'M8 6 3 12l5 6M16 6l5 6-5 6',
     accent: '#65a30d',
   },
 ];

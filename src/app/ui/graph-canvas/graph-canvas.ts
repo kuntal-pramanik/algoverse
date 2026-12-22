@@ -6,12 +6,9 @@ import {
   computed,
   input,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import { VisualState } from '../../shared/visual/visual-state';
-import { Tooltip } from '../tooltip/tooltip';
-import { ZoomView } from './zoom-view';
 
 export type NodeId = string | number;
 
@@ -55,21 +52,15 @@ interface PlacedEdge {
   readonly cls: string;
 }
 
-/** Smaller drawings are readable as they are and get no zoom buttons. */
-const ZOOM_FROM = 8;
 /** States that mark the place of the action, most telling first. */
 const FOLLOW: readonly VisualState[] = ['active', 'compare', 'swap', 'new', 'found'];
-/** Movement in px before a press counts as dragging instead of a click. */
-const DRAG_FROM = 4;
 
 /**
- * Generic SVG node/edge renderer used for trees, graphs, tries and forests. Larger drawings can be
- * zoomed (buttons, Ctrl + wheel, pinch, + / − / 0 keys) and moved by dragging; while zoomed in, a
- * minimap shows the whole drawing and where the view is – click or drag on it to move there.
+ * Generic SVG node/edge renderer used for trees, graphs, tries and forests. Zoom and the minimap
+ * come from the `zoom-stage` around every visualizer canvas.
  */
 @Component({
   selector: 'graph-canvas',
-  imports: [Tooltip],
   templateUrl: './graph-canvas.html',
   styleUrl: './graph-canvas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -84,9 +75,7 @@ export class GraphCanvas {
   readonly minHeight = input(260);
   readonly interactive = input(false);
   readonly nodeClick = output<NodeId>();
-  private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   private readonly pane = viewChild.required<ElementRef<HTMLElement>>('pane');
-  private readonly mini = viewChild<ElementRef<SVGSVGElement>>('mini');
 
   constructor() {
     afterRenderEffect(() => this.follow(this.nodes()));
@@ -107,7 +96,7 @@ export class GraphCanvas {
     pane.scrollTo({ left: at - pane.clientWidth / 2, behavior: 'smooth' });
   }
 
-  /** The whole drawing; `view` is the part on screen. */
+  /** The whole drawing (the viewBox). */
   protected readonly full = computed(() => {
     const pad = this.radius() + 26;
     const ns = this.nodes();
@@ -142,40 +131,10 @@ export class GraphCanvas {
     };
   });
 
-  protected readonly zoomer = new ZoomView(this.full);
-  protected readonly view = this.zoomer.box;
-  protected readonly zoomable = computed(
-    () => this.nodes().length >= ZOOM_FROM || this.zoomer.zoom() > 1,
-  );
-  protected readonly dragging = signal(false);
-  /** Pressed pointers: one drags, two pinch. */
-  private readonly pointers = new Map<number, { x: number; y: number }>();
-  private moved = false;
-
   protected readonly viewBox = computed(() => {
-    const v = this.view();
+    const v = this.full();
     return `${v.x} ${v.y} ${v.w} ${v.h}`;
   });
-
-  /** Minimap: the whole drawing, straight edges only, and the part on screen as a lens. */
-  protected readonly miniBox = computed(() => {
-    const f = this.full();
-    return `${f.x} ${f.y} ${f.w} ${f.h}`;
-  });
-  protected readonly miniEdges = computed(() => {
-    const at = new Map<NodeId, GraphNodeDatum>(this.nodes().map((n) => [n.id, n]));
-    return this.edges().flatMap((e) => {
-      const a = at.get(e.from);
-      const b = at.get(e.to);
-      return a && b && a !== b ? [{ id: e.id, x1: a.x, y1: a.y, x2: b.x, y2: b.y }] : [];
-    });
-  });
-  /** Wide drawings get a wide minimap, tall ones a tall one. */
-  protected readonly miniRatio = computed(() => {
-    const f = this.full();
-    return Math.min(3, Math.max(0.6, f.w / f.h));
-  });
-  private miniDrag = false;
 
   protected readonly placedNodes = computed(() =>
     this.nodes().map((n) => ({
@@ -232,101 +191,8 @@ export class GraphCanvas {
     return out;
   });
 
-  protected onMiniDown(event: PointerEvent): void {
-    event.preventDefault();
-    this.miniDrag = true;
-    this.moveFromMini(event);
-    try {
-      (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
-    } catch {
-      // the pointer is already gone: a click without a drag still moved the view
-    }
-  }
-
-  protected onMiniMove(event: PointerEvent): void {
-    if (this.miniDrag) this.moveFromMini(event);
-  }
-
-  protected onMiniUp(): void {
-    this.miniDrag = false;
-  }
-
-  private moveFromMini(event: PointerEvent): void {
-    const m = this.mini()?.nativeElement.getScreenCTM?.();
-    if (m) this.zoomer.centreOn((event.clientX - m.e) / m.a, (event.clientY - m.f) / m.d);
-  }
-
-  /** + / − / 0 on the focused drawing, like the zoom buttons. */
-  protected onKey(event: KeyboardEvent): void {
-    if (!this.zoomable() || event.ctrlKey || event.metaKey || event.altKey) return;
-    const act: Record<string, () => void> = {
-      '+': () => this.zoomer.by(1.5),
-      '=': () => this.zoomer.by(1.5),
-      '-': () => this.zoomer.by(1 / 1.5),
-      '0': () => this.zoomer.fit(),
-    };
-    const run = act[event.key];
-    if (!run) return;
-    event.preventDefault();
-    event.stopPropagation();
-    run();
-  }
-
   protected onNode(id: NodeId): void {
-    if (this.interactive() && !this.moved) this.nodeClick.emit(id);
-  }
-
-  protected onWheel(event: WheelEvent): void {
-    // plain scrolling keeps moving the page; trackpad pinches arrive as Ctrl + wheel
-    if (!this.zoomable() || !(event.ctrlKey || event.metaKey)) return;
-    event.preventDefault();
-    this.zoomer.by(Math.exp(-event.deltaY * 0.004), this.toDrawing(event.clientX, event.clientY));
-  }
-
-  protected onDown(event: PointerEvent): void {
-    if (!this.zoomable() || event.button) return;
-    this.moved = false;
-    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  }
-
-  protected onMove(event: PointerEvent): void {
-    const from = this.pointers.get(event.pointerId);
-    if (!from) return;
-    const to = { x: event.clientX, y: event.clientY };
-    const other = [...this.pointers].find(([id]) => id !== event.pointerId)?.[1];
-    if (other) {
-      const gap = (p: { x: number; y: number }) => Math.hypot(p.x - other.x, p.y - other.y) || 1;
-      this.moved = true;
-      this.zoomer.by(
-        gap(to) / gap(from),
-        this.toDrawing((to.x + other.x) / 2, (to.y + other.y) / 2),
-      );
-    } else {
-      if (this.zoomer.zoom() === 1) return;
-      const [dx, dy] = [to.x - from.x, to.y - from.y];
-      if (!this.moved && Math.hypot(dx, dy) < DRAG_FROM) return;
-      if (!this.moved) (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
-      this.moved = true;
-      this.dragging.set(true);
-      const scale = this.scale();
-      this.zoomer.pan(-dx / scale, -dy / scale);
-    }
-    this.pointers.set(event.pointerId, to);
-  }
-
-  protected onUp(event: PointerEvent): void {
-    this.pointers.delete(event.pointerId);
-    if (!this.pointers.size) this.dragging.set(false);
-  }
-
-  /** Screen pixels per drawing unit. */
-  private scale(): number {
-    return this.svg().nativeElement.getScreenCTM?.()?.a || 1;
-  }
-
-  private toDrawing(x: number, y: number): { x: number; y: number } | undefined {
-    const m = this.svg().nativeElement.getScreenCTM?.();
-    return m ? { x: (x - m.e) / m.a, y: (y - m.f) / m.d } : undefined;
+    if (this.interactive()) this.nodeClick.emit(id);
   }
 }
 

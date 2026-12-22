@@ -12,9 +12,13 @@ Detailed conventions live in `.claude/rules/` (architecture, angular, visualizat
 - `npm run test:ci` / `npm run test:vitest` – all specs via the Angular CLI builder / plain Vitest
   (both must pass; `npx ng test --watch=false --include="src/app/features/sorting/**/*.spec.ts"` for one area)
 - `npm run lint` (`lint:fix`) – ESLint: angular-eslint TS + template + a11y rules (`eslint.config.js`)
-- `npm run lint:styles` (`lint:styles:fix`) – Stylelint for SCSS/CSS (`.stylelintrc.json`)
+- `npm run lint:styles` (`lint:styles:fix`) – Stylelint for SCSS/CSS in `src/` and `e2e/` (`.stylelintrc.json`)
 - `npm run format` / `format:check` – Prettier (`.prettierrc`, `.prettierignore`)
-- `npm run typecheck` – `tsc --noEmit` for app and spec configs
+- `npm run typecheck` – `tsc --noEmit` for app, spec and e2e configs
+- `npm run test:visual` – Playwright: every topic's canvas on its first and last frame at 360 / 486 /
+  700 px against local baselines (`e2e/__baselines__/`, git-ignored; the first run writes them).
+  `test:visual:update` accepts changes, `test:layout` only checks that no page scrolls sideways (CI).
+  `TOPICS=quick,cdn` limits the run; `PW_BASE_URL=http://localhost:4200` reuses a running server.
 - `npm run check` – everything above in CI order
 
 ## Git hooks & CI
@@ -24,6 +28,7 @@ Detailed conventions live in `.claude/rules/` (architecture, angular, visualizat
   **pre-push** runs typecheck + `test:ci`.
 - `.github/workflows/ci.yml` (PRs to `develop`, pushes to `release-*`, `feature-*`, `hotfix-*`):
   quality (format, lint, stylelint, typecheck) · commitlint · tests (ng test + vitest) · build ·
+  layout (Playwright, every topic at 360 / 486 / 700 px) ·
   `npm audit` (prod deps, high+).
 
 ## Mental model

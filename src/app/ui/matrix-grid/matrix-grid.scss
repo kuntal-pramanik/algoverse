@@ -102,6 +102,20 @@
 
 /* block separators (e.g. Sudoku 3×3 boxes): the wider column track holds the gap, the cell sits
    at its end; the row gap is a top margin inside an auto-height row, so nothing overlaps */
+
+/* a text column (URLs, names) fills its wider track; text that is still too long ends in "…" */
+.cell.wide {
+  width: 100%;
+  padding: 0 0.5rem;
+
+  .v {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .cell.block-col {
   justify-self: end;
 }

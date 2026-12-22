@@ -41,9 +41,9 @@ export interface CategoryDto {
   readonly domain: DomainId;
   readonly title: string;
   readonly description: string;
-  /** Short glyph shown in navigation (text, no icon font needed). */
-  readonly glyph: string;
-  /** Accent hue (hex) used for subtle tints of the category glyph. */
+  /** Line icon: SVG path data in a 24 × 24 box, centred on 12,12 (drawn by `.cat-glyph svg`). */
+  readonly icon: string;
+  /** Accent hue (hex) used for subtle tints of the category icon. */
   readonly accent: string;
 }
 

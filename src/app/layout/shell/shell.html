@@ -24,9 +24,21 @@
     <router-outlet />
   </main>
   @if (!embed.on()) {
-    <footer class="chrome px-6 pb-8 text-center text-xs text-dim">
-      Kuntal Pramanik · AlgoVerse · built with Angular signals - all data is generated in your
-      browser.
+    <footer class="chrome foot">
+      <p class="people">
+        <span class="text-dim">Built by</span>
+        @for (c of contributors; track c.name; let last = $last) {
+          <a target="_blank" rel="noopener noreferrer" [href]="c.profiles[0].url">{{ c.name }}</a>
+          @if (!last) {
+            <span class="text-dim" aria-hidden="true">·</span>
+          }
+        }
+      </p>
+      <p class="about">
+        <logo class="mark" [size]="16" [wordmark]="false" aria-hidden="true" />
+        <strong>AlgoVerse</strong> – built with Angular signals; all data is generated in your
+        browser.
+      </p>
     </footer>
   }
 </div>

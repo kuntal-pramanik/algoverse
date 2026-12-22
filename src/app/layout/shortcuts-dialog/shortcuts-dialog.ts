@@ -44,6 +44,18 @@ export class ShortcutsDialog {
       ],
     },
     {
+      title: 'Vim-style (presenting)',
+      items: [
+        { keys: ['h', 'l'], text: 'Previous / next step (also k / j)' },
+        { keys: ['5', 'l'], text: 'A count first moves that many steps' },
+        { keys: ['g', 'g'], text: 'First step (also ^)' },
+        { keys: ['G'], text: 'Last step (also $); 12G goes to step 12' },
+        { keys: ['[', ']'], text: 'Previous / next mark on the timeline' },
+        { keys: ['{', '}'], text: 'Previous / next bookmark' },
+        { keys: ["'", '3'], text: 'Go to the third bookmark' },
+      ],
+    },
+    {
       title: 'Everywhere',
       items: [
         { keys: ['Ctrl', 'K'], text: 'Search topics and actions' },
@@ -53,9 +65,11 @@ export class ShortcutsDialog {
       ],
     },
     {
-      title: 'Large drawings',
+      title: 'Zoom (every drawing)',
       items: [
-        { keys: ['Ctrl', 'wheel'], text: 'Zoom (or pinch)' },
+        { keys: ['+', '−'], text: 'Zoom in / out, 50 % to 600 % (or the buttons on the canvas)' },
+        { keys: ['0'], text: 'Back to 100 %' },
+        { keys: ['Ctrl', 'wheel'], text: 'Zoom at the pointer (or pinch on a trackpad)' },
         { keys: ['drag'], text: 'Move around while zoomed in' },
         { keys: ['minimap'], text: 'Click or drag to jump to another part' },
       ],

@@ -59,7 +59,9 @@
                 tooltipPlacement="right"
                 (click)="openFlyout(g.category.id, $event)"
               >
-                {{ g.category.glyph }}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path [attr.d]="g.category.icon" />
+                </svg>
               </button>
             }
           }
@@ -159,7 +161,7 @@
               >
                 <svg
                   viewBox="0 0 24 24"
-                  class="chev"
+                  class="chev size-[0.7rem]!"
                   [class.rot]="isDomainCollapsed(d.domain.id)"
                   fill="none"
                   stroke="currentColor"
@@ -182,9 +184,10 @@
                         [attr.aria-expanded]="!isCollapsed(g.category.id)"
                         (click)="toggle(g.category.id)"
                       >
-                        <span class="cat-glyph glyph" [style.--acc]="g.category.accent">{{
-                          g.category.glyph
-                        }}</span>
+                        <span class="cat-glyph glyph" [style.--acc]="g.category.accent"
+                          ><svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path [attr.d]="g.category.icon" /></svg
+                        ></span>
                         <span class="flex-1 truncate text-left">{{ g.category.title }}</span>
                         <span class="count">{{ g.topics.length }}</span>
                         <svg
@@ -262,7 +265,9 @@
     [style.top.px]="flyoutTop()"
   >
     <div class="fly-head">
-      <span class="cat-glyph glyph" [style.--acc]="g.category.accent">{{ g.category.glyph }}</span>
+      <span class="cat-glyph glyph" [style.--acc]="g.category.accent"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="g.category.icon" /></svg
+      ></span>
       <span class="min-w-0 flex-1">
         <span class="block truncate text-sm font-semibold">{{ g.category.title }}</span>
         <span class="block text-[0.7rem] text-dim">{{ g.topics.length }} topics</span>

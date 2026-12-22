@@ -21,6 +21,12 @@ export interface CellPointer {
 }
 
 /** Row of boxes with index captions and labelled pointers (lo, hi, mid, top…). */
+/** Width (px) of one caption character, and the caption line height. */
+const CAPTION_CHAR = 6;
+export const CAPTION_LINE = 13;
+/** Values never get bigger than the rest of the interface's text. */
+const MAX_FONT = 14;
+
 @Component({
   selector: 'array-cells',
   templateUrl: './array-cells.html',
@@ -35,11 +41,22 @@ export class ArrayCells {
   readonly gap = input(10);
   readonly showIndex = input(true);
 
+  protected readonly captionLine = CAPTION_LINE;
   protected readonly count = computed(() => Math.max(1, this.cells().length));
   /** Cells get smaller on narrow screens, but not below this size (long values need more room). */
   protected readonly smallest = computed(() => {
     const longest = Math.max(1, ...this.cells().map((c) => String(c.value).length));
     return Math.min(this.size(), Math.max(34, longest * 5.2 + 12));
+  });
+
+  /**
+   * Lines the captions under the cells need: a caption wider than a cell (`until 98 s`) wraps
+   * onto a second line below it instead of running into the cell or its neighbours.
+   */
+  protected readonly captionLines = computed(() => {
+    if (!this.showIndex()) return 0;
+    const longest = Math.max(1, ...this.cells().map((c, i) => String(c.caption ?? i).length));
+    return longest * CAPTION_CHAR > this.size() + this.gap() ? 2 : 1;
   });
 
   protected readonly placed = computed(() =>
@@ -61,7 +78,7 @@ export class ArrayCells {
     const fits = (this.smallest() - 11) / chars;
     if (fits >= this.smallest() * 0.3) return null;
     // follows the real cell size, which depends on the screen (see the style sheet)
-    return `clamp(8.5px, calc((var(--c) - 11px) / ${chars.toFixed(2)}), calc(var(--c) * 0.3))`;
+    return `clamp(8.5px, calc((var(--c) - 11px) / ${chars.toFixed(2)}), min(calc(var(--c) * 0.3), ${MAX_FONT}px))`;
   }
 
   /** Pointers sharing an index are stacked. */

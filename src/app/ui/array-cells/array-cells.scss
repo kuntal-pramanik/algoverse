@@ -41,7 +41,7 @@
     var(--shadow-sm);
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: max(9.5px, calc(var(--c) * 0.3));
+  font-size: clamp(9.5px, calc(var(--c) * 0.3), 14px);
   transition:
     transform var(--vz-dur, 500ms) cubic-bezier(0.65, 0, 0.35, 1),
     background 0.25s,
@@ -65,18 +65,29 @@
   padding: 0 4px;
 }
 
+/* caption under the cell: centred on it, as wide as one step, two lines at most */
 .idx {
   position: absolute;
-  bottom: -1.3rem;
-  font-size: 0.65rem;
+  top: calc(100% + 0.3rem);
+  left: 50%;
+  display: -webkit-box;
+  width: var(--step);
+  overflow: hidden;
+  translate: -50% 0;
+  font-size: 0.62rem;
   font-weight: 400;
+  line-height: 13px;
+  text-align: center;
   color: var(--text-dim);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .ptr {
   position: absolute;
   left: 0;
-  top: calc(var(--pt, 4px) + var(--c) + 1.4rem);
+  top: calc(var(--pt, 4px) + var(--c) + 0.5rem + var(--cap, 13px));
   width: var(--c);
   display: flex;
   flex-direction: column;

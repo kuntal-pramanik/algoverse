@@ -5,7 +5,10 @@
     [style.--min]="smallest() + 'px'"
     [style.--pt]="(hasAbove() ? 44 : 4) + 'px'"
     [style.padding-top.px]="hasAbove() ? 44 : 4"
-    [style.padding-bottom.px]="(showIndex() ? 22 : 4) + belowLevels() * 26"
+    [style.--cap.px]="captionLines() * captionLine"
+    [style.padding-bottom.px]="
+      (showIndex() ? 8 + captionLines() * captionLine : 4) + belowLevels() * 26
+    "
   >
     @for (p of placed(); track p.cell.id) {
       <div

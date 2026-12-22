@@ -1,0 +1,101 @@
+<button
+  #trigger
+  type="button"
+  class="btn btn-ghost btn-icon"
+  aria-label="AlgoVerse on GitHub"
+  aria-controls="github-panel"
+  [attr.aria-expanded]="open()"
+  [tooltip]="open() ? null : 'GitHub: fork and contribute'"
+  tooltipPlacement="bottom"
+  (click)="open.set(!open())"
+>
+  <svg
+    viewBox="0 0 24 24"
+    class="size-5"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path class="tail" d="M9 19c-5 1.5-5-2.5-7-3" />
+    <path
+      d="M16 22v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+    />
+  </svg>
+</button>
+@if (open()) {
+  <div id="github-panel" class="drop" role="group" aria-label="AlgoVerse on GitHub">
+    <div class="menu glass">
+      <div class="px-2.5 pt-2 pb-1.5">
+        <p class="text-sm font-semibold">Build AlgoVerse with us</p>
+        <p class="mt-1 text-xs leading-relaxed text-muted">
+          Fork the project, see how each visualizer works, and collaborate. Found a bug? Report it
+          or suggest a fix.
+        </p>
+      </div>
+
+      <a class="item" target="_blank" rel="noopener noreferrer" [href]="project.fork">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="6" cy="5" r="2.5" />
+          <circle cx="18" cy="5" r="2.5" />
+          <circle cx="12" cy="19" r="2.5" />
+          <path d="M6 7.5V9a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7.5M12 12v4.5" />
+        </svg>
+        <span>
+          <span class="name">Fork and collaborate</span>
+          <span class="text">Make your own copy, then send a pull request</span>
+        </span>
+      </a>
+      <a class="item" target="_blank" rel="noopener noreferrer" [href]="project.newIssue">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7.5v5.5M12 16.5h.01" />
+        </svg>
+        <span>
+          <span class="name">Report a bug or suggest a fix</span>
+          <span class="text">Open an issue on GitHub</span>
+        </span>
+      </a>
+
+      <p class="panel-title px-2.5 pt-3 pb-1">Contributors</p>
+      <ul>
+        @for (p of people; track p.name) {
+          <li class="flex items-center gap-2.5 px-2.5 py-1.5">
+            <span class="avatar" aria-hidden="true">{{ p.initials }}</span>
+            <span class="min-w-0">
+              <span class="name">{{ p.name }}</span>
+              <span class="flex flex-wrap gap-x-2.5">
+                @for (a of p.profiles; track a.handle) {
+                  <a class="handle" target="_blank" rel="noopener noreferrer" [href]="a.url"
+                    >&#64;{{ a.handle }}</a
+                  >
+                }
+              </span>
+            </span>
+          </li>
+        }
+      </ul>
+
+      <a
+        class="repo btn btn-primary"
+        target="_blank"
+        rel="noopener noreferrer"
+        [href]="project.repo"
+      >
+        View the repository
+        <svg
+          viewBox="0 0 24 24"
+          class="size-3.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M8 16 17 7M9 7h8v8" />
+        </svg>
+      </a>
+    </div>
+  </div>
+}

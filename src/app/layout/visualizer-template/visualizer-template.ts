@@ -50,6 +50,7 @@ import { PlayerControls } from '../../ui/player-controls/player-controls';
 import { SplitHandle } from '../../ui/split-handle/split-handle';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 import { VarsPanel } from '../../ui/vars-panel/vars-panel';
+import { ZoomStage } from '../../ui/zoom-stage/zoom-stage';
 import { TopicMenu } from '../topic-menu/topic-menu';
 
 /**
@@ -66,7 +67,8 @@ import { TopicMenu } from '../topic-menu/topic-menu';
  *  - optional narration: each step's note is read aloud, and playback waits for the sentence.
  *  - bookmarks: pinned steps of this run (with a note) as flags on the timeline; part of copied links.
  * Keyboard: Space play/pause, ←/→ step, Shift+←/→ previous / next timeline mark, Home/End jump,
- *  F presentation mode, N narration, B bookmark; in a question 1-3 answer, Enter continues.
+ *  F presentation mode, N narration, B bookmark, + / − / 0 zoom; in a question 1-3 answer, Enter
+ *  continues.
  */
 /** Step number from `?step=` (2 or more), or 0. */
 function sharedStepOf(raw: string | null): number {
@@ -93,6 +95,7 @@ export type ToneFn = (frame: Frame<unknown>) => number | null;
     SplitHandle,
     TopicMenu,
     Tooltip,
+    ZoomStage,
   ],
   templateUrl: './visualizer-template.html',
   styleUrl: './visualizer-template.scss',
@@ -148,6 +151,7 @@ export class VisualizerTemplate {
   readonly tone = input<ToneFn | undefined>(undefined);
 
   private readonly noteEl = viewChild<ElementRef<HTMLElement>>('note');
+  private readonly stage = viewChild(ZoomStage);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -504,6 +508,103 @@ export class VisualizerTemplate {
   }
 
   /** Jumps to the next (1) or previous (-1) mark on the timeline. */
+  /** Vim-style keys typed so far: a count (`12`), `g` waiting for a second `g`, `'` for a digit. */
+  protected readonly pendingKeys = signal('');
+
+  /** Jumps to the previous / next bookmark of this run. */
+  private jumpToBookmark(direction: 1 | -1): void {
+    const p = this.player();
+    const steps = this.bookmarks()
+      .map((m) => m.step - 1)
+      .sort((a, b) => a - b);
+    const to =
+      direction > 0 ? steps.find((i) => i > p.index()) : steps.filter((i) => i < p.index()).at(-1);
+    if (to !== undefined) this.seekTo(to);
+  }
+
+  /** Jumps to the n-th bookmark (1-based, in step order). */
+  private jumpToNthBookmark(n: number): void {
+    const steps = this.bookmarks()
+      .map((m) => m.step - 1)
+      .sort((a, b) => a - b);
+    if (n >= 1 && n <= steps.length) this.seekTo(steps[n - 1]);
+  }
+
+  private seekTo(index: number): void {
+    const p = this.player();
+    if (p.playing()) p.toggle();
+    p.seek(Math.max(0, Math.min(p.total() - 1, index)));
+  }
+
+  /**
+   * Vim-style keys for keyboard-first presenting: `h` / `k` back and `l` / `j` forward (with a
+   * count: `5l`), `gg` / `^` first step, `G` / `$` last step (`12G` step 12), `[` / `]` previous /
+   * next timeline mark, `{` / `}` previous / next bookmark, `'3` third bookmark. Returns true when
+   * the key was one of them.
+   */
+  private vimKey(key: string): boolean {
+    const pending = this.pendingKeys();
+    const count = /^\d+$/.test(pending) ? Number(pending) : undefined;
+    const p = this.player();
+    if (pending === "'") {
+      this.pendingKeys.set('');
+      if (/^[1-9]$/.test(key)) this.jumpToNthBookmark(Number(key));
+      return true;
+    }
+    if (pending.endsWith('g')) {
+      this.pendingKeys.set('');
+      if (key !== 'g') return false;
+      const n = Number(pending.slice(0, -1));
+      this.seekTo(n ? n - 1 : 0);
+      return true;
+    }
+    // a count starts with 1-9 (0 alone is "zoom to 100 %") and goes on with any digit
+    if (/^[1-9]$/.test(key) || (count !== undefined && key === '0')) {
+      this.pendingKeys.set(pending + key);
+      return true;
+    }
+    const n = count ?? 1;
+    this.pendingKeys.set('');
+    switch (key) {
+      case 'l':
+      case 'j':
+        if (p.playing()) p.toggle();
+        for (let i = 0; i < n && p.index() < p.total() - 1; i++) p.next();
+        return true;
+      case 'h':
+      case 'k':
+        if (p.playing()) p.toggle();
+        for (let i = 0; i < n && p.index() > 0; i++) p.prev();
+        return true;
+      case 'g':
+        this.pendingKeys.set((count ?? '') + 'g');
+        return true;
+      case 'G':
+        this.seekTo(count ? count - 1 : p.total() - 1);
+        return true;
+      case '^':
+        this.seekTo(0);
+        return true;
+      case '$':
+        this.seekTo(p.total() - 1);
+        return true;
+      case ']':
+      case '[':
+        for (let i = 0; i < n; i++) this.jumpToMark(key === ']' ? 1 : -1);
+        return true;
+      case '}':
+      case '{':
+        for (let i = 0; i < n; i++) this.jumpToBookmark(key === '}' ? 1 : -1);
+        return true;
+      case "'":
+      case '`':
+        this.pendingKeys.set("'");
+        return true;
+    }
+    // any other key ends a count or a half-typed command and does its usual job
+    return false;
+  }
+
   private jumpToMark(direction: 1 | -1): void {
     const p = this.player();
     const marks = this.markers().map((m) => m.index);
@@ -549,6 +650,10 @@ export class VisualizerTemplate {
         return;
       }
     }
+    if (this.vimKey(event.key)) {
+      event.preventDefault();
+      return;
+    }
     const p = this.player();
     switch (event.key) {
       case ' ':
@@ -570,6 +675,19 @@ export class VisualizerTemplate {
       case 'F':
         event.preventDefault();
         this.presentation.toggle();
+        break;
+      case '+':
+      case '=':
+        event.preventDefault();
+        this.stage()?.zoomIn();
+        break;
+      case '-':
+        event.preventDefault();
+        this.stage()?.zoomOut();
+        break;
+      case '0':
+        event.preventDefault();
+        this.stage()?.fit();
         break;
       case 'b':
       case 'B':

@@ -8,6 +8,8 @@ import { SpanChart } from '../span-chart/span-chart';
 import { GraphPanel, MatrixPanel, Scene } from './scene';
 
 /** Draws a {@link Scene}: chips followed by labelled panels, or two lanes next to each other. */
+const CELL_SCALE = 0.85;
+
 @Component({
   selector: 'scene-view',
   imports: [ArrayCells, BarChart, GraphCanvas, MatrixGrid, PlaneView, SpanChart],
@@ -21,6 +23,11 @@ export class SceneView {
   readonly interactive = input(false);
   /** Id of the clicked vertex. */
   readonly pick = output<string>();
+
+  /** Cells are drawn a little smaller than asked, to sit with the interface's compact text. */
+  protected cellSize(asked: number | undefined): number {
+    return Math.round((asked ?? 44) * CELL_SCALE);
+  }
 
   /** Wide cells hold text: keep their rows compact instead of square. */
   protected rowHeight(p: MatrixPanel): number {

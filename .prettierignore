@@ -7,3 +7,6 @@ public
 package-lock.json
 *.ico
 docs
+e2e/__baselines__
+e2e/.results
+e2e/.report

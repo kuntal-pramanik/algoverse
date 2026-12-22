@@ -76,4 +76,26 @@ describe('MatrixGrid', () => {
     await fixture.whenStable();
     expect(wrap().getPropertyValue('--min')).toBe('6px');
   });
+
+  it('gives a column of long text its own wider track instead of overflowing', async () => {
+    const fixture = TestBed.createComponent(MatrixGrid);
+    const url = 'example.com/cakes/lemon-drizzle';
+    fixture.componentRef.setInput('rows', [
+      [{ value: 'ww8' }, { value: url }, { value: 1 }],
+      [{ value: 'ww9' }, { value: 'short' }, { value: 2 }],
+    ]);
+    fixture.componentRef.setInput('rowHeight', 40);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const grid = el.querySelector<HTMLElement>('.grid-wrap')!;
+    const tracks = grid.style.gridTemplateColumns.split(' ');
+    expect(tracks[0]).toBe('var(--size)');
+    expect(parseInt(tracks[1])).toBeGreaterThan(200);
+    expect(tracks[2]).toBe('var(--size)');
+    expect(grid.style.getPropertyValue('--cols')).toBe('2');
+    const cells = el.querySelectorAll('.cell');
+    expect(cells[1].classList).toContain('wide');
+    expect(cells[1].getAttribute('title')).toBe(url);
+    expect(cells[0].classList).not.toContain('wide');
+  });
 });

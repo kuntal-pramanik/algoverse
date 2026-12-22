@@ -172,9 +172,9 @@
       @for (g of x.groups; track g.category.id) {
         <div class="mt-6">
           <div class="mb-3 flex items-center gap-2.5">
-            <span class="cat-glyph glyph" [style.--acc]="g.category.accent">{{
-              g.category.glyph
-            }}</span>
+            <span class="cat-glyph glyph" [style.--acc]="g.category.accent"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="g.category.icon" /></svg
+            ></span>
             <h4 class="text-sm font-semibold">{{ g.category.title }}</h4>
             <span class="text-xs text-dim">· {{ g.category.description }}</span>
           </div>

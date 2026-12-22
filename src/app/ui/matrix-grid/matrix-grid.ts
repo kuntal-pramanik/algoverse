@@ -13,6 +13,9 @@ export interface CellRef {
   readonly col: number;
 }
 
+/** Widest text column (px); longer text ends in "…" and shows in full on hover. */
+const MAX_WIDE = 320;
+
 /** Table / board renderer for DP tables, chess boards and pathfinding grids. */
 @Component({
   selector: 'matrix-grid',
@@ -52,19 +55,40 @@ export class MatrixGrid {
 
   protected readonly pressed = signal(false);
   protected readonly cols = computed(() => this.rows()[0]?.length ?? 0);
+  /**
+   * Width (px) of columns whose text does not fit a cell, by column; 0 for the others. Such a
+   * column (a URL, a name) gets its own wider track instead of spilling over its neighbours.
+   */
+  protected readonly wide = computed(() => {
+    const size = this.cellSize();
+    const chars = (this.rowHeight() ?? size) * 0.32 * 0.62; // mono glyph at the cell's font size
+    return Array.from({ length: this.cols() }, (_, c) => {
+      const longest = Math.max(0, ...this.rows().map((r) => `${r[c]?.value ?? ''}`.length));
+      // a little cramped text is fine in a cell; text that would run into the neighbours is not
+      const text = longest * chars;
+      return text > size * 1.5 && !this.fit() ? Math.min(MAX_WIDE, Math.ceil(text + 16)) : 0;
+    });
+  });
+  /** Columns that share the room left (the cells that may shrink). */
+  protected readonly narrowCols = computed(() => Math.max(1, this.wide().filter((w) => !w).length));
   protected readonly template = computed(() => {
     const head = this.rowHeaders() ? 'auto ' : '';
     const b = this.block();
-    if (!b) return `${head}repeat(${this.cols()}, var(--size))`;
-    const tracks = Array.from({ length: this.cols() }, (_, c) =>
-      this.blockStart(c) ? `calc(var(--size) + ${this.blockGap()}px)` : 'var(--size)',
-    );
+    const tracks = Array.from({ length: this.cols() }, (_, c) => {
+      const w = this.wide()[c];
+      if (w) return `${w}px`;
+      return b && this.blockStart(c) ? `calc(var(--size) + ${this.blockGap()}px)` : 'var(--size)';
+    });
     return head + tracks.join(' ');
   });
   /** Cells get smaller on narrow screens, but not below this size. */
   protected readonly smallest = computed(() => {
     if (this.fit()) return 6;
-    const longest = Math.max(1, ...this.rows().flatMap((r) => r.map((c) => `${c.value}`.length)));
+    const wide = this.wide();
+    const longest = Math.max(
+      1,
+      ...this.rows().flatMap((r) => r.filter((_, c) => !wide[c]).map((c) => `${c.value}`.length)),
+    );
     return Math.min(this.cellSize(), Math.max(28, longest * 8 + 6));
   });
   /** Width that is not available for cells: padding, gaps, row headers and block gaps. */
@@ -76,13 +100,15 @@ export class MatrixGrid {
       8 +
       (cols - 1) * this.gap() +
       (head ? Math.max(0, ...head.map((h) => h.length)) * 7 + 13 + this.gap() : 0) +
-      (b ? Math.ceil(cols / b - 1) * this.blockGap() : 0)
+      (b ? Math.ceil(cols / b - 1) * this.blockGap() : 0) +
+      this.wide().reduce((sum, w) => sum + w, 0)
     );
   });
   protected readonly placed = computed(() =>
     this.rows().map((row, r) =>
       row.map((cell, c) => {
         let cls = `vs-${cell.state ?? 'default'}`;
+        if (this.wide()[c]) cls += ' wide';
         if (this.blockStart(c)) cls += ' block-col';
         if (this.blockStart(r)) cls += ' block-row';
         return { cell, cls };

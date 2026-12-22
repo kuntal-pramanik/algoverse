@@ -1,0 +1,85 @@
+<div
+  #port
+  class="port"
+  [class.dragging]="dragging()"
+  (scroll)="measure()"
+  (wheel)="onWheel($event)"
+  (pointerdown)="onDown($event)"
+  (pointermove)="onMove($event)"
+  (pointerup)="onUp()"
+  (pointercancel)="onUp()"
+>
+  <div #content class="content">
+    <ng-content />
+  </div>
+</div>
+
+<div class="tools" role="group" aria-label="Zoom">
+  <button
+    type="button"
+    aria-label="Zoom in"
+    tooltip="Zoom in"
+    tooltipHint="+"
+    tooltipPlacement="left"
+    [disabled]="zoom() >= maxZoom"
+    (click)="zoomIn()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+  </button>
+  <button
+    type="button"
+    aria-label="Zoom out"
+    tooltip="Zoom out"
+    tooltipHint="−"
+    tooltipPlacement="left"
+    [disabled]="zoom() <= minZoom"
+    (click)="zoomOut()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+  </button>
+  <button
+    type="button"
+    aria-label="Actual size"
+    tooltip="Actual size (100%)"
+    tooltipHint="0"
+    tooltipPlacement="left"
+    [disabled]="zoom() === 1"
+    (click)="fit()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </svg>
+  </button>
+  <dropdown
+    class="level"
+    size="sm"
+    label="Zoom level"
+    [options]="levels()"
+    [value]="zoom()"
+    (valueChange)="pick($event)"
+  />
+</div>
+
+@if (zoom() > 1) {
+  <!-- live miniature of the whole drawing; the lens is the part on screen -->
+  <div
+    class="minimap"
+    role="img"
+    aria-label="Minimap of the whole drawing – click or drag to move the view"
+    [style.width.px]="mini().w"
+    [style.height.px]="mini().h"
+    (pointerdown)="onMiniDown($event)"
+    (pointermove)="onMiniMove($event)"
+    (pointerup)="onMiniUp()"
+    (pointercancel)="onMiniUp()"
+  >
+    <div #shot class="shot"></div>
+    <span
+      class="lens"
+      [style.left.%]="lens().x * 100"
+      [style.top.%]="lens().y * 100"
+      [style.width.%]="lens().w * 100"
+      [style.height.%]="lens().h * 100"
+    ></span>
+  </div>
+}

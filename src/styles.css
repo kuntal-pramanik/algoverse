@@ -488,6 +488,17 @@ input[type='range'] {
     color: var(--acc, var(--primary));
     background: color-mix(in srgb, var(--acc, var(--primary)) 13%, transparent);
     border: 1px solid color-mix(in srgb, var(--acc, var(--primary)) 26%, transparent);
+
+    /* drawn, not text: a font's own metrics would push the icon off centre */
+    svg {
+      width: 66.667%;
+      height: 66.667%;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
   }
 }
 

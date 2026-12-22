@@ -209,7 +209,18 @@
         />
       }
       <div class="canvas grid-bg" [style.min-height.px]="canvasMinHeight()">
-        <ng-content />
+        <!-- every drawing can be zoomed; while zoomed in, a minimap shows the whole of it -->
+        <zoom-stage [frame]="frame()">
+          <ng-content />
+        </zoom-stage>
+        @if (pendingKeys()) {
+          <!-- what has been typed of a Vim-style command (a count, g, ') -->
+          <span
+            class="pending-keys pointer-events-none absolute right-3 bottom-2 z-3 rounded-md border border-(--border-strong) bg-(--surface-strong) px-2 py-0.5 font-mono text-xs text-(--text-muted)"
+            aria-live="polite"
+            >{{ pendingKeys() }}</span
+          >
+        }
       </div>
       @if (legend().length) {
         <div class="border-t border-(--border) px-4 py-3">
@@ -363,8 +374,11 @@
           <li><kbd>← →</kbd> step</li>
           <li><kbd>Home</kbd> first step</li>
           <li><kbd>End</kbd> last step</li>
+          <li><kbd>h</kbd> <kbd>l</kbd> step (Vim)</li>
+          <li><kbd>[</kbd> <kbd>]</kbd> marks</li>
           <li><kbd>N</kbd> narrate</li>
           <li><kbd>B</kbd> bookmark</li>
+          <li><kbd>+</kbd> <kbd>−</kbd> zoom</li>
           <li><kbd>Ctrl</kbd> + <kbd>K</kbd> search</li>
           <li><kbd>?</kbd> all shortcuts</li>
           @if (predictOn()) {

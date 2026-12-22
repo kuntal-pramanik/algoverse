@@ -122,40 +122,44 @@ $ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 $domain-h: 1.9rem;
+$pin-bg: linear-gradient(var(--glass-bg), var(--glass-bg)), var(--bg);
+
+/* pinned headers: opaque (the sidebar's glass over the page colour) and as wide as the list, so
+   rows scrolling under them never show through, not even in the side gutters */
+%pinned {
+  position: sticky;
+  width: calc(100% + 1.2rem);
+  margin-inline: -0.6rem;
+  padding-inline: 1.1rem;
+  border-radius: 0;
+  background: $pin-bg;
+
+  &:hover {
+    background: linear-gradient(var(--surface-hover), var(--surface-hover)), $pin-bg;
+  }
+}
 
 /* domain: small caps label; sticky while its categories scroll past */
 .domain {
-  position: sticky;
+  @extend %pinned;
+
   top: 0;
   z-index: 2;
   display: flex;
-  width: 100%;
   height: $domain-h;
   align-items: center;
   gap: 0.4rem;
-  padding: 0 0.5rem;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
-  background: var(--glass-menu);
   border: 0;
-  border-radius: 0.4rem;
   cursor: pointer;
 
   &:hover,
   &.current {
     color: var(--text-muted);
-  }
-
-  &:hover {
-    background: var(--surface-hover);
-  }
-
-  .chev {
-    width: 0.7rem;
-    height: 0.7rem;
   }
 }
 
@@ -193,14 +197,10 @@ $domain-h: 1.9rem;
 
   /* an open category keeps its header in view below the domain header */
   &.expanded {
-    position: sticky;
+    @extend %pinned;
+
     top: $domain-h;
     z-index: 1;
-    background: var(--glass-menu);
-
-    &:hover {
-      background: linear-gradient(var(--surface-hover), var(--surface-hover)), var(--glass-menu);
-    }
   }
 }
 

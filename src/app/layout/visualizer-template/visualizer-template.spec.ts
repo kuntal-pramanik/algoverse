@@ -81,6 +81,69 @@ describe('VisualizerTemplate', () => {
     expect(player.index()).toBe(2);
   });
 
+  it('steps, counts and jumps with Vim-style keys', async () => {
+    localStorage.clear();
+    const fixture = TestBed.createComponent(Host);
+    const player = fixture.componentInstance.player;
+    player.load(
+      [0, 0, 1, 0, 0, 1, 0, 0, 0, 0].map((line, i) => ({ state: i, note: `n${i}`, line })),
+    );
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const type = (keys: string) => {
+      for (const key of keys) document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    };
+    player.first();
+    type('l');
+    expect(player.index()).toBe(1);
+    type('jjk');
+    expect(player.index()).toBe(2);
+    type('3l'); // a count moves that many steps
+    expect(player.index()).toBe(5);
+    type('2h');
+    expect(player.index()).toBe(3);
+    type('G');
+    expect(player.index()).toBe(9);
+    type('gg');
+    expect(player.index()).toBe(0);
+    type('$');
+    expect(player.index()).toBe(9);
+    type('^');
+    expect(player.index()).toBe(0);
+    type('7G'); // step 7 of the run
+    expect(player.index()).toBe(6);
+    type('12'); // a half-typed count is shown on the canvas
+    await fixture.whenStable();
+    expect(el.querySelector('.pending-keys')?.textContent?.trim()).toBe('12');
+    type('l'); // and stops at the last step
+    await fixture.whenStable();
+    expect(player.index()).toBe(9);
+    expect(el.querySelector('.pending-keys')).toBeNull();
+
+    player.first();
+    type(']'); // timeline marks, the same as Shift + arrows
+    expect(player.index()).toBe(2);
+    type('[');
+    expect(player.index()).toBe(2);
+
+    const library = TestBed.inject(LibraryService);
+    library.setBookmark('bubble', 4, '');
+    library.setBookmark('bubble', 8, '');
+    await fixture.whenStable();
+    player.first();
+    type('}');
+    expect(player.index()).toBe(3);
+    type('}');
+    expect(player.index()).toBe(7);
+    type('{');
+    expect(player.index()).toBe(3);
+    type("'2"); // the second bookmark
+    expect(player.index()).toBe(7);
+    type("'1");
+    expect(player.index()).toBe(3);
+    localStorage.clear();
+  });
+
   it('folds side panels and hides the side column', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();

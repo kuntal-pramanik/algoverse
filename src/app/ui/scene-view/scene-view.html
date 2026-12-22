@@ -41,7 +41,7 @@
           <array-cells
             [cells]="p.cells"
             [pointers]="p.pointers ?? []"
-            [size]="p.size ?? 44"
+            [size]="cellSize(p.size)"
             [gap]="8"
           />
         } @else {
