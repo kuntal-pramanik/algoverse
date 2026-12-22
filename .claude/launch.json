@@ -6,6 +6,15 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["node_modules/@angular/cli/bin/ng.js", "serve", "--port", "4200"],
       "port": 4200
+    },
+    {
+      "name": "dsa-visualizer-prod",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["dist/dsa-visualizer/server/server.mjs"],
+      "port": 4000,
+      "env": {
+        "NG_ALLOWED_HOSTS": "localhost"
+      }
     }
   ]
 }

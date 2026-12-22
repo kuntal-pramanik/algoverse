@@ -1,0 +1,8 @@
+/* Applied only while Playwright takes a screenshot: floating chrome (the sticky top bar, the
+   docked player) would otherwise be drawn over the middle of a tall canvas. */
+/* stylelint-disable-next-line selector-type-no-unknown -- the app's own element */
+topbar,
+.transport.docked,
+snackbar-host {
+  visibility: hidden !important;
+}

@@ -13,6 +13,16 @@ describe('Shell', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="dialog"]')).toBeTruthy();
   });
 
+  it('names the contributors first, then the project, in the footer', async () => {
+    const fixture = TestBed.createComponent(Shell);
+    await fixture.whenStable();
+    const lines = [...(fixture.nativeElement as HTMLElement).querySelectorAll('footer p')];
+    const links = [...lines[0].querySelectorAll('a')];
+    expect(links.map((a) => a.textContent)).toEqual(['Kuntal Pramanik', 'Joy Kumar Sarkar']);
+    expect(links[1].href).toBe('https://github.com/JoyKumarSarkar');
+    expect(lines[1].textContent).toContain('AlgoVerse');
+  });
+
   it('opens the shortcut list with ?, but not while typing', async () => {
     const fixture = TestBed.createComponent(Shell);
     await fixture.whenStable();

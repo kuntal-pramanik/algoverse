@@ -26,6 +26,11 @@
     background-color 0.25s;
 }
 
+/* labels wider than their bar grow towards the middle of the chart */
+.late {
+  justify-items: end;
+}
+
 .txt {
   padding: 0 6px;
   color: var(--vs-text);
@@ -33,6 +38,44 @@
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* Gantt chart: names on the left, several bars per row */
+.named {
+  padding-left: 2.75rem;
+
+  .lane {
+    border-top: 1px solid var(--border);
+  }
+
+  .bar {
+    place-items: center;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+
+  .txt {
+    padding: 0;
+  }
+}
+
+.name {
+  position: absolute;
+  right: 100%;
+  margin-right: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.now {
+  position: absolute;
+  bottom: 100%;
+  width: 0;
+  height: calc(var(--lanes) * 28px);
+  border-left: 2px dashed var(--primary);
+  transition: left var(--vz-dur, 500ms) ease;
 }
 
 .axis {

@@ -27,6 +27,8 @@ export interface FramePlayer extends PlaybackControls {
   readonly transitionMs: Signal<number>;
   /** See {@link StepPlayer.setGate}. */
   setGate(gate: StepGate | null): void;
+  /** See {@link StepPlayer.setHold}. */
+  setHold(held: boolean): void;
 }
 
 /**
@@ -46,6 +48,9 @@ export class StepPlayer<S> implements FramePlayer {
   private readonly _speed = signal(1);
   private timer: ReturnType<typeof setTimeout> | null = null;
   private gate: StepGate | null = null;
+  private held = false;
+  /** A tick came while held: the next step is due as soon as the hold ends. */
+  private due = false;
 
   readonly frames = this._frames.asReadonly();
   readonly index = this._index.asReadonly();
@@ -86,6 +91,7 @@ export class StepPlayer<S> implements FramePlayer {
 
   pause(): void {
     this._playing.set(false);
+    this.due = false;
     this.clearTimer();
   }
 
@@ -109,6 +115,18 @@ export class StepPlayer<S> implements FramePlayer {
    */
   setGate(gate: StepGate | null): void {
     this.gate = gate;
+  }
+
+  /**
+   * Holds playback on the current step without pausing it (e.g. while the narration is still being
+   * read aloud). A step that falls due meanwhile is taken as soon as the hold is released.
+   */
+  setHold(held: boolean): void {
+    this.held = held;
+    if (!held && this.due) {
+      this.due = false;
+      if (this._playing()) this.advance();
+    }
   }
 
   prev(): void {
@@ -146,20 +164,30 @@ export class StepPlayer<S> implements FramePlayer {
   private schedule(): void {
     this.clearTimer();
     this.timer = setTimeout(() => {
+      this.timer = null;
       if (!this._playing()) return;
-      if (this.blocked()) {
-        this.pause();
+      if (this.held) {
+        this.due = true;
         return;
       }
-      if (this._index() < this.total() - 1) {
-        this._index.update((i) => i + 1);
-        if (this._index() < this.total() - 1 && !this.blocked()) {
-          this.schedule();
-          return;
-        }
-      }
-      this.pause();
+      this.advance();
     }, BASE_DELAY_MS / this._speed());
+  }
+
+  /** One tick of playback: the next step, then the next tick (or the end). */
+  private advance(): void {
+    if (this.blocked()) {
+      this.pause();
+      return;
+    }
+    if (this._index() < this.total() - 1) {
+      this._index.update((i) => i + 1);
+      if (this._index() < this.total() - 1 && !this.blocked()) {
+        this.schedule();
+        return;
+      }
+    }
+    this.pause();
   }
 
   private blocked(): boolean {

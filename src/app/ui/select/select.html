@@ -28,12 +28,20 @@
 
 @if (open()) {
   <ul
+    #list
+    popover="manual"
     class="list"
     role="listbox"
     [id]="listId"
     [attr.aria-label]="label()"
     [class.up]="dropUp()"
     [class.end]="alignEnd()"
+    [style.left.px]="place()?.left"
+    [style.right.px]="place()?.right"
+    [style.top.px]="place()?.top"
+    [style.bottom.px]="place()?.bottom"
+    [style.min-width.px]="place()?.minWidth"
+    [style.max-height.px]="place()?.maxHeight"
   >
     @for (o of options(); track o.value; let i = $index) {
       <!-- options are driven from the trigger via aria-activedescendant (WAI-ARIA combobox pattern),

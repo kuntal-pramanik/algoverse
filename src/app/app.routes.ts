@@ -1,11 +1,8 @@
 import { Routes } from '@angular/router';
+import { EMBED_PATH } from './core/services/embed';
 
-export const routes: Routes = [
-  {
-    path: '',
-    pathMatch: 'full',
-    loadChildren: () => import('./features/home/home.routes'),
-  },
+/** Every catalog feature; each is also reachable under `/embed/…` (animation and controls only). */
+const FEATURES: Routes = [
   { path: 'sorting', loadChildren: () => import('./features/sorting/sorting.routes') },
   { path: 'searching', loadChildren: () => import('./features/searching/searching.routes') },
   { path: 'linear', loadChildren: () => import('./features/linear/linear.routes') },
@@ -24,5 +21,22 @@ export const routes: Routes = [
   { path: 'analysis', loadChildren: () => import('./features/analysis/analysis.routes') },
   { path: 'geometry', loadChildren: () => import('./features/geometry/geometry.routes') },
   { path: 'systems', loadChildren: () => import('./features/systems/systems.routes') },
+  { path: 'design', loadChildren: () => import('./features/design/design.routes') },
+  { path: 'os', loadChildren: () => import('./features/os/os.routes') },
+  { path: 'compiler', loadChildren: () => import('./features/compiler/compiler.routes') },
+  { path: 'games', loadChildren: () => import('./features/games/games.routes') },
+  { path: 'ml', loadChildren: () => import('./features/ml/ml.routes') },
+  { path: 'networks', loadChildren: () => import('./features/networks/networks.routes') },
+];
+
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadChildren: () => import('./features/home/home.routes'),
+  },
+  ...FEATURES,
+  { path: 'patterns', loadChildren: () => import('./features/guide/guide.routes') },
+  { path: EMBED_PATH, children: FEATURES },
   { path: '**', redirectTo: '' },
 ];

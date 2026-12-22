@@ -1,3 +1,6 @@
+import { defaultsOf } from '../../../layout/scenario-page/scenario';
+import { TREE_PRACTICE } from './tree-practice';
+import { TREE_RACE } from './tree-race';
 import { randomInt, seededRandom } from '../../../shared/random/seeded-random';
 import { BPlusMachine } from './b-plus-tree';
 import { BUILD_TREE } from './build-tree';
@@ -9,6 +12,11 @@ import { SPARSE_TABLE } from './sparse-table';
 import { SplayMachine } from './splay-tree';
 import { TOP_K } from './top-k';
 import { TreapMachine } from './treap';
+import { LazyHeapMachine } from './fib-pairing-heap';
+import { HEAVY_LIGHT, naivePathSum, parseTree } from './heavy-light';
+import { INTERVAL_KD_TREE, dist, overlaps, parseIntervals, parsePoints } from './interval-kd-tree';
+import { PersistentSegMachine } from './persistent-segment-tree';
+import { InputError } from '../../../shared/input/parse';
 
 /** Random inserts / deletes / searches checked against a plain sorted set. */
 function fuzz(
@@ -137,4 +145,152 @@ describe('tree scenarios', () => {
         sorted.slice(0, k).join(' '),
       );
   });
+
+  it('tree race shows that sorted keys only ruin the plain tree', () => {
+    const last = TREE_RACE.run(defaultsOf(TREE_RACE)).at(-1)!;
+    expect(last.vars!['Plain BST: height']).toBe(7);
+    expect(last.vars!['AVL tree: height']).toBe(3);
+    for (const right of ['red-black', 'treap', 'splay'])
+      expect(TREE_RACE.run({ ...defaultsOf(TREE_RACE), right }).length).toBeGreaterThan(10);
+  });
+
+  it('traversal practice asks for the textbook orders', () => {
+    const orders: Record<string, string> = {
+      inorder: '1 2 3 4 5',
+      preorder: '4 2 1 3 5',
+      postorder: '1 3 2 5 4',
+      levelorder: '4 2 5 1 3',
+    };
+    for (const [task, order] of Object.entries(orders)) {
+      const ex = TREE_PRACTICE.create({ task, keys: '4, 2, 5, 1, 3' });
+      const got: string[] = [];
+      while (ex.question()) {
+        got.push(ex.solution());
+        ex.answer(ex.solution());
+      }
+      expect(got.join(' '), task).toBe(order);
+    }
+    const ex = TREE_PRACTICE.create({ task: 'inorder', keys: '2, 1, 3' });
+    expect(ex.answer('2')).toMatchObject({ right: false });
+    expect(ex.answer('1').right).toBe(true);
+    expect(ex.answer('1').note).toContain('already visited');
+  });
+});
+
+describe('more tree scenarios', () => {
+  const run = (values: Record<string, string>, s = INTERVAL_KD_TREE) => {
+    if (s.kind !== 'algorithm') throw new Error();
+    return s.run({ ...defaultsOf(s), ...values }).at(-1)!.vars!;
+  };
+
+  it('interval tree reports exactly the overlapping intervals', () => {
+    const rand = seededRandom(5);
+    for (let i = 0; i < 60; i++) {
+      const base = defaultsOf(INTERVAL_KD_TREE);
+      const v = INTERVAL_KD_TREE.kind === 'algorithm' ? INTERVAL_KD_TREE.random(rand, base) : base;
+      const list = parseIntervals(v['intervals']);
+      const [lo, hi] = v['query'].split('-').map(Number);
+      const want = list
+        .filter((x) => overlaps(x, { lo, hi }))
+        .sort((a, b) => a.lo - b.lo || a.hi - b.hi)
+        .map((x) => `${x.lo}-${x.hi}`)
+        .join(', ');
+      const got = run({ ...v, mode: 'interval' });
+      expect(got['found'], JSON.stringify(v)).toBe(want || 'none');
+    }
+    expect(run({})['found']).toBe('15-23, 25-30');
+  });
+
+  it('k-d tree finds the nearest point and measures fewer distances', () => {
+    const rand = seededRandom(9);
+    for (let i = 0; i < 60; i++) {
+      const base: Record<string, string> = { ...defaultsOf(INTERVAL_KD_TREE), mode: 'kd' };
+      const v = INTERVAL_KD_TREE.kind === 'algorithm' ? INTERVAL_KD_TREE.random(rand, base) : base;
+      const pts = parsePoints(v['points']);
+      const [x, y] = v['target'].split(',').map(Number);
+      const best = Math.min(...pts.map((p) => dist(p, { x, y })));
+      const got = run({ ...v, mode: 'kd' });
+      expect(got['distance'], JSON.stringify(v)).toBe((Math.round(best * 10) / 10).toFixed(1));
+      expect(got['measured'] as number).toBeLessThanOrEqual(pts.length);
+    }
+    expect(run({ mode: 'kd' })['measured'] as number).toBeLessThan(10);
+  });
+
+  it('heavy-light path sums equal a walk to the common ancestor', () => {
+    const rand = seededRandom(13);
+    for (let i = 0; i < 80; i++) {
+      const v =
+        HEAVY_LIGHT.kind === 'algorithm' ? HEAVY_LIGHT.random(rand, defaultsOf(HEAVY_LIGHT)) : {};
+      const tree = parseTree(v['edges']);
+      const values = v['values'].split(', ').map(Number);
+      const want = naivePathSum(tree, values, Number(v['u']), Number(v['v'])).sum;
+      const got = run(v, HEAVY_LIGHT);
+      expect(got['sum'], JSON.stringify(v)).toBe(want);
+      expect(got['blocks'] as number).toBeLessThanOrEqual(2 * Math.ceil(Math.log2(tree.n + 1)) + 1);
+    }
+    // 13 → 7 in the default tree: 1 + 9 + 7 + 3 + 5 + 8 + 4
+    expect(run({}, HEAVY_LIGHT)['sum']).toBe(37);
+    expect(() => run({ edges: '1-2 2-3 3-1' }, HEAVY_LIGHT)).toThrow(InputError);
+  });
+
+  it('persistent segment tree keeps every version intact', () => {
+    const rand = seededRandom(21);
+    for (let round = 0; round < 10; round++) {
+      const n = randomInt(rand, 2, 8);
+      const start = Array.from({ length: n }, () => randomInt(rand, -9, 9));
+      const m = new PersistentSegMachine(start);
+      const model = [start];
+      for (let step = 0; step < 30; step++) {
+        if (rand() < 0.4 && model.length < 8) {
+          const base = randomInt(rand, 0, model.length - 1);
+          const i = randomInt(rand, 0, n - 1);
+          const x = randomInt(rand, -20, 20);
+          m.op('update', `v${base}: ${i}=${x}`);
+          model.push(model[base].map((y, k) => (k === i ? x : y)));
+        } else {
+          const ver = randomInt(rand, 0, model.length - 1);
+          const l = randomInt(rand, 0, n - 1);
+          const r = randomInt(rand, l, n - 1);
+          const got = m.op('sum', `v${ver}: ${l}-${r}`).at(-1)!.vars!['result'];
+          expect(got).toBe(model[ver].slice(l, r + 1).reduce((a, b) => a + b, 0));
+        }
+        model.forEach((arr, v) => expect(m.values(v)).toEqual(arr));
+      }
+      const depth = Math.ceil(Math.log2(n)) + 1;
+      expect(m.size).toBeLessThanOrEqual(2 * n - 1 + (model.length - 1) * depth);
+    }
+    const m = new PersistentSegMachine([1, 2, 3]);
+    expect(() => m.op('sum', 'v4: 0-1')).toThrow(/no version 4/);
+  });
+
+  for (const kind of ['fib', 'pairing'] as const)
+    it(`${kind} heap behaves like a sorted list`, () => {
+      const rand = seededRandom(kind === 'fib' ? 31 : 37);
+      const m = new LazyHeapMachine(kind);
+      const model = new Set<number>();
+      for (let i = 0; i < 400; i++) {
+        const roll = rand();
+        if (roll < 0.45 && model.size < 18) {
+          const k = randomInt(rand, 0, 300);
+          m.op('insert', String(k));
+          model.add(k);
+        } else if (roll < 0.7 && model.size) {
+          const got = m.op('delete-min', '').at(-1)!.vars!['min'];
+          const want = Math.min(...model);
+          expect(got).toBe(want);
+          model.delete(want);
+        } else if (model.size) {
+          const keys = [...model];
+          const k = keys[randomInt(rand, 0, keys.length - 1)];
+          const to = k - randomInt(rand, 1, 40);
+          if (to < 0 || model.has(to)) continue;
+          m.op('decrease', `${k} ${to}`);
+          model.delete(k);
+          model.add(to);
+        }
+        expect(m.keys()).toEqual([...model].sort((a, b) => a - b));
+        m.check();
+      }
+      expect(() => new LazyHeapMachine(kind).op('delete-min', '')).toThrow(InputError);
+    });
 });

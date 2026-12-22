@@ -101,6 +101,31 @@ jobs:
       - name: Build (includes template type-checking and prerender)
         run: npm run build
 
+  layout:
+    name: Layout at 360 / 486 / 700 px (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # every topic, first and last frame: the page must never scroll sideways. Screenshot
+      # comparisons need per-machine baselines, so they run locally (npm run test:visual).
+      - name: Layout checks
+        run: npm run test:layout
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/.report
+          retention-days: 7
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest

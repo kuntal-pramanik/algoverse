@@ -18,11 +18,64 @@
     &.rail {
       padding-left: 4.25rem;
     }
+
+    &.bare {
+      padding-left: 0;
+    }
   }
 
   main {
     flex: 1;
   }
+}
+
+.foot {
+  margin: 1rem 1.5rem 0;
+  padding: 1.25rem 0 2rem;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text);
+
+  a {
+    border-radius: 0.25rem;
+    transition: color 0.15s;
+
+    &:hover {
+      color: var(--primary);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--ring);
+    }
+  }
+}
+
+.about {
+  margin-top: 0.45rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+
+  strong {
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+}
+
+.mark {
+  display: inline-block;
+  margin-right: 0.3rem;
+  vertical-align: -0.2rem;
 }
 
 .scrim {

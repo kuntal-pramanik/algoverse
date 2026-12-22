@@ -1,37 +1,84 @@
-<!-- relative z-20: the fade-in animation makes the header a stacking context; keep it (and any
-     toolbar dropdown opened from it) above the lesson card and panels that follow -->
-<header class="relative z-20 mb-3 animate-fade-in">
-  <nav class="mb-1 flex items-center gap-2 text-xs text-dim" aria-label="Breadcrumb">
-    <a routerLink="/" class="hover:text-(--text)">Home</a>
-    @if (category(); as c) {
-      <span>/</span>
-      <span>{{ c.title }}</span>
-    }
-  </nav>
-  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-    <div class="min-w-0">
-      <h1 class="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
-        <span class="gradient-text">{{ heading() ?? topic()?.title ?? 'Visualizer' }}</span>
-      </h1>
-      @if (topic(); as t) {
-        <p class="mt-1 max-w-2xl text-sm text-muted">{{ t.summary }}</p>
+<!-- embedded (/embed/…): a slim title row with a way out; the full header otherwise -->
+@if (embedded()) {
+  <header class="mb-2 flex items-center justify-between gap-3">
+    <h1 class="min-w-0 truncate text-base font-semibold">
+      <span class="gradient-text">{{ heading() ?? topic()?.title ?? 'Visualizer' }}</span>
+    </h1>
+    <a
+      class="btn btn-ghost h-8 shrink-0 px-2.5 text-xs"
+      [href]="openHref()"
+      target="_blank"
+      rel="noopener"
+    >
+      Open in AlgoVerse ↗
+    </a>
+  </header>
+} @else {
+  <!-- relative z-20: the fade-in animation makes the header a stacking context; keep it (and any
+       toolbar dropdown opened from it) above the lesson card and panels that follow -->
+  <header class="relative z-20 mb-3 animate-fade-in">
+    <nav class="mb-1 flex items-center gap-2 text-xs text-dim" aria-label="Breadcrumb">
+      <a routerLink="/" class="hover:text-(--text)">Home</a>
+      @if (category(); as c) {
+        <span>/</span>
+        <span>{{ c.title }}</span>
       }
-    </div>
-    <!-- phones: one row – the badges scroll sideways, the buttons shrink to icons -->
-    <div class="flex w-full items-center gap-1 sm:w-auto sm:flex-wrap sm:gap-3">
-      @if (topic(); as t) {
-        <complexity-badges class="badges" [items]="t.complexity" />
-      }
-      @if (tone()) {
+    </nav>
+    <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+      <div class="min-w-0">
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
+          <span class="gradient-text">{{ heading() ?? topic()?.title ?? 'Visualizer' }}</span>
+        </h1>
+        @if (topic(); as t) {
+          <p class="mt-1 max-w-2xl text-sm text-muted">{{ t.summary }}</p>
+        }
+      </div>
+      <!-- phones: one row – the badges scroll sideways, the buttons shrink to icons -->
+      <div class="flex w-full items-center gap-1 sm:w-auto sm:flex-wrap sm:gap-3">
+        @if (topic(); as t) {
+          <complexity-badges class="badges" [items]="t.complexity" />
+        }
+        @if (tone()) {
+          <button
+            type="button"
+            class="btn btn-ghost predict-toggle"
+            [class.on]="soundOn()"
+            aria-label="Sound"
+            [attr.aria-pressed]="soundOn()"
+            tooltip="Play a tone for every comparison and swap"
+            tooltipPlacement="bottom"
+            (click)="toggleSound()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+              @if (soundOn()) {
+                <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+              } @else {
+                <path d="m16 9.5 5 5m0-5-5 5" />
+              }
+            </svg>
+            <span class="hidden sm:inline">Sound</span>
+          </button>
+        }
         <button
           type="button"
-          class="btn btn-ghost predict-toggle"
-          [class.on]="soundOn()"
-          aria-label="Sound"
-          [attr.aria-pressed]="soundOn()"
-          tooltip="Play a tone for every comparison and swap"
+          class="btn btn-ghost narrate"
+          [class.on]="speech.enabled()"
+          aria-label="Narrate"
+          [attr.aria-pressed]="speech.enabled()"
+          tooltip="Read every step aloud"
+          tooltipHint="N"
           tooltipPlacement="bottom"
-          (click)="toggleSound()"
+          (click)="toggleNarration()"
         >
           <svg
             viewBox="0 0 24 24"
@@ -43,26 +90,68 @@
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-            @if (soundOn()) {
-              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+            <path
+              d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"
+            />
+            @if (speech.enabled()) {
+              <path d="M8 10v2M11 8.5v5M14 9.5v3M17 10.5v1" />
             } @else {
-              <path d="m16 9.5 5 5m0-5-5 5" />
+              <path d="M8 11h8" />
             }
           </svg>
-          <span class="hidden sm:inline">Sound</span>
+          <span class="hidden sm:inline">Narrate</span>
         </button>
-      }
-      @if (predictable()) {
+        @if (predictable()) {
+          <button
+            type="button"
+            class="btn btn-ghost predict-toggle"
+            [class.on]="predictOn()"
+            aria-label="Predict"
+            [attr.aria-pressed]="predictOn()"
+            tooltip="Pause at key moments and guess what happens next"
+            tooltipPlacement="bottom"
+            (click)="togglePredict()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="size-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17h.01" />
+            </svg>
+            <span class="hidden sm:inline">Predict</span>
+          </button>
+        }
+        @if (topic(); as t) {
+          <button
+            type="button"
+            class="btn btn-ghost btn-icon shrink-0 star"
+            [class.on]="favourite()"
+            aria-label="Favourite"
+            [attr.aria-pressed]="favourite()"
+            [tooltip]="favourite() ? 'Remove from favourites' : 'Add to favourites'"
+            tooltipPlacement="bottom"
+            (click)="toggleFavourite()"
+          >
+            <svg viewBox="0 0 24 24" class="size-4" stroke="currentColor" stroke-width="1.8">
+              <path
+                d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        }
         <button
           type="button"
-          class="btn btn-ghost predict-toggle"
-          [class.on]="predictOn()"
-          aria-label="Predict"
-          [attr.aria-pressed]="predictOn()"
-          tooltip="Pause at key moments and guess what happens next"
+          class="btn btn-ghost btn-icon shrink-0 copy"
+          aria-label="Copy link to this step"
+          tooltip="Copy a link to this exact run and step"
           tooltipPlacement="bottom"
-          (click)="togglePredict()"
+          (click)="copyLink()"
         >
           <svg
             viewBox="0 0 24 24"
@@ -70,54 +159,37 @@
             fill="none"
             stroke="currentColor"
             stroke-width="1.8"
-            aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9M12 17h.01" />
+            <path
+              d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"
+            />
           </svg>
-          <span class="hidden sm:inline">Predict</span>
         </button>
-      }
-      <button
-        type="button"
-        class="btn btn-ghost btn-icon shrink-0"
-        aria-label="Copy link to this step"
-        tooltip="Copy a link to this exact run and step"
-        tooltipPlacement="bottom"
-        (click)="copyLink()"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="size-4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-        >
-          <path
-            d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"
-          />
-        </svg>
-      </button>
+        @if (topic(); as t) {
+          <topic-menu [topic]="t" [player]="player()" [target]="shot" [link]="link" />
+        }
+      </div>
     </div>
-  </div>
-  <div class="mt-3">
-    <ng-content select="[toolbar]" />
-  </div>
-</header>
+    <div class="toolbar mt-3">
+      <ng-content select="[toolbar]" />
+    </div>
+  </header>
+}
 
-@if (lesson(); as l) {
-  <lesson-card class="mb-3 block" [lesson]="l" [(open)]="lessonOpen" />
+@if (!embedded() && lesson(); as l) {
+  <lesson-card class="lesson mb-3 block" [lesson]="l" [(open)]="lessonOpen" />
 }
 
 <!-- below xl both columns dissolve into one flex column (display: contents), so the transport can stay
      docked while the code and variables scroll by -->
 <div
   class="columns flex flex-col gap-4"
-  [class.solo]="prefs.asideHidden()"
+  [class.solo]="prefs.asideHidden() && !wide()"
+  [class.wide]="wide() || embedded()"
   [style.--aside.px]="prefs.asideWidth()"
 >
   <section class="contents min-w-0 flex-col gap-4 xl:flex">
-    <div class="panel overflow-hidden">
+    <div #shot class="panel overflow-hidden">
       <div class="narration">
         <span class="step">{{ stepLabel() }}</span>
         <p #note class="note" aria-live="polite">
@@ -137,7 +209,18 @@
         />
       }
       <div class="canvas grid-bg" [style.min-height.px]="canvasMinHeight()">
-        <ng-content />
+        <!-- every drawing can be zoomed; while zoomed in, a minimap shows the whole of it -->
+        <zoom-stage [frame]="frame()">
+          <ng-content />
+        </zoom-stage>
+        @if (pendingKeys()) {
+          <!-- what has been typed of a Vim-style command (a count, g, ') -->
+          <span
+            class="pending-keys pointer-events-none absolute right-3 bottom-2 z-3 rounded-md border border-(--border-strong) bg-(--surface-strong) px-2 py-0.5 font-mono text-xs text-(--text-muted)"
+            aria-live="polite"
+            >{{ pendingKeys() }}</span
+          >
+        }
       </div>
       @if (legend().length) {
         <div class="border-t border-(--border) px-4 py-3">
@@ -150,85 +233,165 @@
       class="transport panel order-last px-3 py-2 sm:px-4 xl:order-none"
       [class.docked]="player().total() > 1"
     >
-      <player-controls [player]="player()" [markers]="markers()" />
+      <player-controls [player]="player()" [markers]="markers()" [pins]="pins()" />
     </div>
 
-    <div class="panel p-4 empty:hidden">
-      <ng-content select="[controls]" />
-    </div>
+    @if (!embedded()) {
+      <div class="panel inputs p-4 empty:hidden">
+        <ng-content select="[controls]" />
+      </div>
+    }
   </section>
 
-  <split-handle
-    class="split"
-    label="code and variables"
-    [min]="aside.min"
-    [max]="aside.max"
-    [initial]="aside.initial"
-    [width]="prefs.asideWidth()"
-    (widthChange)="prefs.setAsideWidth($event)"
-    [collapsed]="prefs.asideHidden()"
-    (collapsedChange)="prefs.setAsideHidden($event)"
-    (settled)="prefs.saveAside()"
-  />
+  @if (!embedded()) {
+    <split-handle
+      class="split"
+      label="code and variables"
+      [min]="aside.min"
+      [max]="aside.max"
+      [initial]="aside.initial"
+      [width]="prefs.asideWidth()"
+      (widthChange)="prefs.setAsideWidth($event)"
+      [collapsed]="prefs.asideHidden()"
+      (collapsedChange)="prefs.setAsideHidden($event)"
+      (settled)="prefs.saveAside()"
+    />
 
-  <aside class="side contents min-w-0 flex-col gap-4 xl:flex">
-    @if (code().length) {
+    <aside class="side contents min-w-0 flex-col gap-4 xl:flex">
+      @if (code().length) {
+        <fold-panel
+          class="panel p-4"
+          heading="Pseudocode"
+          [open]="!prefs.isFolded('code')"
+          (openChange)="prefs.setFolded('code', !$event)"
+        >
+          <code-panel
+            [lines]="code()"
+            [active]="frame()?.line"
+            [tabs]="codeTabs()"
+            [tab]="codeTab()"
+            (tabChange)="setCodeTab($event)"
+            [runnable]="runnable()"
+            (lineJump)="jumpToLine($event)"
+            (copyCode)="copyCode($event)"
+          />
+        </fold-panel>
+      }
+      @if (frame()?.calls; as calls) {
+        <fold-panel
+          class="panel p-4"
+          heading="Call stack"
+          [open]="!prefs.isFolded('calls')"
+          (openChange)="prefs.setFolded('calls', !$event)"
+        >
+          <call-tree [calls]="calls" />
+        </fold-panel>
+      }
       <fold-panel
         class="panel p-4"
-        heading="Pseudocode"
-        [open]="!prefs.isFolded('code')"
-        (openChange)="prefs.setFolded('code', !$event)"
+        heading="Variables & calculations"
+        [open]="!prefs.isFolded('vars')"
+        (openChange)="prefs.setFolded('vars', !$event)"
       >
-        <code-panel
-          [lines]="code()"
-          [active]="frame()?.line"
-          [tabs]="codeTabs()"
-          [tab]="codeTab()"
-          (tabChange)="setCodeTab($event)"
-          [runnable]="runnable()"
-          (lineJump)="jumpToLine($event)"
-          (copyCode)="copyCode($event)"
-        />
+        <vars-panel [vars]="frame()?.vars" />
       </fold-panel>
-    }
-    @if (frame()?.calls; as calls) {
-      <fold-panel
-        class="panel p-4"
-        heading="Call stack"
-        [open]="!prefs.isFolded('calls')"
-        (openChange)="prefs.setFolded('calls', !$event)"
-      >
-        <call-tree [calls]="calls" />
-      </fold-panel>
-    }
-    <fold-panel
-      class="panel p-4"
-      heading="Variables & calculations"
-      [open]="!prefs.isFolded('vars')"
-      (openChange)="prefs.setFolded('vars', !$event)"
-    >
-      <vars-panel [vars]="frame()?.vars" />
-    </fold-panel>
-    <ng-content select="[aside]" />
-    <div class="panel hidden p-4 text-xs text-dim sm:block">
-      <h3 class="panel-title mb-2">Shortcuts</h3>
-      <ul class="grid grid-cols-2 gap-1.5">
-        <li><kbd>Space</kbd> play / pause</li>
-        <li><kbd>← →</kbd> step</li>
-        <li><kbd>Home</kbd> first step</li>
-        <li><kbd>End</kbd> last step</li>
-        <li><kbd>Ctrl</kbd> + <kbd>K</kbd> search</li>
-        <li><kbd>?</kbd> all shortcuts</li>
-        @if (predictOn()) {
-          <li><kbd>1</kbd>-<kbd>3</kbd> answer</li>
-          <li><kbd>Enter</kbd> continue</li>
-        }
-      </ul>
-    </div>
-  </aside>
+      <ng-content select="[aside]" />
+      @if (topic()) {
+        <fold-panel class="panel extra p-4" heading="Bookmarks" [(open)]="marksOpen">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <h3 class="panel-title">Bookmarks</h3>
+            <button
+              type="button"
+              class="btn btn-ghost pin-step h-7 px-2 text-xs"
+              tooltip="Pin the step on screen"
+              tooltipHint="B"
+              [disabled]="markedHere() || player().total() < 2"
+              (click)="bookmarkStep()"
+            >
+              + Pin step {{ player().index() + 1 }}
+            </button>
+          </div>
+          @for (m of bookmarks(); track m.step) {
+            <div class="flex items-center gap-2 py-0.5">
+              <button
+                type="button"
+                class="w-16 shrink-0 text-left font-mono text-xs text-muted hover:text-(--primary)"
+                [style.color]="m.step === player().index() + 1 ? 'var(--primary)' : null"
+                [attr.aria-label]="'Go to step ' + m.step"
+                (click)="goToBookmark(m.step)"
+              >
+                Step {{ m.step }}
+              </button>
+              <input
+                class="field h-7 min-w-0 flex-1 px-2 text-xs"
+                placeholder="Add a note"
+                [attr.aria-label]="'Note for step ' + m.step"
+                [attr.maxlength]="maxMark"
+                [value]="m.text"
+                (input)="editBookmark(m.step, $event)"
+              />
+              <button
+                type="button"
+                class="btn btn-ghost btn-icon size-7 shrink-0"
+                [attr.aria-label]="'Remove the bookmark on step ' + m.step"
+                (click)="removeBookmark(m.step)"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+          } @empty {
+            <p class="text-xs text-dim">
+              Pin a step to come back to it. Bookmarks are flags on the timeline, stay in this
+              browser and travel with a copied link.
+            </p>
+          }
+        </fold-panel>
+        <fold-panel class="panel extra p-4" heading="My notes" [(open)]="noteOpen">
+          <h3 class="panel-title mb-2">My notes</h3>
+          <textarea
+            class="notes"
+            rows="4"
+            placeholder="Only you can see this – it stays in this browser."
+            aria-label="My notes on this topic"
+            [attr.maxlength]="maxNote"
+            [value]="myNote()"
+            (input)="onNote($event)"
+          ></textarea>
+        </fold-panel>
+      }
+      <div class="panel extra hidden p-4 text-xs text-dim sm:block">
+        <h3 class="panel-title mb-2">Shortcuts</h3>
+        <ul class="grid grid-cols-2 gap-1.5">
+          <li><kbd>Space</kbd> play / pause</li>
+          <li><kbd>← →</kbd> step</li>
+          <li><kbd>Home</kbd> first step</li>
+          <li><kbd>End</kbd> last step</li>
+          <li><kbd>h</kbd> <kbd>l</kbd> step (Vim)</li>
+          <li><kbd>[</kbd> <kbd>]</kbd> marks</li>
+          <li><kbd>N</kbd> narrate</li>
+          <li><kbd>B</kbd> bookmark</li>
+          <li><kbd>+</kbd> <kbd>−</kbd> zoom</li>
+          <li><kbd>Ctrl</kbd> + <kbd>K</kbd> search</li>
+          <li><kbd>?</kbd> all shortcuts</li>
+          @if (predictOn()) {
+            <li><kbd>1</kbd>-<kbd>3</kbd> answer</li>
+            <li><kbd>Enter</kbd> continue</li>
+          }
+        </ul>
+      </div>
+    </aside>
+  }
 </div>
 
-@if (neighbours().prev || neighbours().next) {
+@if (!embedded() && (neighbours().prev || neighbours().next)) {
   <nav class="pager" aria-label="More topics">
     @if (neighbours().prev; as p) {
       <a class="pg panel" [routerLink]="'/' + p.route">
@@ -245,4 +408,9 @@
       </a>
     }
   </nav>
+}
+@if (presentation.on()) {
+  <button type="button" class="leave btn" (click)="presentation.stop()">
+    End presentation <kbd>F</kbd>
+  </button>
 }

@@ -74,4 +74,24 @@ describe('StepPlayer', () => {
     expect(p.index()).toBe(4);
     vi.useRealTimers();
   });
+
+  it('waits on a held step and continues once the hold ends', () => {
+    vi.useFakeTimers();
+    const p = new StepPlayer<number>();
+    p.load(frames(4));
+    p.play();
+    p.setHold(true);
+    vi.advanceTimersByTime(10_000);
+    expect(p.index()).toBe(0);
+    expect(p.playing()).toBe(true);
+    p.setHold(false); // the due step is taken at once
+    expect(p.index()).toBe(1);
+    vi.advanceTimersByTime(10_000);
+    expect(p.index()).toBe(3);
+    expect(p.playing()).toBe(false);
+    p.setHold(true);
+    p.setHold(false); // nothing due while paused
+    expect(p.index()).toBe(3);
+    vi.useRealTimers();
+  });
 });

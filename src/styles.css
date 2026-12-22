@@ -1,11 +1,15 @@
 @import 'tailwindcss';
+
+/* fonts come with the app: no request to another site, and they work offline */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
 @custom-variant light (&:where(.light, .light *));
 
 /* `static` keeps every token emitted so component SCSS and SVG can use var(--color-*) */
 @theme static {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* neutral slate scale */
   --color-ink-950: #08090c;
@@ -259,6 +263,17 @@ a {
   text-decoration: none;
 }
 
+/* Presentation mode (core/services/presentation.ts): only the page content stays */
+:root.presenting {
+  .chrome {
+    display: none;
+  }
+
+  .main.main {
+    padding-left: 0;
+  }
+}
+
 /* Pre-hydration layout for the collapsed sidebar (class set by the boot script in index.html) */
 @media (min-width: 1024px) {
   :root.sidebar-rail .main {
@@ -473,6 +488,17 @@ input[type='range'] {
     color: var(--acc, var(--primary));
     background: color-mix(in srgb, var(--acc, var(--primary)) 13%, transparent);
     border: 1px solid color-mix(in srgb, var(--acc, var(--primary)) 26%, transparent);
+
+    /* drawn, not text: a font's own metrics would push the icon off centre */
+    svg {
+      width: 66.667%;
+      height: 66.667%;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
   }
 }
 

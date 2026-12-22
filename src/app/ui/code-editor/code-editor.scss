@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.7rem;
+  background: var(--surface);
+
+  &:focus-within {
+    border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+    box-shadow: var(--ring);
+  }
+}
+
+.sig {
+  padding: 0.35rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  background: var(--surface-hover);
+}
+
+.code {
+  min-height: 13rem;
+  padding: 0.6rem 0.8rem 0.6rem 1.8rem;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  font-variant-ligatures: none;
+  color: var(--text);
+  background: transparent;
+  tab-size: 2;
+}

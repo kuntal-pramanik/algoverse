@@ -23,6 +23,33 @@ describe('GraphCanvas', () => {
     expect(clicks).toEqual(['B']);
   });
 
+  it('draws a node with its own size smaller than the others', async () => {
+    const fixture = TestBed.createComponent(GraphCanvas);
+    fixture.componentRef.setInput('nodes', [
+      { id: 'S', x: 0, y: 0, label: 'S1' },
+      { id: 'm', x: 60, y: 0, label: 'v', size: 9 },
+    ]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const radii = [...el.querySelectorAll('circle.shape')].map((c) => c.getAttribute('r'));
+    expect(radii).toEqual(['22', '9']);
+    expect(el.querySelectorAll('g.node.small').length).toBe(1);
+  });
+
+  it('draws an arrow from a node to itself as a loop and makes room for it', async () => {
+    const fixture = TestBed.createComponent(GraphCanvas);
+    fixture.componentRef.setInput('nodes', [{ id: 'A', x: 0, y: 0, label: 'A' }]);
+    fixture.componentRef.setInput('edges', [
+      { id: 'A-A', from: 'A', to: 'A', label: 'a', directed: true },
+    ]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const path = el.querySelector('path.edge') as SVGPathElement;
+    expect(path.style.d || path.getAttribute('d') || '').toContain('C');
+    const top = Number(el.querySelector('svg')!.getAttribute('viewBox')!.split(' ')[1]);
+    expect(top).toBeLessThan(-60);
+  });
+
   it('makes room for wide rectangular nodes', async () => {
     const viewWidth = async (width?: number) => {
       const fixture = TestBed.createComponent(GraphCanvas);
@@ -37,46 +64,24 @@ describe('GraphCanvas', () => {
     expect(await viewWidth(120)).toBeGreaterThan(await viewWidth());
   });
 
-  it('zooms large drawings with the buttons and pans by dragging, without clicking a node', async () => {
+  it('scrolls to the highlighted node where the drawing is wider than the screen', async () => {
     const fixture = TestBed.createComponent(GraphCanvas);
-    const nodes = Array.from({ length: 9 }, (_, i) => ({ id: i, x: i * 60, y: 0, label: `${i}` }));
-    fixture.componentRef.setInput('nodes', nodes.slice(0, 3));
-    fixture.componentRef.setInput('interactive', true);
+    const at = (state?: 'active') => [
+      { id: 1, x: 0, y: 0, label: 'a' },
+      { id: 2, x: 600, y: 50, label: 'b', state },
+    ];
+    fixture.componentRef.setInput('nodes', at());
     await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.tools')).toBeNull();
-    fixture.componentRef.setInput('nodes', nodes);
+    const pane = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.pane')!;
+    const scrolls: number[] = [];
+    Object.defineProperties(pane, {
+      scrollWidth: { value: 700 },
+      clientWidth: { value: 300 },
+      scrollTo: { value: (o: ScrollToOptions) => scrolls.push(o.left!) },
+    });
+    fixture.componentRef.setInput('nodes', at('active'));
     await fixture.whenStable();
-    const box = () =>
-      el.querySelector('svg.canvas')!.getAttribute('viewBox')!.split(' ').map(Number);
-    const [x, , w] = box();
-    const button = (name: string) => el.querySelector<HTMLElement>(`[aria-label="${name}"]`)!;
-    button('Zoom in').click();
-    await fixture.whenStable();
-    expect(box()[2]).toBeCloseTo(w / 1.5);
-
-    let clicked = 0;
-    fixture.componentInstance.nodeClick.subscribe(() => clicked++);
-    const svg = el.querySelector('svg.canvas')!;
-    const send = (type: string, clientX: number) =>
-      svg.dispatchEvent(
-        Object.assign(new Event(type, { bubbles: true }), {
-          pointerId: 1,
-          button: 0,
-          clientX,
-          clientY: 0,
-        }),
-      );
-    const before = box()[0];
-    send('pointerdown', 100);
-    send('pointermove', 70);
-    send('pointerup', 70);
-    el.querySelector('g.node')!.dispatchEvent(new MouseEvent('click'));
-    await fixture.whenStable();
-    expect(box()[0]).toBeCloseTo(before + 30);
-    expect(clicked).toBe(0);
-    button('Fit to screen').click();
-    await fixture.whenStable();
-    expect([box()[0], box()[2]]).toEqual([x, w]);
+    expect(scrolls.length).toBe(1);
+    expect(scrolls[0]).toBeGreaterThan(400);
   });
 });

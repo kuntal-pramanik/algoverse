@@ -63,6 +63,36 @@ describe('Select', () => {
     expect(el.querySelector('[role="listbox"]')?.classList.contains('end')).toBe(true);
   });
 
+  it('opens in the top layer, at window coordinates, on the side with room', async () => {
+    const { fixture, el, trigger } = await setup();
+    const shown = vi.fn();
+    const proto = HTMLElement.prototype as { showPopover?: unknown };
+    const original = proto.showPopover;
+    proto.showPopover = shown;
+    let top = 100;
+    el.getBoundingClientRect = () =>
+      ({ left: 20, right: 100, top, bottom: top + 30, width: 80, height: 30 }) as DOMRect;
+    trigger.click();
+    await fixture.whenStable();
+    const list = el.querySelector<HTMLElement>('[role="listbox"]')!;
+    expect(list.getAttribute('popover')).toBe('manual');
+    expect(shown).toHaveBeenCalledTimes(1);
+    expect([list.style.left, list.style.top]).toEqual(['20px', '136px']);
+
+    top = 60; // a box around the trigger scrolled: the panel follows
+    document.body.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    expect(list.style.top).toBe('96px');
+
+    top = window.innerHeight - 40; // no room below: opens upward
+    window.dispatchEvent(new Event('resize'));
+    await fixture.whenStable();
+    expect(list.classList).toContain('up');
+    expect(list.style.top).toBe('');
+    expect(parseFloat(list.style.bottom)).toBe(46);
+    proto.showPopover = original;
+  });
+
   it('shows a placeholder and closes on outside click', async () => {
     const { fixture, el, trigger } = await setup(null);
     expect(trigger.textContent).toContain('Select…');

@@ -27,6 +27,13 @@ export default [
     },
   },
   {
+    path: 'suffix-automaton',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/suffix-automaton').then((m) => m.SUFFIX_AUTOMATON),
+    },
+  },
+  {
     path: ':algo',
     loadComponent: () => import('./pages/strings/strings').then((m) => m.StringsPage),
   },

@@ -5,11 +5,12 @@ import { SnackbarService } from '../../core/services/snackbar';
 import { ThemeService } from '../../core/services/theme';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 import { DisplayMenu } from '../display-menu/display-menu';
+import { GithubMenu } from '../github-menu/github-menu';
 
-/** Sticky top bar: menu (mobile), search trigger, live date & time, display options and theme toggle. */
+/** Sticky top bar: menu (mobile), search trigger, live date & time, GitHub link, display options, theme. */
 @Component({
   selector: 'topbar',
-  imports: [Tooltip, DatePipe, DisplayMenu],
+  imports: [Tooltip, DatePipe, DisplayMenu, GithubMenu],
   templateUrl: './topbar.html',
   styleUrl: './topbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

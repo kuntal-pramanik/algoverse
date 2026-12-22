@@ -44,6 +44,9 @@ export interface SpansPanel {
   readonly spans: readonly SpanDatum[];
   readonly min: number;
   readonly max: number;
+  /** Named rows; spans choose theirs with `row`. */
+  readonly rows?: readonly string[];
+  readonly now?: number;
 }
 export interface PlanePanel extends PlaneData {
   readonly kind: 'plane';
@@ -59,10 +62,26 @@ export interface SceneChip {
   readonly value: string | number;
 }
 
+/** One of two algorithms shown side by side. */
+export interface SceneLane {
+  readonly title: string;
+  /** The lane's own explanation of its current step. */
+  readonly note: string;
+  readonly badge: string;
+  readonly done: boolean;
+  /** Won the comparison. */
+  readonly best: boolean;
+  /** Did the most work of all lanes (input cases). */
+  readonly worst?: boolean;
+  readonly scene: Scene;
+}
+
 /** Snapshot of everything on the canvas at one step: a few chips and labelled drawings. */
 export interface Scene {
   readonly chips?: readonly SceneChip[];
   readonly panels: readonly ScenePanel[];
+  /** Compare mode: scenes shown next to each other. */
+  readonly lanes?: readonly SceneLane[];
 }
 
 export type Marks = Readonly<Record<number, VisualState | undefined>>;

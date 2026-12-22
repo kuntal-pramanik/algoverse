@@ -1,14 +1,15 @@
 import { Frame } from '../../shared/player/frame';
 import { LegendItem } from '../../shared/visual/visual-state';
 import { Scene } from '../../ui/scene-view/scene';
+import { SharedParams } from '../../core/services/share-link';
 
 export type FieldValues = Readonly<Record<string, string>>;
 
 export interface ScenarioField {
   readonly id: string;
   readonly label: string;
-  /** `choice` renders a switcher above the canvas; the others are inputs in the form. */
-  readonly kind: 'text' | 'number' | 'choice';
+  /** `choice` (a row) and `select` (a list) sit above the canvas; the others are in the form. */
+  readonly kind: 'text' | 'number' | 'choice' | 'select';
   readonly default: string;
   readonly placeholder?: string;
   readonly min?: number;
@@ -21,7 +22,7 @@ export interface ScenarioExample {
   readonly values: FieldValues;
 }
 
-interface ScenarioBase {
+export interface ScenarioBase {
   /** Catalog topic id. */
   readonly topicId: string;
   readonly legend: readonly LegendItem[];
@@ -29,6 +30,8 @@ interface ScenarioBase {
   /** Ready-made inputs; the fields' defaults are always offered as "Example". */
   readonly examples?: readonly ScenarioExample[];
   readonly help?: string;
+  /** Offer Predict mode (default true). */
+  readonly predictable?: boolean;
 }
 
 /** An algorithm that runs once on the form values. `run` throws `InputError` on bad input. */
@@ -72,5 +75,15 @@ export interface StructureScenario extends ScenarioBase {
 
 export type Scenario = AlgorithmScenario | StructureScenario;
 
-export const defaultsOf = (s: Scenario): FieldValues =>
+export const defaultsOf = (s: ScenarioBase): FieldValues =>
   Object.fromEntries(s.fields.map((f) => [f.id, f.default]));
+
+/** Field values from a shared link; missing or unknown ones fall back to the defaults. */
+export function fieldsFrom(s: ScenarioBase, params: SharedParams): FieldValues {
+  const values: Record<string, string> = { ...defaultsOf(s) };
+  for (const f of s.fields) {
+    const v = params[f.id];
+    if (v !== undefined && (!f.options || f.options.some((o) => o.id === v))) values[f.id] = v;
+  }
+  return values;
+}

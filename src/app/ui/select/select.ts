@@ -3,10 +3,13 @@ import {
   Component,
   ElementRef,
   computed,
+  effect,
   inject,
   input,
   model,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 
 export interface SelectOption<T extends string | number = string> {
@@ -16,6 +19,22 @@ export interface SelectOption<T extends string | number = string> {
   readonly hint?: string;
 }
 
+/** Where the open panel sits, in px from the edges of the window. */
+interface PanelPlace {
+  readonly left: number | null;
+  readonly right: number | null;
+  readonly top: number | null;
+  readonly bottom: number | null;
+  readonly minWidth: number;
+  readonly maxHeight: number;
+}
+
+const GAP = 6;
+const EDGE = 8;
+/** Match `.list` in the style sheet (20rem / 18rem). */
+const PANEL_MAX_WIDTH = 320;
+const PANEL_MAX_HEIGHT = 288;
+
 let nextId = 0;
 
 /**
@@ -24,6 +43,9 @@ let nextId = 0;
  *
  * Keyboard: ↓/↑ move, Home/End jump, Enter/Space choose, Esc/Tab close, typing jumps to
  * the first option starting with that letter. Opens upward when there is no room below.
+ *
+ * The panel is a popover: it opens in the browser's top layer, so no scrolling or clipping parent
+ * can cut it off (or grow a scrollbar because of it) and nothing is drawn over it.
  */
 @Component({
   selector: 'dropdown',
@@ -52,11 +74,32 @@ export class Select<T extends string | number = string> {
   protected readonly dropUp = signal(false);
   /** Align the panel to the trigger's right edge when it would overflow the viewport. */
   protected readonly alignEnd = signal(false);
+  protected readonly place = signal<PanelPlace | null>(null);
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   protected readonly listId = `select-${nextId++}`;
 
   protected readonly selected = computed(() =>
     this.options().find((o) => o.value === this.value()),
   );
+
+  constructor() {
+    effect((onCleanup) => {
+      const list = this.list()?.nativeElement;
+      if (!list) return;
+      list.showPopover?.();
+      untracked(() => this.scrollActiveIntoView());
+      // stay with the trigger while the page or a box around it scrolls
+      const follow = (event: Event) => {
+        if (event.target !== list) this.position();
+      };
+      window.addEventListener('scroll', follow, { capture: true, passive: true });
+      window.addEventListener('resize', follow);
+      onCleanup(() => {
+        window.removeEventListener('scroll', follow, { capture: true });
+        window.removeEventListener('resize', follow);
+      });
+    });
+  }
 
   protected toggle(): void {
     if (this.disabled()) return;
@@ -67,17 +110,33 @@ export class Select<T extends string | number = string> {
   protected openList(): void {
     const opts = this.options();
     if (!opts.length || this.disabled()) return;
-    const rect = this.host.nativeElement.getBoundingClientRect();
-    const vh = typeof window === 'undefined' ? 800 : window.innerHeight;
-    const vw = this.host.nativeElement.ownerDocument.documentElement.clientWidth || 1024;
-    const PANEL_MAX_WIDTH = 320; // matches .list max-width (20rem)
-    this.alignEnd.set(rect.left + Math.max(rect.width, PANEL_MAX_WIDTH) > vw - 8);
-    const listHeight = Math.min(288, opts.length * 34 + 12);
-    this.dropUp.set(rect.bottom + listHeight + 8 > vh && rect.top > listHeight + 8);
+    this.position();
     const idx = opts.findIndex((o) => o.value === this.value());
     this.active.set(idx >= 0 ? idx : 0);
     this.open.set(true);
-    this.scrollActiveIntoView();
+  }
+
+  /** Places the panel next to the trigger, on the side with room for it. */
+  private position(): void {
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    const root = this.host.nativeElement.ownerDocument.documentElement;
+    const vw = root.clientWidth || 1024;
+    const vh = root.clientHeight || window.innerHeight;
+    const end = rect.left + Math.max(rect.width, PANEL_MAX_WIDTH) > vw - EDGE;
+    const wanted = Math.min(PANEL_MAX_HEIGHT, this.options().length * 34 + 12);
+    const below = vh - rect.bottom - GAP - EDGE;
+    const above = rect.top - GAP - EDGE;
+    const up = below < wanted && above > below;
+    this.alignEnd.set(end);
+    this.dropUp.set(up);
+    this.place.set({
+      left: end ? null : rect.left,
+      right: end ? vw - rect.right : null,
+      top: up ? null : rect.bottom + GAP,
+      bottom: up ? vh - rect.top + GAP : null,
+      minWidth: rect.width,
+      maxHeight: Math.min(PANEL_MAX_HEIGHT, Math.max(96, up ? above : below)),
+    });
   }
 
   close(): void {

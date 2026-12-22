@@ -14,6 +14,9 @@ module.exports = defineConfig([
       'node_modules/**',
       'public/**',
       'docs/**', // hand-written standalone HTML documents, not Angular templates
+      'e2e/__baselines__/**',
+      'e2e/.results/**',
+      'e2e/.report/**',
     ],
   },
   {

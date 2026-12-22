@@ -14,6 +14,7 @@ import {
 import { Router } from '@angular/router';
 import { CatalogService } from '../../core/services/catalog';
 import { LayoutPrefs } from '../../core/services/layout-prefs';
+import { LibraryService } from '../../core/services/library';
 import { ProgressService } from '../../core/services/progress';
 import { ThemeService } from '../../core/services/theme';
 import { TopicDto } from '../../data/models/topic';
@@ -56,6 +57,7 @@ export class CommandPalette {
   private readonly theme = inject(ThemeService);
   private readonly prefs = inject(LayoutPrefs);
   private readonly progress = inject(ProgressService);
+  private readonly library = inject(LibraryService);
   readonly open = model(false);
   readonly shortcuts = output<void>();
 
@@ -113,6 +115,13 @@ export class CommandPalette {
         run: () => this.shortcuts.emit(),
       },
       {
+        id: 'patterns',
+        title: 'Find the right technique',
+        text: 'Describe a problem and get pointed to the matching topics',
+        keywords: 'patterns guide which algorithm problem help technique',
+        run: () => void this.router.navigateByUrl('/patterns'),
+      },
+      {
         id: 'home',
         title: 'Go to the overview',
         text: 'All topics and the Big-O cheat sheet',
@@ -142,14 +151,19 @@ export class CommandPalette {
         .map((id) => this.catalog.byId(id))
         .filter((t): t is TopicDto => !!t && t !== here)
         .slice(0, MAX_RECENT);
+      const favourites = this.library
+        .favourites()
+        .map((id) => this.catalog.byId(id))
+        .filter((t): t is TopicDto => !!t && !recent.includes(t));
       groups.push(
         { title: 'Recently opened', items: recent.map(this.topic) },
+        { title: 'Favourites', items: favourites.map(this.topic) },
         { title: 'Actions', items: this.actions().map(this.action) },
         {
           title: 'Topics',
           items: this.catalog
             .path()
-            .filter((t) => !recent.includes(t))
+            .filter((t) => !recent.includes(t) && !favourites.includes(t))
             .slice(0, MAX_TOPICS)
             .map(this.topic),
         },

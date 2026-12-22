@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { EmbedService } from '../../core/services/embed';
 import { LayoutPrefs } from '../../core/services/layout-prefs';
+import { PROJECT } from '../../data/mocks/project';
+import { Logo } from '../../ui/logo/logo';
 import { CommandPalette } from '../command-palette/command-palette';
 import { SnackbarHost } from '../snackbar-host/snackbar-host';
 import { ShortcutsDialog } from '../shortcuts-dialog/shortcuts-dialog';
@@ -15,7 +18,7 @@ const isTyping = (target: EventTarget | null): boolean => {
 /** Application frame: sidebar navigation, top bar, routed content and overlays. */
 @Component({
   selector: 'shell',
-  imports: [RouterOutlet, Sidebar, Topbar, CommandPalette, ShortcutsDialog, SnackbarHost],
+  imports: [RouterOutlet, Logo, Sidebar, Topbar, CommandPalette, ShortcutsDialog, SnackbarHost],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +26,8 @@ const isTyping = (target: EventTarget | null): boolean => {
 })
 export class Shell {
   protected readonly prefs = inject(LayoutPrefs);
+  protected readonly embed = inject(EmbedService);
+  protected readonly contributors = PROJECT.contributors;
   protected readonly navOpen = signal(false);
   protected readonly paletteOpen = signal(false);
   protected readonly shortcutsOpen = signal(false);

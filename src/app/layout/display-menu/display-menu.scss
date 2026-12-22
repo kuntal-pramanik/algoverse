@@ -3,6 +3,50 @@
   display: block;
 }
 
+/* the eye looks around, then blinks */
+.lid,
+.pupil {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  .pupil {
+    animation: eye-look 1.1s ease-in-out;
+  }
+
+  .lid {
+    animation: eye-blink 1.1s ease-in-out;
+  }
+}
+
+@keyframes eye-look {
+  20%,
+  35% {
+    transform: translateX(-2.5px);
+  }
+
+  55%,
+  70% {
+    transform: translateX(2.5px);
+  }
+
+  85% {
+    transform: scaleY(0.25);
+  }
+}
+
+@keyframes eye-blink {
+  70% {
+    transform: none;
+  }
+
+  85% {
+    transform: scaleY(0.45);
+  }
+}
+
 .menu {
   position: absolute;
   top: calc(100% + 0.5rem);

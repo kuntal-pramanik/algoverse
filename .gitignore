@@ -42,3 +42,8 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Playwright (e2e/): per-machine screenshot baselines, results and report
+/e2e/__baselines__/
+/e2e/.results/
+/e2e/.report/

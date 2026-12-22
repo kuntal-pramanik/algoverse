@@ -6,6 +6,20 @@ import { LESSONS_D } from './lessons/lessons-d';
 import { LESSONS_E } from './lessons/lessons-e';
 import { LESSONS_F } from './lessons/lessons-f';
 import { LESSONS_G } from './lessons/lessons-g';
+import { LESSONS_H } from './lessons/lessons-h';
+import { LESSONS_I } from './lessons/lessons-i';
+import { LESSONS_J } from './lessons/lessons-j';
+import { LESSONS_K } from './lessons/lessons-k';
+import { LESSONS_L } from './lessons/lessons-l';
+import { LESSONS_M } from './lessons/lessons-m';
+import { LESSONS_N } from './lessons/lessons-n';
+import { LESSONS_O } from './lessons/lessons-o';
+import { LESSONS_P } from './lessons/lessons-p';
+import { LESSONS_Q } from './lessons/lessons-q';
+import { LESSONS_R } from './lessons/lessons-r';
+import { LESSONS_S } from './lessons/lessons-s';
+import { LESSONS_T } from './lessons/lessons-t';
+import { LESSONS_U } from './lessons/lessons-u';
 
 /** Lessons keyed by topic id (see catalog.ts). */
 const CORE_LESSONS: Readonly<Record<string, LessonDto>> = {
@@ -1169,6 +1183,32 @@ const CORE_LESSONS: Readonly<Record<string, LessonDto>> = {
     ],
   },
 
+  // ── Best vs worst input
+  'sorting-cases': {
+    topicId: 'sorting-cases',
+    concept:
+      'Big-O tables list a best, an average and a worst case, and this page shows where those come from. One algorithm sorts the very same values three times: already sorted, in the order you typed, and reversed. Only the order differs, yet the amount of work can differ enormously.',
+    analogy:
+      'Like tidying a bookshelf: if the books are already in order you only glance along the row, if they are exactly backwards you move almost every book. The shelf and the books are the same – the starting order decides the effort.',
+    steps: [
+      'Choose an algorithm above the canvas.',
+      'Type your own values or keep the example; all three lanes get exactly these values.',
+      'Press play: every lane takes one step at a time and counts comparisons and writes.',
+      'A lane that finishes early stays on its sorted result.',
+      'The last step marks the best and the worst case and says how far apart they are.',
+    ],
+    example:
+      'Insertion Sort on 10 values: already sorted needs 9 comparisons and no moves (O(n)); reversed needs 45 comparisons and 45 moves (O(n²)). Quick Sort with the last element as pivot is the other way round: the typed (random) order is its best case, while sorted and reversed input both make every partition lopsided – O(n²).',
+    whenToUse: [
+      'Understanding why best, average and worst case are listed separately',
+      'Choosing an algorithm when you know your data is nearly sorted (or adversarial)',
+    ],
+    pitfalls: [
+      'The worst case depends on the algorithm: reversed input is bad for Insertion Sort, but already sorted input is just as bad as reversed for a naive Quick Sort',
+      'Merge Sort and Heap Sort barely care about the order – their best and worst case are both O(n log n)',
+    ],
+  },
+
   // ── Write your own sort
   'sort-sandbox': {
     topicId: 'sort-sandbox',
@@ -1234,4 +1274,18 @@ export const LESSONS: Readonly<Record<string, LessonDto>> = {
   ...LESSONS_E,
   ...LESSONS_F,
   ...LESSONS_G,
+  ...LESSONS_H,
+  ...LESSONS_I,
+  ...LESSONS_J,
+  ...LESSONS_K,
+  ...LESSONS_L,
+  ...LESSONS_M,
+  ...LESSONS_N,
+  ...LESSONS_O,
+  ...LESSONS_P,
+  ...LESSONS_Q,
+  ...LESSONS_R,
+  ...LESSONS_S,
+  ...LESSONS_T,
+  ...LESSONS_U,
 };

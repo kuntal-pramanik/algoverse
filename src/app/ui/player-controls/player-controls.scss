@@ -21,6 +21,30 @@
   &.marked {
     padding-top: 0.55rem;
   }
+
+  &.pinned {
+    padding-bottom: 0.6rem;
+  }
+}
+
+/* bookmarks: small flags hanging under the scrubber, in the brand colour */
+.pin {
+  position: absolute;
+  bottom: -0.2rem;
+  left: calc(8px + var(--at) * (100% - 16px));
+  width: 9px;
+  height: 0.7rem;
+  padding: 0;
+  transform: translateX(-50%);
+  background: var(--primary);
+  border: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  cursor: pointer;
+  transition: transform 0.12s;
+
+  &:hover {
+    transform: translateX(-50%) scale(1.35);
+  }
 }
 
 /* a thumb is 16px wide, so the first and last step sit 8px inside the track */

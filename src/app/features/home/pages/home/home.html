@@ -17,7 +17,7 @@
         </svg>
       </button>
       <a routerLink="/sorting/quick" class="btn">Open Quick Sort</a>
-      <a routerLink="/graphs/pathfinding" class="btn btn-ghost">Try pathfinding →</a>
+      <a routerLink="/patterns" class="btn btn-ghost">Which technique fits? →</a>
     </div>
     <div class="stats mt-5">
       @for (s of stats(); track s.label) {
@@ -71,6 +71,20 @@
   }
 </section>
 
+@if (favourites().length) {
+  <section class="mt-8" aria-label="Your favourites">
+    <h2 class="mb-3 text-xl font-semibold tracking-tight">Your favourites</h2>
+    <div class="flex flex-wrap gap-2.5">
+      @for (f of favourites(); track f.t.id) {
+        <a [routerLink]="'/' + f.t.route" class="fav panel" [style.--acc]="f.accent">
+          <topic-thumb class="mini" [kind]="thumbKind(f.t)" [topic]="f.t.id" />
+          {{ f.t.title }}
+        </a>
+      }
+    </div>
+  </section>
+}
+
 <section id="topics" class="mt-10 scroll-mt-20">
   <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
     <div>
@@ -98,78 +112,110 @@
     </label>
   </div>
 
-  <div class="filters" role="tablist" aria-label="Filter by category">
+  <div class="filters" role="tablist" aria-label="Filter by area">
     <button
       type="button"
       role="tab"
-      class="fchip"
-      [class.on]="filter() === 'all'"
-      [attr.aria-selected]="filter() === 'all'"
-      (click)="filter.set('all')"
+      class="dchip"
+      [class.on]="domain() === 'all'"
+      [attr.aria-selected]="domain() === 'all'"
+      (click)="setDomain('all')"
     >
       All <span class="n">{{ catalog.topics().length }}</span>
     </button>
-    @for (g of catalog.groups(); track g.category.id) {
+    @for (d of domainChips(); track d.domain.id) {
+      <button
+        type="button"
+        role="tab"
+        class="dchip"
+        [class.on]="domain() === d.domain.id"
+        [attr.aria-selected]="domain() === d.domain.id"
+        (click)="setDomain(d.domain.id)"
+      >
+        {{ d.domain.title }} <span class="n">{{ d.count }}</span>
+      </button>
+    }
+  </div>
+  @if (categoryChips().length) {
+    <div class="filters mt-2" role="tablist" aria-label="Filter by category">
       <button
         type="button"
         role="tab"
         class="fchip"
-        [class.on]="filter() === g.category.id"
-        [attr.aria-selected]="filter() === g.category.id"
-        (click)="filter.set(g.category.id)"
+        [class.on]="filter() === 'all'"
+        [attr.aria-selected]="filter() === 'all'"
+        (click)="filter.set('all')"
       >
-        <i class="dot" [style.background]="g.category.accent"></i>{{ g.category.title }}
+        Every category
       </button>
-    }
-  </div>
-
-  @for (g of explorer(); track g.category.id) {
-    <div class="mt-7">
-      <div class="mb-3 flex items-center gap-2.5">
-        <span class="cat-glyph glyph" [style.--acc]="g.category.accent">{{
-          g.category.glyph
-        }}</span>
-        <h3 class="text-sm font-semibold">{{ g.category.title }}</h3>
-        <span class="text-xs text-dim">· {{ g.category.description }}</span>
-      </div>
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        @for (t of g.topics; track t.id) {
-          <a [routerLink]="'/' + t.route" class="card panel" [style.--acc]="g.category.accent">
-            <span class="flex items-start justify-between gap-3">
-              <span class="font-medium leading-snug">{{ t.title }}</span>
-              <svg
-                viewBox="0 0 24 24"
-                class="arrow"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M7 17 17 7M9 7h8v8" />
-              </svg>
-            </span>
-            <span class="mt-1.5 line-clamp-2 text-[0.8rem] leading-relaxed text-muted">{{
-              t.summary
-            }}</span>
-            <span class="mt-auto flex items-end justify-between gap-3 pt-3">
-              <span class="flex min-w-0 flex-wrap gap-1.5">
-                @for (c of t.complexity.slice(0, 2); track c.label) {
-                  <span class="meta"
-                    ><span class="text-dim">{{ c.label }}</span> {{ c.value }}</span
-                  >
-                }
-              </span>
-              <topic-thumb class="shrink-0" [kind]="thumbKind(t)" [topic]="t.id" />
-            </span>
-          </a>
-        }
-      </div>
+      @for (g of categoryChips(); track g.category.id) {
+        <button
+          type="button"
+          role="tab"
+          class="fchip"
+          [class.on]="filter() === g.category.id"
+          [attr.aria-selected]="filter() === g.category.id"
+          (click)="filter.set(g.category.id)"
+        >
+          <i class="dot" [style.background]="g.category.accent"></i>{{ g.category.title }}
+          <span class="n">{{ g.topics.length }}</span>
+        </button>
+      }
     </div>
+  }
+
+  @for (x of explorer(); track x.domain.id) {
+    <section class="domain" [attr.aria-label]="x.domain.title">
+      @if (domain() === 'all') {
+        <h3 class="domain-title">{{ x.domain.title }}</h3>
+      }
+      @for (g of x.groups; track g.category.id) {
+        <div class="mt-6">
+          <div class="mb-3 flex items-center gap-2.5">
+            <span class="cat-glyph glyph" [style.--acc]="g.category.accent"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="g.category.icon" /></svg
+            ></span>
+            <h4 class="text-sm font-semibold">{{ g.category.title }}</h4>
+            <span class="text-xs text-dim">· {{ g.category.description }}</span>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            @for (t of g.topics; track t.id) {
+              <a [routerLink]="'/' + t.route" class="card panel" [style.--acc]="g.category.accent">
+                <span class="flex items-start justify-between gap-3">
+                  <span class="font-medium leading-snug">{{ t.title }}</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="arrow"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M7 17 17 7M9 7h8v8" />
+                  </svg>
+                </span>
+                <span class="mt-1.5 line-clamp-2 text-[0.8rem] leading-relaxed text-muted">{{
+                  t.summary
+                }}</span>
+                <span class="mt-auto flex items-end justify-between gap-3 pt-3">
+                  <span class="flex min-w-0 flex-wrap gap-1.5">
+                    @for (c of t.complexity.slice(0, 2); track c.label) {
+                      <span class="meta"
+                        ><span class="text-dim">{{ c.label }}</span> {{ c.value }}</span
+                      >
+                    }
+                  </span>
+                  <topic-thumb class="shrink-0" [kind]="thumbKind(t)" [topic]="t.id" />
+                </span>
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </section>
   } @empty {
     <div class="panel mt-6 px-6 py-12 text-center">
       <p class="font-medium">No topics match “{{ query() }}”.</p>
-      <button type="button" class="btn mt-4" (click)="query.set(''); filter.set('all')">
-        Clear search
-      </button>
+      <button type="button" class="btn mt-4" (click)="clearSearch()">Clear search</button>
     </div>
   }
   @if (query()) {

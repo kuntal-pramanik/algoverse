@@ -9,6 +9,10 @@
 }
 
 .grid-wrap {
+  /* the size asked for, or less if that makes the grid fit the canvas (a size container) */
+  --size: max(var(--min), min(var(--full), calc((100cqi - var(--taken)) / var(--cols))));
+  --h: min(var(--row), max(var(--size), 28px));
+
   display: grid;
   gap: var(--gap);
   width: max-content;
@@ -30,16 +34,16 @@
 .cell {
   position: relative;
   width: var(--size);
-  height: var(--row);
+  height: var(--h);
   display: grid;
   place-items: center;
-  border-radius: calc(var(--row) * 0.18);
+  border-radius: calc(var(--h) * 0.18);
   background: var(--vs-fill);
   border: 1px solid var(--vs-stroke);
   color: var(--vs-text);
   box-shadow: 0 0 0 2px var(--vs-glow);
   font-family: var(--font-mono);
-  font-size: calc(var(--row) * 0.32);
+  font-size: calc(var(--h) * 0.32);
   font-weight: 600;
   transition:
     background 0.25s,
@@ -55,6 +59,15 @@
   &:not(.vs-default, .vs-muted) {
     animation: cell-pop 0.3s ease-out;
   }
+}
+
+/* tiny cells stay square */
+.fit {
+  --h: min(var(--row), var(--size));
+}
+
+.fit .cell {
+  font-size: calc(var(--h) * 0.5);
 }
 
 .interactive .cell {
@@ -89,6 +102,20 @@
 
 /* block separators (e.g. Sudoku 3×3 boxes): the wider column track holds the gap, the cell sits
    at its end; the row gap is a top margin inside an auto-height row, so nothing overlaps */
+
+/* a text column (URLs, names) fills its wider track; text that is still too long ends in "…" */
+.cell.wide {
+  width: 100%;
+  padding: 0 0.5rem;
+
+  .v {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .cell.block-col {
   justify-self: end;
 }

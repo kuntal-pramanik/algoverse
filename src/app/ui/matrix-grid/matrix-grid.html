@@ -3,6 +3,10 @@
     class="grid-wrap"
     [class.checker]="checker()"
     [class.interactive]="interactive()"
+    [class.fit]="fit()"
+    [style.--cols]="narrowCols()"
+    [style.--min]="smallest() + 'px'"
+    [style.--taken]="taken() + 'px'"
     [style.grid-template-columns]="template()"
     [style.--block-gap.px]="blockGap()"
   >
@@ -25,6 +29,7 @@
           [class.dark]="checker() && (r + c) % 2 === 1"
           (pointerdown)="down(r, c, $event)"
           (pointerenter)="enter(r, c)"
+          [attr.title]="wide()[c] ? p.cell.value : null"
         >
           <span class="v">{{ p.cell.value }}</span>
           @if (p.cell.sub) {

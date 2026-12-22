@@ -81,17 +81,15 @@
   }
 }
 
+/* a popover in the top layer, placed by the component in window coordinates */
 .list {
-  position: absolute;
+  position: fixed;
   z-index: 60;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 100%;
+  inset: auto;
   width: max-content;
 
   /* never wider than the viewport, so opening a dropdown can't create a horizontal scrollbar */
   max-width: min(20rem, calc(100vw - 1.5rem));
-  max-height: 18rem;
   margin: 0;
   padding: 0.3rem;
   overflow-y: auto;
@@ -106,14 +104,7 @@
   transform-origin: top;
   animation: drop 0.14s ease-out;
 
-  &.end {
-    left: auto;
-    right: 0;
-  }
-
   &.up {
-    top: auto;
-    bottom: calc(100% + 6px);
     transform-origin: bottom;
   }
 }

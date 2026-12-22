@@ -13,6 +13,12 @@ describe('CatalogService', () => {
     expect(grouped).toBe(service.topics().length);
   });
 
+  it('puts every category in one domain, keeping each domain contiguous', () => {
+    const fromDomains = service.domains().flatMap((d) => d.groups.map((g) => g.category.id));
+    expect(fromDomains).toEqual(service.categories().map((c) => c.id));
+    expect(service.domains().length).toBeGreaterThan(1);
+  });
+
   it('has unique routes and ids', () => {
     const routes = service.topics().map((t) => t.route);
     const ids = service.topics().map((t) => t.id);
@@ -22,6 +28,7 @@ describe('CatalogService', () => {
 
   it('finds by route', () => {
     expect(service.byRoute('/sorting/quick?x=1')?.title).toBe('Quick Sort');
+    expect(service.byRoute('/embed/sorting/quick?x=1')?.title).toBe('Quick Sort');
   });
 
   it('walks the learning path', () => {

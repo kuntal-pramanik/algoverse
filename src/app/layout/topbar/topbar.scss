@@ -53,6 +53,48 @@
   }
 }
 
+/* icons move a little when pointed at (off with reduced motion, see styles.css) */
+.search:hover .lens {
+  animation: icon-search 0.7s ease-in-out;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  .sun {
+    animation: icon-turn 0.8s ease-in-out;
+  }
+
+  .moon {
+    animation: icon-rock 0.8s ease-in-out;
+  }
+}
+
+@keyframes icon-search {
+  30% {
+    transform: translate(2px, -1px) rotate(12deg);
+  }
+
+  65% {
+    transform: translate(-1px, 1px) rotate(-8deg);
+  }
+}
+
+@keyframes icon-turn {
+  to {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes icon-rock {
+  30% {
+    transform: rotate(-18deg);
+  }
+
+  65% {
+    transform: rotate(10deg);
+  }
+}
+
 /* live date & time pill (beside the theme toggle) */
 .clock {
   display: none;

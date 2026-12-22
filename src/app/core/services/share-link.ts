@@ -4,14 +4,17 @@ import { ActivatedRoute } from '@angular/router';
 /** Query parameters of the current address. */
 export type SharedParams = Readonly<Record<string, string | undefined>>;
 
+/** Parameters of the link itself (step, bookmarks, embedding) rather than of the page's input. */
+export const LINK_PARAMS: readonly string[] = ['step', 'marks'];
+
 /**
  * Restores a page's input from a shared link. `restore` runs once, only when the address carries
- * something besides `step`. Call it in the page constructor *after* the effect that selects the
+ * something besides the {@link LINK_PARAMS}. Call it in the page constructor *after* the effect that selects the
  * algorithm from the route, so the input is applied to the right one.
  */
 export function restoreShared(restore: (params: SharedParams) => void): void {
   const map = inject(ActivatedRoute).snapshot.queryParamMap;
-  const keys = map.keys.filter((k) => k !== 'step');
+  const keys = map.keys.filter((k) => !LINK_PARAMS.includes(k));
   if (!keys.length) return;
   const params = Object.fromEntries(keys.map((k) => [k, map.get(k) ?? undefined]));
   let done = false;
