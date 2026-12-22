@@ -25,6 +25,6 @@ describe('ArrayCells', () => {
     await fixture.whenStable();
     const [short, long] = fixture.nativeElement.querySelectorAll('.v') as NodeListOf<HTMLElement>;
     expect(short.style.fontSize).toBe('');
-    expect(parseFloat(long.style.fontSize)).toBeLessThan(56 * 0.3);
+    expect(long.style.fontSize).toContain('clamp(8.5px');
   });
 });

@@ -8,8 +8,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog';
+import { LibraryService } from '../../../../core/services/library';
 import { thumbKind } from '../../../../data/mocks/thumbs';
-import { CategoryId } from '../../../../data/models/topic';
+import { CategoryId, TopicDto } from '../../../../data/models/topic';
 import { ComplexityBadges } from '../../../../ui/complexity-badges/complexity-badges';
 import { Select, SelectOption } from '../../../../ui/select/select';
 import { TopicThumb } from '../../../../ui/topic-thumb/topic-thumb';
@@ -27,6 +28,15 @@ type CategoryFilter = CategoryId | 'all';
 export class HomePage {
   protected readonly catalog = inject(CatalogService);
   protected readonly thumbKind = thumbKind;
+  private readonly library = inject(LibraryService);
+  /** The learner's own favourites (empty in the prerendered page). */
+  protected readonly favourites = computed(() =>
+    this.library
+      .favourites()
+      .map((id) => this.catalog.byId(id))
+      .filter((t): t is TopicDto => !!t)
+      .map((t) => ({ t, accent: this.catalog.category(t.category)?.accent ?? '' })),
+  );
   private readonly doc = inject(DOCUMENT);
 
   protected readonly stats = computed(() => [

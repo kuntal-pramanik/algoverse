@@ -24,4 +24,11 @@ export default [
       scenario: () => import('./scenarios/lfu-cache').then((m) => m.LFU_CACHE),
     },
   },
+  {
+    path: 'cuckoo-hashing',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/cuckoo-hashing').then((m) => m.CUCKOO_HASHING),
+    },
+  },
 ] satisfies Routes;

@@ -1,127 +1,130 @@
-<svg
-  #svg
-  class="canvas"
-  [class.zoomed]="zoomer.zoom() > 1"
-  [class.dragging]="dragging()"
-  (wheel)="onWheel($event)"
-  (pointerdown)="onDown($event)"
-  (pointermove)="onMove($event)"
-  (pointerup)="onUp($event)"
-  (pointercancel)="onUp($event)"
-  (pointerleave)="onUp($event)"
-  [attr.viewBox]="viewBox()"
-  preserveAspectRatio="xMidYMid meet"
-  [style.min-height.px]="minHeight()"
-  [style.aspect-ratio]="full().w + ' / ' + full().h"
-  role="img"
-  aria-label="Graph visualization"
->
-  <defs>
-    @for (
-      s of [
-        'default',
-        'active',
-        'visited',
-        'path',
-        'compare',
-        'found',
-        'sorted',
-        'frontier',
-        'removed',
-        'muted',
-        'new',
-        'pivot',
-        'swap',
-      ];
-      track s
-    ) {
-      <marker
-        [attr.id]="'arrow-' + s"
-        viewBox="0 0 10 10"
-        refX="8"
-        refY="5"
-        markerWidth="7"
-        markerHeight="7"
-        orient="auto-start-reverse"
-      >
-        <path d="M 0 0 L 10 5 L 0 10 z" [class]="'vs-' + s" class="arrowhead" />
-      </marker>
-    }
-  </defs>
-
-  <g class="edges">
-    @for (pe of placedEdges(); track pe.edge.id) {
-      <path
-        class="edge"
-        [class]="pe.cls"
-        [class.dashed]="pe.edge.dashed"
-        [attr.d]="pe.d"
-        [style.d]="pe.css"
-        [attr.marker-end]="
-          pe.edge.directed ? 'url(#arrow-' + (pe.edge.state ?? 'default') + ')' : null
-        "
-      />
-    }
-    @for (pe of placedEdges(); track pe.edge.id) {
-      @if (pe.edge.label) {
-        <g
-          class="elabel"
-          [class]="pe.cls"
-          [style.transform]="'translate(' + pe.lx + 'px,' + pe.ly + 'px)'"
+<div #pane class="pane">
+  <svg
+    #svg
+    [style.--w]="full().w + 'px'"
+    class="canvas"
+    [class.zoomed]="zoomer.zoom() > 1"
+    [class.dragging]="dragging()"
+    (wheel)="onWheel($event)"
+    (pointerdown)="onDown($event)"
+    (pointermove)="onMove($event)"
+    (pointerup)="onUp($event)"
+    (pointercancel)="onUp($event)"
+    (pointerleave)="onUp($event)"
+    [attr.viewBox]="viewBox()"
+    preserveAspectRatio="xMidYMid meet"
+    [style.min-height.px]="minHeight()"
+    [style.aspect-ratio]="full().w + ' / ' + full().h"
+    role="img"
+    aria-label="Graph visualization"
+  >
+    <defs>
+      @for (
+        s of [
+          'default',
+          'active',
+          'visited',
+          'path',
+          'compare',
+          'found',
+          'sorted',
+          'frontier',
+          'removed',
+          'muted',
+          'new',
+          'pivot',
+          'swap',
+        ];
+        track s
+      ) {
+        <marker
+          [attr.id]="'arrow-' + s"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
         >
-          <rect x="-13" y="-10" width="26" height="20" rx="6" />
-          <text text-anchor="middle" dominant-baseline="central">{{ pe.edge.label }}</text>
-        </g>
+          <path d="M 0 0 L 10 5 L 0 10 z" [class]="'vs-' + s" class="arrowhead" />
+        </marker>
       }
-    }
-  </g>
+    </defs>
 
-  <g class="nodes">
-    @for (pn of placedNodes(); track pn.node.id) {
-      <g
-        class="node"
-        [class]="pn.cls"
-        [class.clickable]="interactive()"
-        [style.transform]="pn.t"
-        (click)="onNode(pn.node.id)"
-      >
-        <g class="body">
-          @if (pn.node.shape === 'rect') {
-            <rect
-              class="shape"
-              [attr.x]="-(pn.node.width ?? radius() * 2.5) / 2"
-              [attr.y]="-radius() * 0.85"
-              [attr.width]="pn.node.width ?? radius() * 2.5"
-              [attr.height]="radius() * 1.7"
-              rx="9"
-            />
-          } @else {
-            <circle class="halo" [attr.r]="radius() + 6" />
-            <circle class="shape" [attr.r]="radius()" />
-          }
-          <text class="label" text-anchor="middle" dominant-baseline="central">
-            {{ pn.node.label }}
-          </text>
-        </g>
-        @if (pn.node.sub) {
-          <text class="sub" text-anchor="middle" [attr.y]="radius() + 15">{{ pn.node.sub }}</text>
-        }
-        @if (pn.node.badge) {
-          <g class="badge" [attr.transform]="'translate(0,' + -(radius() + 12) + ')'">
-            <rect
-              [attr.x]="-(pn.node.badge.length * 3.6 + 7)"
-              y="-8"
-              [attr.width]="pn.node.badge.length * 7.2 + 14"
-              height="16"
-              rx="8"
-            />
-            <text text-anchor="middle" dominant-baseline="central">{{ pn.node.badge }}</text>
+    <g class="edges">
+      @for (pe of placedEdges(); track pe.edge.id) {
+        <path
+          class="edge"
+          [class]="pe.cls"
+          [class.dashed]="pe.edge.dashed"
+          [attr.d]="pe.d"
+          [style.d]="pe.css"
+          [attr.marker-end]="
+            pe.edge.directed ? 'url(#arrow-' + (pe.edge.state ?? 'default') + ')' : null
+          "
+        />
+      }
+      @for (pe of placedEdges(); track pe.edge.id) {
+        @if (pe.edge.label) {
+          <g
+            class="elabel"
+            [class]="pe.cls"
+            [style.transform]="'translate(' + pe.lx + 'px,' + pe.ly + 'px)'"
+          >
+            <rect x="-13" y="-10" width="26" height="20" rx="6" />
+            <text text-anchor="middle" dominant-baseline="central">{{ pe.edge.label }}</text>
           </g>
         }
-      </g>
-    }
-  </g>
-</svg>
+      }
+    </g>
+
+    <g class="nodes">
+      @for (pn of placedNodes(); track pn.node.id) {
+        <g
+          class="node"
+          [class]="pn.cls"
+          [class.clickable]="interactive()"
+          [style.transform]="pn.t"
+          (click)="onNode(pn.node.id)"
+        >
+          <g class="body">
+            @if (pn.node.shape === 'rect') {
+              <rect
+                class="shape"
+                [attr.x]="-(pn.node.width ?? pn.r * 2.5) / 2"
+                [attr.y]="-pn.r * 0.85"
+                [attr.width]="pn.node.width ?? pn.r * 2.5"
+                [attr.height]="pn.r * 1.7"
+                rx="9"
+              />
+            } @else {
+              <circle class="halo" [attr.r]="pn.r + 6" />
+              <circle class="shape" [attr.r]="pn.r" />
+            }
+            <text class="label" text-anchor="middle" dominant-baseline="central">
+              {{ pn.node.label }}
+            </text>
+          </g>
+          @if (pn.node.sub) {
+            <text class="sub" text-anchor="middle" [attr.y]="pn.r + 15">{{ pn.node.sub }}</text>
+          }
+          @if (pn.node.badge) {
+            <g class="badge" [attr.transform]="'translate(0,' + -(pn.r + 12) + ')'">
+              <rect
+                [attr.x]="-(pn.node.badge.length * 3.6 + 7)"
+                y="-8"
+                [attr.width]="pn.node.badge.length * 7.2 + 14"
+                height="16"
+                rx="8"
+              />
+              <text text-anchor="middle" dominant-baseline="central">{{ pn.node.badge }}</text>
+            </g>
+          }
+        </g>
+      }
+    </g>
+  </svg>
+</div>
 @if (zoomable()) {
   <div class="tools" [class.on]="zoomer.zoom() > 1">
     <button

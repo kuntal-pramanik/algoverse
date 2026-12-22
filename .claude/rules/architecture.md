@@ -14,7 +14,7 @@ src/app/
   features/<feature>/
     pages/<page>/       <page>.ts | .html | .scss | .spec.ts
     components/<name>/  <name>.ts | .html | .scss | .spec.ts
-    scenarios/          topics shown by layout/scenario-page: input fields + pure engine in one file
+    scenarios/          topics shown by layout/{scenario,practice,sandbox}-page: fields + pure engine in one file
     services/           feature engine/API service (pure frame generators) + spec
     state/              feature signal store + spec
     models/             feature view-models and UI types only
@@ -50,3 +50,5 @@ src/app/
 - `core/services/progress.ts` remembers opened topics privately (localStorage): the lesson panel starts
   collapsed on a repeat visit, and the search overlay lists the last few under "Recently opened". Never
   turn it into progress UI.
+- `core/services/library.ts` holds what the learner chose to keep (favourites, notes, saved inputs). It is
+  empty while prerendering and loaded in `App` after the first render.

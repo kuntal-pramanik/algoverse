@@ -39,6 +39,12 @@ engine (pure)  ──frames──▶  StepPlayer (signals)  ──current frame�
 - `ui/` – `bar-chart`, `array-cells`, `graph-canvas`, `matrix-grid`, `player-controls`, `code-panel`,
   `vars-panel`, `legend`, `scene-view`, `plane-view`, `span-chart`, `segmented-control`, `complexity-badges`.
 - `layout/scenario-page` – one page for every topic that is described by a `Scenario` (see below).
+  `compareScenario()` (`compare.ts`) builds a side-by-side race out of any two runs.
+- `layout/practice-page` – "you are the algorithm" tasks (`PracticeScenario`: question, answer, solution).
+- `layout/sandbox-page` – learner code (`SandboxScenario`); it runs through `CodeRunner` in a Web Worker.
+  `shared/sandbox/lab-exec.ts` is sent there as source text: no imports and no object spread inside it.
+- `layout/topic-menu` – the "More" menu: saved inputs, PNG / SVG / GIF export, presentation mode.
+- `features/guide` – problem patterns (`/patterns`, data in `data/mocks/patterns.ts`); not a catalog topic.
 - `layout/visualizer-template` – page chrome for every visualizer (header from catalog by URL, narration,
   canvas, transport, pseudocode, variables, keyboard shortcuts).
 - `data/mocks/catalog.ts` – the single source of truth for categories, topics and routes. Add a topic
@@ -47,7 +53,10 @@ engine (pure)  ──frames──▶  StepPlayer (signals)  ──current frame�
 - Home cards draw a small preview: `data/mocks/thumbs.ts` picks the kind (category default or per topic).
 - Viewing aids are classes on `<html>` set by `ThemeService` (and the boot script in `index.html`):
   `light`, `high-contrast`, `color-safe`. Colour only through the tokens and `vs-*` states.
-- Topics are a free-form catalog (no completion ticks or progress UI).
+- Topics are a free-form catalog (no completion ticks or progress UI). Practice and Predict keep no score.
+- `core/services/library.ts` keeps favourites, notes and saved inputs (localStorage only).
+- Offline: `ngsw-config.json` + `@angular/service-worker`, production builds only. Fonts come from
+  `@fontsource-variable/*`; never add a request to another site.
 
 ## Adding a visualizer
 
@@ -56,7 +65,8 @@ Two ways; prefer the first for a new stand-alone topic.
 **A. Scenario (one file, no page)** – for topics that fit a small form or a few operation buttons:
 
 1. Add the topic to `data/mocks/catalog.ts` and its lesson to `data/mocks/lessons/`.
-2. Write `features/<feature>/scenarios/<topic>.ts`: a `Scenario` (`layout/scenario-page/scenario.ts`) with
+2. Write `features/<feature>/scenarios/<topic>.ts` (races, practice tasks and sandboxes work the same way, with
+   their own page in step 3): a `Scenario` (`layout/scenario-page/scenario.ts`) with
    fields, legend, pseudocode and a pure `run()` (algorithm) or `create()` (data structure with
    operations). Draw with `SceneTracer` and the panel helpers in `ui/scene-view/scene.ts`; read input with
    `shared/input/parse.ts` (throws `InputError`, shown next to the form).

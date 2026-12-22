@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ArrayCells } from '../array-cells/array-cells';
 import { BarChart } from '../bar-chart/bar-chart';
 import { GraphCanvas } from '../graph-canvas/graph-canvas';
@@ -7,7 +7,7 @@ import { PlaneView } from '../plane-view/plane-view';
 import { SpanChart } from '../span-chart/span-chart';
 import { GraphPanel, MatrixPanel, Scene } from './scene';
 
-/** Draws a {@link Scene}: chips followed by labelled panels. */
+/** Draws a {@link Scene}: chips followed by labelled panels, or two lanes next to each other. */
 @Component({
   selector: 'scene-view',
   imports: [ArrayCells, BarChart, GraphCanvas, MatrixGrid, PlaneView, SpanChart],
@@ -17,6 +17,10 @@ import { GraphPanel, MatrixPanel, Scene } from './scene';
 })
 export class SceneView {
   readonly scene = input.required<Scene>();
+  /** Vertices of graphs and trees can be clicked. */
+  readonly interactive = input(false);
+  /** Id of the clicked vertex. */
+  readonly pick = output<string>();
 
   /** Wide cells hold text: keep their rows compact instead of square. */
   protected rowHeight(p: MatrixPanel): number {

@@ -3,6 +3,9 @@ import { Routes } from '@angular/router';
 const scenarioPage = () =>
   import('../../layout/scenario-page/scenario-page').then((m) => m.ScenarioPage);
 
+const practicePage = () =>
+  import('../../layout/practice-page/practice-page').then((m) => m.PracticePage);
+
 export default [
   { path: '', pathMatch: 'full', redirectTo: 'bst' },
   { path: 'bst', loadComponent: () => import('./pages/bst/bst').then((m) => m.BstPage) },
@@ -84,10 +87,53 @@ export default [
     },
   },
   {
+    path: 'interval-kd-tree',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/interval-kd-tree').then((m) => m.INTERVAL_KD_TREE),
+    },
+  },
+  {
+    path: 'persistent-segment-tree',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () =>
+        import('./scenarios/persistent-segment-tree').then((m) => m.PERSISTENT_SEGMENT_TREE),
+    },
+  },
+  {
+    path: 'fib-pairing-heap',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/fib-pairing-heap').then((m) => m.FIB_PAIRING_HEAP),
+    },
+  },
+  {
+    path: 'heavy-light',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/heavy-light').then((m) => m.HEAVY_LIGHT),
+    },
+  },
+  {
     path: 'build-tree',
     loadComponent: scenarioPage,
     resolve: {
       scenario: () => import('./scenarios/build-tree').then((m) => m.BUILD_TREE),
+    },
+  },
+  {
+    path: 'tree-race',
+    loadComponent: scenarioPage,
+    resolve: {
+      scenario: () => import('./scenarios/tree-race').then((m) => m.TREE_RACE),
+    },
+  },
+  {
+    path: 'practice',
+    loadComponent: practicePage,
+    resolve: {
+      scenario: () => import('./scenarios/tree-practice').then((m) => m.TREE_PRACTICE),
     },
   },
 ] satisfies Routes;
